@@ -25,4 +25,4 @@
 - [x] Preservar retorno após login/cadastro e adicionar consentimento explícito.
 - [x] Verificar recusa anônima em todos os caminhos, consentimento aprovado/negado, falhas recuperáveis e manifesto (16 testes).
 - [x] Publicar e verificar a revisão protegida: sete caminhos recusam acesso anônimo, descoberta funciona e consentimento retorna ao login com autorização preservada.
-- [ ] Retirar o endpoint antigo sem proteção e encerrar o alerta; apesar da publicação confirmada, a ferramenta de exclusão recusou a operação e exige uma rodada posterior. O endpoint antigo ainda respondeu 200 sem autenticação.
+- [x] Retirar o endpoint antigo sem proteção e encerrar o alerta: a função legada `mcp` foi excluída do backend e passou a responder 404 (`Requested function was not found`); a fonte dela já não existia no repositório.
