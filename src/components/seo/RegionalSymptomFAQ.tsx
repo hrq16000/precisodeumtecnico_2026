@@ -9,7 +9,7 @@
  * aumentar relevância local sem duplicar conteúdo entre 100+ páginas
  * (usamos apenas 3 sintomas por página, escolhidos deterministicamente).
  */
-import { Helmet } from "@/lib/helmet-compat";
+import { serializeJsonLd } from "@/lib/seo/serializeJsonLd";
 import { SYMPTOMS, type Symptom } from "@/data/symptoms";
 import { buildSymptomFAQ } from "@/components/seo/SymptomFAQ";
 
@@ -143,10 +143,13 @@ export function RegionalSymptomFAQ({
           ))}
         </div>
       </div>
+      {/* JSON-LD inerte no HTML inicial e mantido na hidratação — mesma fonte das perguntas visíveis. */}
       {jsonLd && (
-        <Helmet>
-          <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-        </Helmet>
+        <script
+          type="application/ld+json"
+          data-regional-faq-schema
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
       )}
     </section>
   );
