@@ -13,7 +13,6 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,7 +40,6 @@ import { PageTableOfContents } from "@/components/layout/PageTableOfContents";
 import { COMPANY } from "@/data/companyInfo";
 import { KEYWORD_SERVICE_BY_SLUG } from "@/data/keywordServices";
 import { SERVICE_VISUAL_BY_SLUG } from "@/data/serviceVisualWave";
-import { PRICING } from "@/data/pricingPolicy";
 import { PublicPhotoBand } from "@/components/media/PublicPhotoBand";
 import { pickServicePhotos } from "@/data/publicPhotos";
 
@@ -93,29 +91,6 @@ export default function KeywordServicePage({ slug }: Props) {
 
   return (
     <Layout>
-      <SEOHead
-        title={page.title}
-        description={page.description}
-        canonical={url}
-        keywords={`${page.keyword}, ${page.h1.toLowerCase()}, assistência técnica ${page.city}`}
-        breadcrumbs={[
-          { name: "Início", url: `${COMPANY.website}/` },
-          { name: "Serviços", url: `${COMPANY.website}/servicos` },
-          { name: page.keyword, url },
-        ]}
-        service={{
-          name: page.h1,
-          description: page.description,
-          priceMinBRL: PRICING.benchDiagnosis.priceBRL,
-          areaServed:
-            page.city === "Brasil" ? "Brasil" : "Curitiba e Região Metropolitana",
-        }}
-        faq={page.faq}
-        // LocalBusiness/Organization já são emitidos sitewide pelo <head>
-        // estático (index.html). Aqui só entram os schemas específicos da
-        // página (Service + FAQPage + BreadcrumbList), evitando duplicidade.
-        structuredData={[]}
-      />
 
       {/* HERO */}
       <section className="section-padding bg-muted/30">

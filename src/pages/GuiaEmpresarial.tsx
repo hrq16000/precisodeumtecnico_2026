@@ -3,7 +3,6 @@
  * Renderiza qualquer guia definido em src/data/enterpriseGuides.ts.
  */
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
 import { EnterpriseLinkCluster } from "@/components/seo/EnterpriseLinkCluster";
 import { ENTERPRISE_GUIDES, type EnterpriseGuide } from "@/data/enterpriseGuides";
 import { ENTERPRISE_LANDINGS } from "@/data/enterpriseLandings";
@@ -39,8 +38,6 @@ import {
 
 
 
-const BASE = "https://precisodeumtecnico.com";
-
 interface Props {
   slug: string;
 }
@@ -51,7 +48,6 @@ export default function GuiaEmpresarial({ slug }: Props) {
   );
   if (!guide) return null;
 
-  const canonical = `${BASE}${guide.path}`;
   const waUrl = buildWhatsAppUrl({
     service: guide.whatsappService,
     sourcePage: guide.path,
@@ -119,62 +115,8 @@ export default function GuiaEmpresarial({ slug }: Props) {
     ? []
     : guide.sections.slice(0, 4).map((s) => s.title.replace(/^\d+\.\s*/, ""));
 
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: guide.title,
-    description: guide.metaDescription,
-    mainEntityOfPage: canonical,
-    inLanguage: "pt-BR",
-    author: { "@type": "Organization", name: "Preciso de um Técnico" },
-    publisher: { "@type": "Organization", name: "Preciso de um Técnico" },
-    articleSection: "Guias empresariais",
-  };
-
-  /** WebPage canônica das landings B2B (evita Article fora de contexto). */
-  const webPageSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${canonical}#webpage`,
-    name: guide.title,
-    description: guide.metaDescription,
-    url: canonical,
-    inLanguage: "pt-BR",
-    isPartOf: { "@type": "WebSite", name: "Preciso de um Técnico", url: `${BASE}/` },
-  };
-
-  /** Breadcrumb padronizado: Início › Empresas › página. */
-  const breadcrumbs = isB2BLanding
-    ? [
-        { name: "Início", url: `${BASE}/` },
-        { name: "Empresas", url: `${BASE}/servicos/suporte-tecnico-empresarial` },
-        { name: guide.title, url: canonical },
-      ]
-    : [
-        { name: "Início", url: `${BASE}/` },
-        { name: guide.title, url: canonical },
-      ];
-
   return (
     <Layout>
-      <SEOHead
-        title={guide.metaTitle}
-        description={guide.metaDescription}
-        canonical={canonical}
-        type={isInstitutional ? "website" : guide.serviceSchema ? "service" : "article"}
-        breadcrumbs={breadcrumbs}
-        faq={guide.faq}
-        service={isInstitutional ? undefined : guide.serviceSchema}
-        structuredData={
-          isInstitutional
-            ? [webPageSchema]
-            : isB2BLanding
-              ? [webPageSchema]
-              : guide.serviceSchema
-                ? []
-                : [articleSchema]
-        }
-      />
 
 
       <article>
@@ -466,9 +408,9 @@ export default function GuiaEmpresarial({ slug }: Props) {
               </h2>
               <div className="space-y-4">
                 {guide.faq.map((f) => (
-                  <div key={f.question} className="rounded-xl border border-border/50 bg-card p-4">
-                    <h3 className="font-semibold text-card-foreground mb-1">{f.question}</h3>
-                    <p className="text-sm text-muted-foreground">{f.answer}</p>
+                  <div key={f.question} data-faq-item className="rounded-xl border border-border/50 bg-card p-4">
+                    <h3 data-faq-question className="font-semibold text-card-foreground mb-1">{f.question}</h3>
+                    <p data-faq-answer className="text-sm text-muted-foreground">{f.answer}</p>
                   </div>
                 ))}
               </div>

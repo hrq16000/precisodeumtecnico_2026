@@ -25,7 +25,7 @@ async function checkToc(page: Page) {
 
   // Todos os links, inclusive os duplicados responsivos, precisam apontar
   // para um alvo único e focável antes de qualquer ativação.
-  const badTargets = await toc.locator('a[href^="#"]').evaluateAll((links) =>
+  await expect.poll(() => toc.locator('a[href^="#"]').evaluateAll((links) =>
     links.flatMap((link) => {
       const id = decodeURIComponent(link.getAttribute("href")!.slice(1));
       const targets = Array.from(document.querySelectorAll("[id]")).filter((el) => el.id === id);
@@ -33,8 +33,7 @@ async function checkToc(page: Page) {
       return targets.length !== 1 || target.getAttribute("tabindex") !== "-1" ||
         !(parseFloat(getComputedStyle(target).scrollMarginTop) >= 64) ? [id] : [];
     }),
-  );
-  expect(badTargets, "âncoras únicas, foco e margem presentes antes do clique").toEqual([]);
+  ), { message: "âncoras únicas, foco e margem presentes antes do clique" }).toEqual([]);
 
   const summary = toc.locator("summary:visible").first();
   if (await summary.count()) {
@@ -90,7 +89,8 @@ test.describe("sumário SSR sem JavaScript", () => {
   ].entries()) {
     test(`âncora nativa ${VIEWPORTS[index].name}: ${path}`, async ({ page }) => {
       await page.setViewportSize(VIEWPORTS[index].size);
-      await page.goto(path, { waitUntil: "domcontentloaded" });
+      // CSS carregado por link SSR pode chegar depois de DOMContentLoaded.
+      await page.goto(path, { waitUntil: "load" });
       await checkToc(page);
     });
   }
