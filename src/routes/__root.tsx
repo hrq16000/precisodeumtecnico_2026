@@ -21,6 +21,7 @@ import { ScrollToTop } from "@/components/ScrollToTop";
 import { GlobalReveal } from "@/components/GlobalReveal";
 import { RouteMotion } from "@/components/RouteMotion";
 import { GlobalTriageLauncher } from "@/components/triage/GlobalTriageLauncher";
+import { EARLY_TRIAGE_CLICK_SCRIPT } from "@/lib/triage/earlyClick";
 import { E2ETriageBridge } from "@/components/triage/E2ETriageBridge";
 import { SmartLocationPrompt } from "@/components/layout/SmartLocationPrompt";
 import { GlobalErrorBoundary } from "@/components/system/GlobalErrorBoundary";
@@ -248,6 +249,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
+        <script>{EARLY_TRIAGE_CLICK_SCRIPT}</script>
         <HeadContent />
       </head>
       <body>

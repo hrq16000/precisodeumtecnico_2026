@@ -5,6 +5,7 @@ import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { TriageWizardV2 } from "@/components/triage/v2/TriageWizardV2";
 import { TriageErrorBoundary } from "@/components/triage/v2/TriageErrorBoundary";
 import { isTriageEnabled } from "@/lib/triageFlag";
+import { takePendingTriageClick } from "@/lib/triage/earlyClick";
 import { logWaEvent } from "@/lib/waAudit";
 import { pushLocalAnalyticsEvent } from "@/lib/localAnalytics";
 import { persistTriageEvent, flushTriageEventBuffer } from "@/lib/triageEventBuffer";
@@ -88,7 +89,10 @@ export function GlobalTriageLauncher() {
 
   // Interceptor global (kill-switch p/ CTAs WhatsApp/telefone).
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      takePendingTriageClick(); // kill-switch: discard and remove bootstrap listener
+      return;
+    }
     // Guarda anti-duplo-clique: bloqueia cliques em < 400ms.
     let lastClick = 0;
     const handler = (e: MouseEvent) => {
@@ -161,6 +165,19 @@ export function GlobalTriageLauncher() {
       }
     };
     document.addEventListener("click", handler, true);
+    const pending = takePendingTriageClick();
+    if (pending) {
+      // After mount effects (including route-close and StrictMode cleanup),
+      // enter the canonical interceptor once, not a second event/analytics path.
+      queueMicrotask(() => {
+        if (isTriageEnabled() && pending.pathname === window.location.pathname &&
+            pending.button.isConnected && !pending.button.disabled && !pending.button.form &&
+            pending.button.getAttribute("aria-disabled") !== "true" &&
+            pending.button.hasAttribute("data-triage-source") && !pending.button.closest("a")) {
+          pending.button.click();
+        }
+      });
+    }
     return () => document.removeEventListener("click", handler, true);
   }, [enabled]);
 

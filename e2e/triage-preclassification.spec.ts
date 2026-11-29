@@ -31,6 +31,11 @@ async function captureNextTriageEvent(
     window.addEventListener("triage:open", handler as EventListener, { capture: true, once: true });
   });
   await page.locator(triggerSelector).first().click();
+  // An SSR click may be delivered after the launcher mounts. Wait for
+  // the *same* real event, not an assumed hydration delay or a second click.
+  await expect.poll(() => page.evaluate(
+    () => (window as unknown as { __CAPTURED_TRIAGE__?: CapturedTriageEvent }).__CAPTURED_TRIAGE__ !== null,
+  )).toBe(true);
   const detail = await page.evaluate(
     () => (window as unknown as { __CAPTURED_TRIAGE__?: CapturedTriageEvent }).__CAPTURED_TRIAGE__,
   );
