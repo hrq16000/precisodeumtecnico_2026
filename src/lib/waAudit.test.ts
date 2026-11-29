@@ -29,6 +29,25 @@ describe("wa_bypass_events — minimização de dados", () => {
     expect(sanitizeWaAuditHref(href)).toBe(expected);
   });
 
+  it("não serializa coordenadas cruas mesmo se campos extras chegarem ao builder", () => {
+    const payload = {
+      source: "landing-curitiba",
+      kind: "whatsapp" as const,
+      bypass: true,
+      latitude: -25.4284,
+      longitude: -49.2733,
+      lat: -25.4284,
+      lng: -49.2733,
+      accuracy: 8,
+    } as Parameters<typeof buildWaAuditRow>[0];
+
+    const row = buildWaAuditRow(payload);
+    for (const key of ["latitude", "longitude", "lat", "lng", "accuracy"]) {
+      expect(row).not.toHaveProperty(key);
+    }
+    expect(JSON.stringify(row)).not.toMatch(/-25\.4284|-49\.2733/);
+  });
+
   it("mantém a origem factual e a atribuição privada, sem URL completa ou gclid", () => {
     const row = buildWaAuditRow({
       source: "landing-curitiba",
