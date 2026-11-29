@@ -23,4 +23,6 @@
 
 - [x] Ativar autorização OAuth e exigir tokens verificados, preservando as ferramentas.
 - [x] Preservar retorno após login/cadastro e adicionar consentimento explícito.
-- [ ] Verificar recusa anônima, consentimento e manifesto; retirar o endpoint antigo sem proteção.
+- [x] Verificar recusa anônima em todos os caminhos, consentimento aprovado/negado, falhas recuperáveis e manifesto (16 testes).
+- [ ] Publicar e verificar a revisão protegida; aguarda autorização de publicação.
+- [ ] Retirar o endpoint antigo sem proteção e encerrar o alerta; ferramenta bloqueia exclusão até a revisão atual ser publicada.
