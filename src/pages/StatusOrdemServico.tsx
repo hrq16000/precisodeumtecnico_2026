@@ -360,6 +360,7 @@ export default function StatusOrdemServico() {
         title="Status da Ordem de Serviço | Consulta pelo número da OS"
         description="Consulte o andamento do seu atendimento técnico pelo número da Ordem de Serviço: etapa atual, barra de progresso, prazo estimado e observações. Sem cadastro."
         canonical={`${SITE_ORIGIN}/status-os`}
+        socialImageFromRoute
         breadcrumbs={[
           { name: "Início", url: `${SITE_ORIGIN}/` },
           { name: "Status da OS", url: `${SITE_ORIGIN}/status-os` },

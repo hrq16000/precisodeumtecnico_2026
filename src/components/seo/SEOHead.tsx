@@ -93,6 +93,8 @@ interface SEOHeadProps {
   description: string;
   canonical?: string;
   ogImage?: string;
+  /** O head da rota TanStack já emite imagem social e cartão Twitter. */
+  socialImageFromRoute?: boolean;
   type?: "website" | "article" | "service";
   schema?: object;
   /** Optional list of additional structured-data objects (FAQ, Breadcrumb, etc.) */
@@ -124,6 +126,7 @@ export function SEOHead({
   description,
   canonical = "https://precisodeumtecnico.com",
   ogImage,
+  socialImageFromRoute = false,
   type = "website",
   schema,
   structuredData,
@@ -286,18 +289,18 @@ export function SEOHead({
       <meta property="og:type" content={type} />
       <meta property="og:url" content={canonical} />
       {/* og:image / twitter:image por rota (fonte única — ver lib/seo/ogImage). */}
-      <meta property="og:image" content={socialImage} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={fullTitle} />
+      {!socialImageFromRoute && <meta property="og:image" content={socialImage} />}
+      {!socialImageFromRoute && <meta property="og:image:width" content="1200" />}
+      {!socialImageFromRoute && <meta property="og:image:height" content="630" />}
+      {!socialImageFromRoute && <meta property="og:image:alt" content={fullTitle} />}
       <meta property="og:locale" content="pt_BR" />
       <meta property="og:site_name" content="Preciso de Um Técnico" />
 
-      <meta name="twitter:card" content="summary_large_image" />
+      {!socialImageFromRoute && <meta name="twitter:card" content="summary_large_image" />}
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDescription} />
-      <meta name="twitter:image" content={socialImage} />
-      <meta name="twitter:image:alt" content={fullTitle} />
+      {!socialImageFromRoute && <meta name="twitter:image" content={socialImage} />}
+      {!socialImageFromRoute && <meta name="twitter:image:alt" content={fullTitle} />}
 
 
 

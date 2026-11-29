@@ -122,3 +122,12 @@ A migração precisa cobrir mais do que trocar uma variável:
 - Nenhuma credencial Supabase da Lovable Cloud deve ser inventada ou copiada de outro projeto.
 - Não utilizar credenciais, bancos ou secrets de Encontre um Técnico.
 - Não executar migração destrutiva, drop, limpeza de origem ou cutover sem backup/export validado e plano de rollback.
+
+
+## Checkpoint 29/11/2026 — OG SSR da consulta de OS
+
+- A CI executada na `main` (commit `518fa394`) já falhava no gate de metadata pela ausência de `og:image` em `/status-os`; portanto, essa falha antecede a PR de build/Neon.
+- Corrigida a origem SSR: `buildSocialImageMeta` em `src/lib/seo/ogImage.ts` é chamada no `head` das duas rotas de consulta; `SEOHead` deixa de duplicar as mesmas tags após hidratação quando `socialImageFromRoute` está ativo.
+- Adicionado E2E para crawler sem JavaScript e hidratação, garantindo exatamente uma ocorrência de cada tag social e imagem JPEG acessível.
+- A PR #10 contémia a mesma correção em branch separada; a implementação foi incorporada aqui para eliminar o bloqueio de metadata no fluxo da PR #12. Não declarar o gate verde até nova CI.
+- A suíte E2E da própria `main` também está vermelha; seus failures continuam separados e não foram ignorados nem desativados.
