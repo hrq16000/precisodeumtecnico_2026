@@ -2,6 +2,12 @@
 
 Instruções incrementais para referências visuais. Consultar antes o README e os contratos locais.
 
+## Limite de identidade do projeto
+
+- Este repositório pertence exclusivamente ao **Preciso de um Técnico**, produto pioneiro, com projeto Lovable próprio, Vercel `precisodeumtecnico-2026` e Neon próprio.
+- Nunca confundir ou misturar com **Encontre um Técnico**. Não reutilizar entre os dois produtos repositórios, branches, PRs, projetos Lovable/Vercel, domínios, credenciais, bancos, dados, secrets, deployments ou rollbacks.
+- Toda alteração deve ser validada contra a identidade do repositório e do projeto antes de qualquer merge, publicação ou migração de dados.
+
 ## Adoção controlada de referências visuais (17/11/2026)
 
 - **TasteSkill** (https://www.tasteskill.dev/): adotar método de direção visual, originalidade, tipografia e revisão responsiva; não importar um template universal.
@@ -14,7 +20,7 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 
 ## Build output contracts
 
-- Resolve client artifacts through `scripts/lib/build-output.ts` in postbuild gates, CI and preview; prefer `dist/client` with standalone Nitro fallbacks, and fail when no build exists so checks cannot silently inspect source assets.
+- Resolve client artifacts through `scripts/lib/build-output.ts` in postbuild gates, CI and preview; prefer `dist/client`, then Vercel Build Output API `.vercel/output/static`, then standalone Nitro fallbacks `.output/public`/`.output/client`; fail when no build exists so checks cannot silently inspect source assets.
 - Keep official service-order results authoritative; offer local receipts only after an empty or failed protocol lookup, without equating a local receipt with confirmed service status or altering existing records.
 
 ## Padrão universal de contato e seleção contextual (27/11/2026)
