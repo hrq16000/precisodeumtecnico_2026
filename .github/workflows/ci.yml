@@ -89,6 +89,12 @@ jobs:
           done
           echo "::error::O preview Nitro não respondeu na porta 4173."
           exit 1
+      # Transfer the cold-load Slow 3G scenario to the production artifacts, not
+      # Vite dev module waterfalls. This gate is mandatory on every CI run.
+      - name: Gate — triagem Slow 3G no build de produção
+        run: bun run e2e e2e/triage-wa-encoding-fallback.spec.ts --grep "funil completa em rede lenta" --reporter=list
+        env:
+          E2E_BASE_URL: http://localhost:4173
       - name: Validate page images & alt text (/assistencia-tecnica-curitiba)
         run: bun scripts/check-page-images.ts
         env:
@@ -154,7 +160,9 @@ jobs:
       - name: Install Playwright (chromium)
         run: bun run e2e:install
       - name: Run E2E shard
-        run: bun run e2e --shard=${{ matrix.shard }}/4 --reporter=list,html
+        # The one cold-load Slow 3G case runs above on the actual Nitro build;
+        # every other E2E remains in the existing dev shards.
+        run: bun run e2e --shard=${{ matrix.shard }}/4 --grep-invert "funil completa em rede lenta" --reporter=list,html
         env:
           PLAYWRIGHT_HTML_OPEN: never
       - name: Upload Playwright report

@@ -34,6 +34,7 @@ async function disableAnimations(page: Page) {
 async function waitHomeHydrated(page: Page) {
   await page.locator("h1").first().waitFor({ state: "visible", timeout: 10_000 });
   await page.locator('[data-wa-source="hero"]').first().waitFor({ state: "visible", timeout: 10_000 });
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true", { timeout: 15_000 });
   await disableAnimations(page);
 }
 
@@ -41,6 +42,7 @@ async function waitContatoHydrated(page: Page) {
   await page.locator("h1").first().waitFor({ state: "visible", timeout: 10_000 });
   await page.locator("form").first().waitFor({ state: "attached", timeout: 10_000 });
   await page.locator("#terms-contact").waitFor({ state: "attached", timeout: 10_000 });
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true", { timeout: 15_000 });
   await disableAnimations(page);
 }
 
