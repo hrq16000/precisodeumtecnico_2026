@@ -30,7 +30,6 @@ import {
 } from "@/components/ui/accordion";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
-import { trackWhatsAppClick } from "@/lib/analytics";
 import { buildWhatsAppUrl, buildWhatsAppUrlFromText } from "@/lib/whatsapp";
 import { PublicPhotoBand } from "@/components/media/PublicPhotoBand";
 import { pickServicePhotos } from "@/data/publicPhotos";
@@ -40,9 +39,6 @@ const waLink = (text?: string) =>
   text
     ? buildWhatsAppUrlFromText(text)
     : buildWhatsAppUrl({ service: "assistência técnica nacional", sourcePage: "/assistencia-tecnica" });
-const waClick = (source: string, service?: string) => () =>
-  trackWhatsAppClick({ source: `brasil_lp_${source}`, service });
-
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (i = 0) => ({
@@ -231,7 +227,7 @@ export default function AssistenciaTecnica() {
               className="mt-8 flex flex-wrap gap-3"
             >
               <Button variant="whatsapp" size="lg" asChild>
-                <a href={waLink()} onClick={waClick("hero")} target="_blank" rel="noopener noreferrer" data-wa-source="landing-brasil" data-service="assistência técnica nacional" aria-label="Solicitar orçamento pelo WhatsApp">
+                <a href={waLink()} target="_blank" rel="noopener noreferrer" data-wa-source="landing-brasil" data-service="assistência técnica nacional" aria-label="Solicitar orçamento pelo WhatsApp">
                   <MessageCircle className="w-5 h-5" />
                   Solicitar Orçamento no WhatsApp
                   <ArrowRight className="w-4 h-4" />
@@ -327,7 +323,6 @@ export default function AssistenciaTecnica() {
                   <p className="mt-1.5 text-sm text-muted-foreground">{s.desc}</p>
                   <a
                     href={waLink(`Olá! Quero um orçamento nacional para: ${s.title}.`)}
-                    onClick={waClick("service_card", s.title)}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-wa-source="brasil-lp-service-card"
@@ -497,7 +492,7 @@ export default function AssistenciaTecnica() {
             </p>
             <div className="mt-8">
               <Button variant="whatsapp" size="lg" asChild>
-                <a href={waLink()} onClick={waClick("final_cta")} target="_blank" rel="noopener noreferrer" data-wa-source="landing-brasil" data-service="assistência técnica nacional" aria-label="Chamar técnico pelo WhatsApp">
+                <a href={waLink()} target="_blank" rel="noopener noreferrer" data-wa-source="landing-brasil" data-service="assistência técnica nacional" aria-label="Chamar técnico pelo WhatsApp">
                   <MessageCircle className="w-5 h-5" />
                   Chamar no WhatsApp — {WHATSAPP_DISPLAY}
                 </a>

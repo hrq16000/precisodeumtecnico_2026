@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { suppressLocationPrompt } from "./utils/triage";
 
 /**
  * B.3.b — Tracking de Curitiba por origem factual.
@@ -189,4 +190,27 @@ test.describe("Contrato invariante: pelo menos um evento legado por clique + can
     const distinctSources = new Set(events.map((e) => String(e.source)));
     expect(distinctSources.size).toBeGreaterThanOrEqual(2);
   });
+});
+
+
+test("kill-switch: clique real direto registra uma origem, sem abrir triagem", async ({ page }) => {
+  const auditRows = await seedDataLayer(page);
+  await suppressLocationPrompt(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("pdt_cookie_consent_v1", "denied");
+    localStorage.setItem("triage", "0");
+  });
+  await page.goto(CURITIBA_URL + "&triage=0");
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
+  const hero = page.locator('a[data-wa-source="landing-curitiba"]').first();
+  await expect(hero).toBeVisible();
+  // A navegação externa é interceptada no contexto, mas o clique é real.
+  await hero.click();
+  const events = await whatsappEvents(page);
+  expect(events).toHaveLength(1);
+  expect(events[0]).toMatchObject({ source: "landing-curitiba", service: "assistência técnica", city: "Curitiba" });
+  expectSafeTracking(events[0]);
+  await expectPrivateAudit(auditRows, "landing-curitiba", true);
+  expect(auditRows.filter((row) => row.source === "landing-curitiba")).toHaveLength(1);
+  await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toHaveCount(0);
 });

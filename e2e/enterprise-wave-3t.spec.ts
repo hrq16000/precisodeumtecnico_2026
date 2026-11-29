@@ -11,6 +11,7 @@
  *  - vocabulário residencial/sintoma fora do corpo empresarial.
  */
 import { test, expect, type Page } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
 
 const PAGES = [
   "/servicos/manutencao-preventiva-empresas",
@@ -89,25 +90,26 @@ for (const path of PAGES) {
     });
 
     test("WhatsApp do hero é rastreável e preserva contexto", async ({ page }) => {
+      await mockTriageOpening(page);
+      await page.addInitScript(() => {
+        localStorage.setItem("pdt_cookie_consent_v1", "denied");
+        (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
+      });
       await page.goto(path);
+      await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true");
       const wa = page.locator('[data-wa-tracked="b2b_hero"]').first();
       await expect(wa).toBeVisible();
       const href = await wa.getAttribute("href");
       expect(href).toContain("wa.me");
       expect(decodeURIComponent(href || "")).toContain("utm_source=whatsapp");
-
-      await page.evaluate(() => {
-        (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
-      });
-      await wa.evaluate((el: HTMLElement) => {
-        el.setAttribute("target", "_self");
-        el.setAttribute("href", "javascript:void(0)");
-        el.click();
-      });
-      const events = await page.evaluate(
-        () => ((window as unknown as { dataLayer: { event?: string }[] }).dataLayer || []).map((e) => e.event),
-      );
-      expect(events).toContain("whatsapp_click");
+      const source = await wa.getAttribute("data-wa-source");
+      const service = await wa.getAttribute("data-service");
+      expect(source).toBeTruthy();
+      expect(service).toBeTruthy();
+      await wa.click();
+      await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => (window.dataLayer ?? []).filter((e) => e.event === "whatsapp_click")))
+        .toEqual([expect.objectContaining({ event: "whatsapp_click", source, service })]);
     });
 
     test("âncoras do sumário navegam para blocos existentes", async ({ page }) => {

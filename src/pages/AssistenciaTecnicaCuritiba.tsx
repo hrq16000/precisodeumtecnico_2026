@@ -44,7 +44,6 @@ import { AuthoritySince } from "@/components/marketing/AuthoritySince";
 import { OfferHighlight } from "@/components/marketing/OfferHighlight";
 import { buildOfferSchema } from "@/components/seo/OfferSchema";
 import { buildReviewsSchema } from "@/data/testimonials";
-import { trackWhatsAppClick } from "@/lib/analytics";
 import { buildWhatsAppUrl, buildWhatsAppUrlFromText } from "@/lib/whatsapp";
 import { SYMPTOMS } from "@/data/symptoms";
 import { sanitizeServiceSchemas } from "@/lib/schema/serviceCatalog";
@@ -58,13 +57,6 @@ const waLink = (text?: string) =>
   text
     ? buildWhatsAppUrlFromText(text)
     : buildWhatsAppUrl({ service: "assistência técnica", city: "Curitiba", sourcePage: "/assistencia-tecnica-curitiba" });
-const waClick = (source: string, service?: string) => () =>
-  trackWhatsAppClick({
-    source: `curitiba_lp_${source}`,
-    service,
-    city: "Curitiba",
-  });
-
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (i = 0) => ({
@@ -444,7 +436,6 @@ export default function AssistenciaTecnicaCuritiba() {
               <Button variant="whatsapp" size="lg" asChild>
                 <a
                   href={waLink()}
-                  onClick={waClick("hero")}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-wa-source="landing-curitiba"
@@ -570,7 +561,6 @@ export default function AssistenciaTecnicaCuritiba() {
                   </ul>
                   <a
                     href={waLink(`Olá! Quero um orçamento para: ${s.title}.`)}
-                    onClick={waClick("service_card", s.title)}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-wa-source="curitiba-lp-service-card"
@@ -652,7 +642,6 @@ export default function AssistenciaTecnicaCuritiba() {
                     <Button variant="whatsapp" size="sm" asChild>
                       <a
                         href={waLink(`Olá! Quero agendar reparo de ${b.title} em Curitiba.`)}
-                        onClick={waClick("brand_card", b.title)}
                         target="_blank"
                         rel="noopener noreferrer"
                         data-wa-source="landing-curitiba"
@@ -942,7 +931,6 @@ export default function AssistenciaTecnicaCuritiba() {
               <Button variant="whatsapp" size="lg" asChild>
                 <a
                   href={waLink()}
-                  onClick={waClick("final_cta")}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-wa-source="landing-curitiba"

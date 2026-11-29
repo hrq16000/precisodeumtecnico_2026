@@ -6,7 +6,7 @@ import { TriageWizardV2 } from "@/components/triage/v2/TriageWizardV2";
 import { TriageErrorBoundary } from "@/components/triage/v2/TriageErrorBoundary";
 import { isTriageEnabled } from "@/lib/triageFlag";
 import { logWaEvent } from "@/lib/waAudit";
-import { sanitizeWaAuditHref } from "@/lib/waAuditPrivacy";
+import { resolveDirectWaAudit, sanitizeWaAuditHref } from "@/lib/waAuditPrivacy";
 import { pushLocalAnalyticsEvent } from "@/lib/localAnalytics";
 import { persistTriageEvent, flushTriageEventBuffer } from "@/lib/triageEventBuffer";
 import {
@@ -75,9 +75,9 @@ export function GlobalTriageLauncher() {
   }, [enabled]);
 
 
-  // Interceptor global (kill-switch p/ CTAs WhatsApp/telefone).
+  // A auditoria continua ativa mesmo com o kill-switch da triagem.
+  // O modo direto não impede a navegação e não abre o wizard.
   useEffect(() => {
-    if (!enabled) return;
     // Guarda anti-duplo-clique: bloqueia cliques em < 400ms.
     let lastClick = 0;
     const handler = (e: MouseEvent) => {
@@ -87,6 +87,12 @@ export function GlobalTriageLauncher() {
       // wizard mesmo sem ser um <a href="wa.me/...">. Corrige CTAs de portal
       // (botões/spans) que antes não eram capturados pelo interceptor.
       const triageTrigger = rawTarget?.closest?.("[data-triage-source]") as HTMLElement | null;
+      // Um link direto ou isento deve gerar exatamente um registro de auditoria.
+      if (!enabled || anchor?.dataset.waKeep) {
+        const direct = resolveDirectWaAudit(anchor, enabled);
+        if (direct) void logWaEvent(direct);
+        return;
+      }
       const href = anchor?.getAttribute("href") || "";
       const isWhats = href.includes("wa.me") || href.includes("api.whatsapp.com") || href.startsWith("whatsapp:");
       const isTel = href.startsWith("tel:");
@@ -103,13 +109,6 @@ export function GlobalTriageLauncher() {
       const cityLabel = el.dataset.triageCityLabel || undefined;
       const neighborhoodLabel = el.dataset.triageNeighborhoodLabel || undefined;
       const kind: "whatsapp" | "tel" = isTel ? "tel" : "whatsapp";
-
-      // data-wa-keep marca fluxos que já coletaram o contexto (rodapé,
-      // abertura de O.S.) e devem seguir direto para o WhatsApp.
-      if (anchor?.dataset.waKeep) {
-        logWaEvent({ source: source || "footer-keep", href, kind, bypass: true });
-        return;
-      }
 
       // Telemetria: registra CADA clique interceptado antes de qualquer
       // early-return por dedupe — facilita diagnosticar botões "sem efeito".
@@ -149,9 +148,11 @@ export function GlobalTriageLauncher() {
       }));
     };
     document.addEventListener("click", handler, true);
-    document.body.setAttribute("data-triage-ready", "true");
+    document.body.setAttribute("data-wa-audit-ready", "true");
+    if (enabled) document.body.setAttribute("data-triage-ready", "true");
     return () => {
       document.removeEventListener("click", handler, true);
+      document.body.removeAttribute("data-wa-audit-ready");
       document.body.removeAttribute("data-triage-ready");
     };
   }, [enabled]);

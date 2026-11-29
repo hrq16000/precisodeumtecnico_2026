@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildWaAuditRow } from "./waAudit";
-import { sanitizeWaAuditHref } from "./waAuditPrivacy";
+import { resolveDirectWaAudit, sanitizeWaAuditHref } from "./waAuditPrivacy";
+import { __resetWaAttributionForTests } from "./waAttribution";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 describe("wa_bypass_events — minimização de dados", () => {
   beforeEach(() => {
+    __resetWaAttributionForTests();
     sessionStorage.clear();
     window.history.replaceState(null, "", "/assistencia-tecnica-curitiba?utm_source=google&utm_medium=cpc&utm_campaign=assist_cwb&utm_term=fixture&gclid=FIXTURE_CLICK&description=FIXTURE_TEXT#agendamento");
   });
@@ -49,5 +51,40 @@ describe("wa_bypass_events — minimização de dados", () => {
       utm_campaign: "assist_cwb",
     });
     expect(JSON.stringify(row)).not.toMatch(/FIXTURE_|123456|utm_term|gclid/);
+  });
+});
+
+
+describe("auditoria de CTA direto", () => {
+  const anchor = () => {
+    const a = document.createElement("a");
+    a.href = "https://wa.me/123456?text=PRIVATE_FIXTURE";
+    a.dataset.waSource = "landing-curitiba";
+    a.dataset.triageCategory = "pc_notebook";
+    return a;
+  };
+
+  it("registra o CTA real no kill-switch sem transportar mensagem/número", () => {
+    expect(resolveDirectWaAudit(anchor(), false)).toEqual({
+      source: "landing-curitiba", kind: "whatsapp", href: "https://wa.me/",
+      category: "pc_notebook", bypass: true,
+    });
+  });
+
+  it("fluxo interceptado não é duplicado; rodapé isento continua registrado", () => {
+    const a = anchor();
+    expect(resolveDirectWaAudit(a, true)).toBeNull();
+    a.dataset.waKeep = "footer";
+    a.dataset.waSource = "footer";
+    expect(resolveDirectWaAudit(a, true)).toMatchObject({ source: "footer", bypass: true });
+  });
+
+  it("não registra outros destinos e distingue telefone", () => {
+    const a = anchor();
+    a.href = "https://wa.me.example.invalid/";
+    expect(resolveDirectWaAudit(a, false)).toBeNull();
+    expect(resolveDirectWaAudit(null, false)).toBeNull();
+    a.href = "tel:+123456";
+    expect(resolveDirectWaAudit(a, false)).toMatchObject({ href: "tel:", kind: "tel" });
   });
 });

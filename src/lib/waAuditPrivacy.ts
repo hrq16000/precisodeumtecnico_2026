@@ -14,3 +14,18 @@ export function sanitizeWaAuditHref(href?: string | null): string | null {
   }
   return null;
 }
+
+
+/** Resolve somente links reais que seguem diretamente ao destino, sem abrir triagem. */
+export function resolveDirectWaAudit(anchor: HTMLAnchorElement | null, triageEnabled: boolean) {
+  if (!anchor || (triageEnabled && !anchor.dataset.waKeep)) return null;
+  const href = sanitizeWaAuditHref(anchor.getAttribute("href"));
+  if (!href) return null;
+  return {
+    source: anchor.dataset.waSource || anchor.dataset.triageSource || "cta-intercept",
+    href,
+    kind: href === "tel:" ? "tel" as const : "whatsapp" as const,
+    category: anchor.dataset.triageCategory ?? null,
+    bypass: true as const,
+  };
+}

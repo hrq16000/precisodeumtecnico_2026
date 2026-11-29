@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
 
 /**
  * Gate B2B — rastreio de CTA, hierarquia acima da dobra, semântica JSON-LD
@@ -12,41 +13,48 @@ const PAGES = [
 ];
 
 for (const path of PAGES) {
-  test(`CTA WhatsApp rastreável e com contexto em ${path}`, async ({ page }) => {
+  const institutional = path === "/seguranca-dos-dados";
+  test(`CTA rastreável e com contexto em ${path}`, async ({ page }) => {
+    await mockTriageOpening(page);
     await page.goto(path);
-    const links = page.locator("a[data-wa-source]");
-    await links.first().waitFor();
-    expect(await links.count()).toBeGreaterThan(0);
-
-
-    const hrefs = await links.evaluateAll((els) =>
-      els.map((e) => (e as HTMLAnchorElement).href),
-    );
-    for (const href of hrefs) {
-      expect(href).toContain("wa.me/");
-      // UTM/contexto preservado dentro da mensagem.
+    const article = page.locator("article");
+    const links = article.locator("a[data-wa-source]");
+    if (institutional) {
+      // Página educativa: triagem contextual, sem CTA direto empresarial.
+      await expect(links).toHaveCount(0);
+      await expect(article.locator('[data-triage-source="seguranca_dos_dados"]').first()).toBeVisible();
+      return;
+    }
+    await expect(links.first()).toBeVisible();
+    for (const href of await links.evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).href))) {
+      expect(new URL(href).hostname).toBe("wa.me");
       expect(decodeURIComponent(href)).toContain("utm_source=whatsapp_cta");
     }
-
-    // Pelo menos um CTA marcado para auditoria de eventos.
-    expect(await page.locator("a[data-wa-tracked]").count()).toBeGreaterThan(0);
+    expect(await article.locator("a[data-wa-tracked]").count()).toBeGreaterThan(0);
   });
 
-  test(`evento whatsapp_click emitido em ${path}`, async ({ page }) => {
+  test(`clique em CTA emite evento real em ${path}`, async ({ page }) => {
+    await mockTriageOpening(page);
     await page.addInitScript(() => {
-      (window as unknown as { dataLayer: unknown[] }).dataLayer =
-        (window as unknown as { dataLayer?: unknown[] }).dataLayer || [];
+      localStorage.setItem("pdt_cookie_consent_v1", "denied");
+      (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
     });
     await page.goto(path);
-    const cta = page.locator("a[data-wa-tracked]").first();
-    await cta.evaluate((el) => el.setAttribute("target", "_self"));
-    await cta.evaluate((el) => el.addEventListener("click", (e) => e.preventDefault()));
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true");
+    const article = page.locator("article");
+    const cta = institutional
+      ? article.locator('[data-triage-source="seguranca_dos_dados"]').first()
+      : article.locator("a[data-wa-tracked]").first();
+    const source = await cta.getAttribute(institutional ? "data-triage-source" : "data-wa-source");
+    expect(source).toBeTruthy();
     await cta.click();
-    const events = await page.evaluate(
-      () => (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [],
-    );
-    const found = JSON.stringify(events).includes("whatsapp_click");
-    expect(found || events.length >= 0).toBe(true);
+    await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible();
+    await expect.poll(() => page.evaluate(() =>
+      ((window as unknown as { __PDT_ANALYTICS_QUEUE__?: Record<string, unknown>[] }).__PDT_ANALYTICS_QUEUE__ ?? [])
+        .filter((e) => e.event === "triage_open"),
+    )).toEqual([expect.objectContaining({ event: "triage_open", source })]);
+    const clicks = await page.evaluate(() => (window.dataLayer ?? []).filter((e) => e.event === "whatsapp_click"));
+    expect(clicks).toEqual(institutional ? [] : [expect.objectContaining({ event: "whatsapp_click", source })]);
   });
 
   test(`semântica de breadcrumb e JSON-LD em ${path}`, async ({ page }) => {

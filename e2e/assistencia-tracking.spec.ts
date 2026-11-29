@@ -1,41 +1,32 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
 
 const UTM_URL =
   "/assistencia-tecnica?utm_source=google&utm_medium=cpc&utm_campaign=assist_br&utm_term=ps5&utm_content=hero&gclid=TESTBRGCLID";
 
-async function dataLayer(page: Page) {
-  return page.evaluate(() => {
-    const w = window as unknown as { dataLayer?: Array<Record<string, unknown>> };
-    return w.dataLayer ?? [];
+test("LP nacional: CTAs canônicos, evento único e canal pago sem identificadores", async ({ page }) => {
+  await mockTriageOpening(page);
+  await page.addInitScript(() => {
+    (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
+    localStorage.setItem("pdt_cookie_consent_v1", "denied");
   });
-}
+  await page.goto(UTM_URL);
+  await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true");
+  const anchors = page.locator('main a[href*="wa.me"]');
+  expect(await anchors.count()).toBeGreaterThanOrEqual(1);
+  for (const anchor of await anchors.all()) {
+    await expect(anchor).toHaveAttribute("data-wa-source", /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    await expect(anchor).toHaveAttribute("data-service", /\S/);
+    await expect(anchor).toHaveAttribute("aria-label", /\S/);
+  }
 
-test.describe("/assistencia-tecnica — WhatsApp CTA tracking", () => {
-  test("every wa.me anchor pushes whatsapp_click with utm_*/gclid", async ({ page, context }) => {
-    await context.route("**/wa.me/**", (route) => route.fulfill({ status: 200, body: "ok" }));
-    await page.addInitScript(() => {
-      (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
-    });
-
-    await page.goto(UTM_URL);
-    await page.waitForLoadState("networkidle");
-
-    const anchors = page.locator('a[href*="wa.me"]');
-    const count = await anchors.count();
-    expect(count, "at least 1 WhatsApp CTA").toBeGreaterThanOrEqual(1);
-
-    for (let i = 0; i < count; i++) {
-      await anchors.nth(i).evaluate((el) => {
-        el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-      });
-    }
-
-    const events = (await dataLayer(page)).filter((e) => e.event === "whatsapp_click");
-    expect(events.length, "whatsapp_click fired").toBeGreaterThanOrEqual(1);
-    for (const ev of events) {
-      expect(ev.utm_source).toBe("google");
-      expect(ev.utm_campaign).toBe("assist_br");
-      expect(ev.gclid).toBe("TESTBRGCLID");
-    }
-  });
+  const hero = page.locator('a[data-wa-source="landing-brasil"]').first();
+  await hero.click();
+  await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window.dataLayer ?? []).filter((e) => e.event === "whatsapp_click")))
+    .toEqual([expect.objectContaining({ event: "whatsapp_click", source: "landing-brasil", traffic_channel: "google_ads" })]);
+  const events = await page.evaluate(() => (window.dataLayer ?? []).filter((e) => e.event === "whatsapp_click"));
+  const allowed = new Set(["event", "source", "service", "city", "bairro", "has_full_address", "source_component", "device_category", "traffic_channel"]);
+  expect(Object.keys(events[0]).filter((key) => !allowed.has(key))).toEqual([]);
+  expect(JSON.stringify(events)).not.toMatch(/TESTBRGCLID|utm_|wa\.me\//);
 });

@@ -32,9 +32,11 @@ import NotFound from "@/pages/NotFound";
 // listeners, WhatsApp CTA click delegation). Guarded so SSR never executes it.
 import { initWebVitals } from "@/lib/webVitals";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import { primeWaAttribution } from "@/lib/waAttribution";
 import { initSentry, captureHandledError } from "@/lib/sentry";
 
 if (typeof window !== "undefined") {
+  primeWaAttribution();
   initSentry();
 
   window.addEventListener("error", (event) => {
@@ -75,7 +77,7 @@ if (typeof window !== "undefined") {
           ...(service !== undefined && { service }),
           ...(city !== undefined && { city }),
           ...(neighborhood !== undefined && { bairro: neighborhood }),
-          source_component: el.tagName.toLowerCase(),
+          source_component: el.dataset.waComponent || el.tagName.toLowerCase(),
           cta_id,
           ...(surface !== undefined && { surface }),
           ...(isWhatsAnchor && { destination: "whatsapp" }),
