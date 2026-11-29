@@ -8,34 +8,34 @@ import { test, expect } from "@playwright/test";
  */
 
 test("NotFound: zero console.error e zero pageerror", async ({ page }) => {
-  const errors: string[] = [];
+  const errors: { text: string; url: string; browserConsole: boolean }[] = [];
   page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
+    if (msg.type() === "error") errors.push({ text: msg.text(), url: msg.location().url, browserConsole: true });
   });
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("pageerror", (e) => errors.push({ text: `pageerror: ${e.message}`, url: "", browserConsole: false }));
 
-  await page.goto("/rota-que-nao-existe-25-2-abc");
-  await page.waitForLoadState("domcontentloaded");
-  await page.waitForTimeout(600);
+  const res = await page.goto("/rota-que-nao-existe-25-2-abc");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByTestId("not-found")).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true");
 
-  // Filtra:
-  //  - ruído externo (Google Ads / Analytics eventuais 404),
-  //  - warnings do React DEV mode (`Warning:` só aparece em dev; produção
-  //    minified não os emite). Objetivo é validar que o app não emite mais
-  //    o `console.error("404 Error: User attempted…")` histórico.
-  const appErrors = errors.filter(
-    (e) =>
-      !/googletagmanager|google-analytics|doubleclick/i.test(e) &&
-      !e.startsWith("Warning:"),
-  );
-  expect(appErrors, `Erros do app em NotFound:\n${appErrors.join("\n")}`).toEqual([]);
-
-  // Contrato: fila local recebeu virtual_page_view com route_type=not_found.
-  const queued = await page.evaluate(() => {
+  const readQueue = () => page.evaluate(() => {
     const q = (window as unknown as { __PDT_ANALYTICS_QUEUE__?: Array<Record<string, unknown>> }).__PDT_ANALYTICS_QUEUE__ ?? [];
     return q.filter((e) => e.route_type === "not_found");
   });
-  expect(queued.length).toBeGreaterThanOrEqual(1);
+  await expect.poll(async () => (await readQueue()).length).toBe(1);
+  const queued = await readQueue();
+
+  // O Chromium registra o status HTTP 404 do documento como mensagem de
+  // rede. Ignorar apenas essa mensagem, não erros JS ou assets quebrados.
+  const appErrors = errors.filter((e) =>
+    !/googletagmanager|google-analytics|doubleclick/i.test(e.url) &&
+    !e.text.startsWith("Warning:") &&
+    !(e.browserConsole && e.url === res?.url() &&
+      /^Failed to load resource: the server responded with a status of 404(?: \(.*\))?$/.test(e.text))
+  );
+  expect(appErrors, `Erros do app em NotFound:\n${appErrors.map((e) => e.text).join("\n")}`).toEqual([]);
+
   for (const e of queued) {
     // sem PII / querystring
     for (const [k, v] of Object.entries(e)) {

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AbrirOsRouteImport } from './routes/abrir-os'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AnuncieRouteImport } from './routes/anuncie'
@@ -117,6 +118,11 @@ import { Route as ServicosTrocaDeTelaTvPinhaisBairroRouteImport } from './routes
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AbrirOsRoute = AbrirOsRouteImport.update({
@@ -673,6 +679,7 @@ const ServicosTrocaDeTelaTvPinhaisBairroRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/abrir-os': typeof AbrirOsRoute
   '/admin': typeof AdminRoute
   '/anuncie': typeof AnuncieRoute
@@ -779,6 +786,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/abrir-os': typeof AbrirOsRoute
   '/admin': typeof AdminRoute
   '/anuncie': typeof AnuncieRoute
@@ -886,6 +894,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/abrir-os': typeof AbrirOsRoute
   '/admin': typeof AdminRoute
   '/anuncie': typeof AnuncieRoute
@@ -994,6 +1003,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/abrir-os'
     | '/admin'
     | '/anuncie'
@@ -1100,6 +1110,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/abrir-os'
     | '/admin'
     | '/anuncie'
@@ -1206,6 +1217,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/abrir-os'
     | '/admin'
     | '/anuncie'
@@ -1313,6 +1325,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AbrirOsRoute: typeof AbrirOsRoute
   AdminRoute: typeof AdminRoute
   AnuncieRoute: typeof AnuncieRoute
@@ -1425,6 +1438,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/abrir-os': {
@@ -2153,6 +2173,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AbrirOsRoute: AbrirOsRoute,
   AdminRoute: AdminRoute,
   AnuncieRoute: AnuncieRoute,

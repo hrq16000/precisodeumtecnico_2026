@@ -1,5 +1,4 @@
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HomeSymptomsSection } from "@/components/home/HomeSymptomsSection";
 import { SocialProofBar } from "@/components/home/SocialProofBar";
@@ -17,39 +16,10 @@ import { RelatedLinksSection } from "@/components/seo/RelatedLinksSection";
 import { Reveal } from "@/components/Reveal";
 import { SmartSearchWidget } from "@/components/search/SmartSearchWidget";
 import { AuthoritySince } from "@/components/marketing/AuthoritySince";
-import { buildReviewsSchema } from "@/data/testimonials";
-import { homeFaqs } from "@/data/homeFaqs";
-import { buildLocalBusinessSchema } from "@/lib/schema/localBusiness";
-import { buildOrganizationSchema, buildPersonSchema } from "@/lib/schema/organization";
 
 const Index = () => {
   return (
     <Layout>
-      <SEOHead
-        title="Preciso de Um Técnico | Assistência Técnica Curitiba 24h"
-        description="Técnico em Curitiba e região no mesmo dia: informática, notebooks, CFTV, elétrica e ar-condicionado. Orçamento antes do reparo. Visita de inspeção de até 20 minutos."
-        canonical="https://precisodeumtecnico.com"
-        // Rodada 25.1 — Bloco 0: FAQ da home passa a ter fonte única
-        // (src/data/homeFaqs.ts), consumida também pela seção visível.
-        faq={homeFaqs}
-        service={{
-          name: "Assistência técnica em Curitiba e Região Metropolitana",
-          description:
-            "Informática, notebooks, redes Wi-Fi, CFTV, elétrica e ar-condicionado com orçamento informado antes da execução.",
-          priceMinBRL: 99.99,
-          areaServed: "Curitiba e Região Metropolitana",
-        }}
-        structuredData={(() => {
-          const reviews = buildReviewsSchema();
-          return [
-            buildLocalBusinessSchema({ url: "https://precisodeumtecnico.com" }),
-            buildOrganizationSchema(),
-            buildPersonSchema(),
-            ...(reviews ? [reviews] : []),
-          ];
-        })()}
-      />
-
       
       <HeroSection />
       {/* Prova social + confiança logo após o hero, antes dos CTAs secundários. */}
