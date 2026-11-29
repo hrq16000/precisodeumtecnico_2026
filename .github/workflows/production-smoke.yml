@@ -1,0 +1,26 @@
+name: Production smoke
+
+on:
+  schedule:
+    - cron: "17 * * * *" # a cada hora: cada publicação é verificada em até 1h
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "URL base"
+        default: "https://precisodeumtecnico.com"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Verificar rotas e CTAs em produção
+        run: bun scripts/smoke-production.ts --base "${{ github.event.inputs.base || 'https://precisodeumtecnico.com' }}"
+      - name: Guardar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-production
+          path: dist/smoke-production.json

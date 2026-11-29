@@ -130,6 +130,7 @@ const mainUrls: Url[] = [
   { loc: `${BASE}/servicos/pc-gamer/como-funciona`, changefreq: "monthly", priority: 0.75, lastmod: fileDate("src/pages/ComoFuncionaPcGamer.tsx") },
   { loc: `${BASE}/blog`, changefreq: "weekly", priority: 0.9, lastmod: blogMtime },
   { loc: `${BASE}/precos`, changefreq: "weekly", priority: 0.85, lastmod: precosMtime },
+  { loc: `${BASE}/assistente-de-sintomas`, changefreq: "monthly", priority: 0.7 },
   { loc: `${BASE}/como-funciona`, changefreq: "monthly", priority: 0.8, lastmod: fileDate("src/pages/ComoFunciona.tsx") },
   { loc: `${BASE}/guia-tecnico-informatica`, changefreq: "monthly", priority: 0.85, lastmod: fileDate("src/pages/GuiaTecnicoInformatica.tsx") },
   { loc: `${BASE}/como-escolher-tecnico-preco-prazo`, changefreq: "monthly", priority: 0.8, lastmod: fileDate("src/pages/ComoEscolherTecnico.tsx") },

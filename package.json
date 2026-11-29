@@ -87,13 +87,15 @@
     "check:wa-popup": "playwright test e2e/wa-popup-blocked-copy.spec.ts --workers=4",
     "check:terms-routes": "playwright test e2e/terms-pages-and-obrigado.spec.ts",
     "check:terms-dialog": "playwright test e2e/terms-dialog.spec.ts e2e/terms-pages-and-obrigado.spec.ts",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "smoke:production": "bun scripts/smoke-production.ts"
   },
   "overrides": {
     "rolldown": "1.2.1"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
+    "@lovable.dev/ai-gateway": "^0.1.15",
     "@lovable.dev/mcp-js": "^0.26.1",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",

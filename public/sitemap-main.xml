@@ -281,6 +281,12 @@
     <xhtml:link rel="canonical" href="https://precisodeumtecnico.com/precos"/>
   </url>
   <url>
+    <loc>https://precisodeumtecnico.com/assistente-de-sintomas</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+    <xhtml:link rel="canonical" href="https://precisodeumtecnico.com/assistente-de-sintomas"/>
+  </url>
+  <url>
     <loc>https://precisodeumtecnico.com/como-funciona</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>

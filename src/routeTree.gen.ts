@@ -18,6 +18,7 @@ import { Route as AreasAtendidasRouteImport } from './routes/areas-atendidas'
 import { Route as AssistenciaTecnicaRouteImport } from './routes/assistencia-tecnica'
 import { Route as AssistenciaTecnicaCuritibaRouteImport } from './routes/assistencia-tecnica-curitiba'
 import { Route as AssistenciaTecnicaEmpresasCuritibaRouteImport } from './routes/assistencia-tecnica-empresas-curitiba'
+import { Route as AssistenteDeSintomasRouteImport } from './routes/assistente-de-sintomas'
 import { Route as AtendimentoUrgenteRouteImport } from './routes/atendimento-urgente'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AvaliacoesRouteImport } from './routes/avaliacoes'
@@ -161,6 +162,11 @@ const AssistenciaTecnicaEmpresasCuritibaRoute =
     path: '/assistencia-tecnica-empresas-curitiba',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AssistenteDeSintomasRoute = AssistenteDeSintomasRouteImport.update({
+  id: '/assistente-de-sintomas',
+  path: '/assistente-de-sintomas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AtendimentoUrgenteRoute = AtendimentoUrgenteRouteImport.update({
   id: '/atendimento-urgente',
   path: '/atendimento-urgente',
@@ -675,6 +681,7 @@ export interface FileRoutesByFullPath {
   '/assistencia-tecnica': typeof AssistenciaTecnicaRoute
   '/assistencia-tecnica-curitiba': typeof AssistenciaTecnicaCuritibaRoute
   '/assistencia-tecnica-empresas-curitiba': typeof AssistenciaTecnicaEmpresasCuritibaRoute
+  '/assistente-de-sintomas': typeof AssistenteDeSintomasRoute
   '/atendimento-urgente': typeof AtendimentoUrgenteRoute
   '/auth': typeof AuthRoute
   '/avaliacoes': typeof AvaliacoesRoute
@@ -780,6 +787,7 @@ export interface FileRoutesByTo {
   '/assistencia-tecnica': typeof AssistenciaTecnicaRoute
   '/assistencia-tecnica-curitiba': typeof AssistenciaTecnicaCuritibaRoute
   '/assistencia-tecnica-empresas-curitiba': typeof AssistenciaTecnicaEmpresasCuritibaRoute
+  '/assistente-de-sintomas': typeof AssistenteDeSintomasRoute
   '/atendimento-urgente': typeof AtendimentoUrgenteRoute
   '/auth': typeof AuthRoute
   '/avaliacoes': typeof AvaliacoesRoute
@@ -886,6 +894,7 @@ export interface FileRoutesById {
   '/assistencia-tecnica': typeof AssistenciaTecnicaRoute
   '/assistencia-tecnica-curitiba': typeof AssistenciaTecnicaCuritibaRoute
   '/assistencia-tecnica-empresas-curitiba': typeof AssistenciaTecnicaEmpresasCuritibaRoute
+  '/assistente-de-sintomas': typeof AssistenteDeSintomasRoute
   '/atendimento-urgente': typeof AtendimentoUrgenteRoute
   '/auth': typeof AuthRoute
   '/avaliacoes': typeof AvaliacoesRoute
@@ -993,6 +1002,7 @@ export interface FileRouteTypes {
     | '/assistencia-tecnica'
     | '/assistencia-tecnica-curitiba'
     | '/assistencia-tecnica-empresas-curitiba'
+    | '/assistente-de-sintomas'
     | '/atendimento-urgente'
     | '/auth'
     | '/avaliacoes'
@@ -1098,6 +1108,7 @@ export interface FileRouteTypes {
     | '/assistencia-tecnica'
     | '/assistencia-tecnica-curitiba'
     | '/assistencia-tecnica-empresas-curitiba'
+    | '/assistente-de-sintomas'
     | '/atendimento-urgente'
     | '/auth'
     | '/avaliacoes'
@@ -1203,6 +1214,7 @@ export interface FileRouteTypes {
     | '/assistencia-tecnica'
     | '/assistencia-tecnica-curitiba'
     | '/assistencia-tecnica-empresas-curitiba'
+    | '/assistente-de-sintomas'
     | '/atendimento-urgente'
     | '/auth'
     | '/avaliacoes'
@@ -1309,6 +1321,7 @@ export interface RootRouteChildren {
   AssistenciaTecnicaRoute: typeof AssistenciaTecnicaRoute
   AssistenciaTecnicaCuritibaRoute: typeof AssistenciaTecnicaCuritibaRoute
   AssistenciaTecnicaEmpresasCuritibaRoute: typeof AssistenciaTecnicaEmpresasCuritibaRoute
+  AssistenteDeSintomasRoute: typeof AssistenteDeSintomasRoute
   AtendimentoUrgenteRoute: typeof AtendimentoUrgenteRoute
   AuthRoute: typeof AuthRoute
   AvaliacoesRoute: typeof AvaliacoesRoute
@@ -1468,6 +1481,13 @@ declare module '@tanstack/react-router' {
       path: '/assistencia-tecnica-empresas-curitiba'
       fullPath: '/assistencia-tecnica-empresas-curitiba'
       preLoaderRoute: typeof AssistenciaTecnicaEmpresasCuritibaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistente-de-sintomas': {
+      id: '/assistente-de-sintomas'
+      path: '/assistente-de-sintomas'
+      fullPath: '/assistente-de-sintomas'
+      preLoaderRoute: typeof AssistenteDeSintomasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/atendimento-urgente': {
@@ -2142,6 +2162,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssistenciaTecnicaCuritibaRoute: AssistenciaTecnicaCuritibaRoute,
   AssistenciaTecnicaEmpresasCuritibaRoute:
     AssistenciaTecnicaEmpresasCuritibaRoute,
+  AssistenteDeSintomasRoute: AssistenteDeSintomasRoute,
   AtendimentoUrgenteRoute: AtendimentoUrgenteRoute,
   AuthRoute: AuthRoute,
   AvaliacoesRoute: AvaliacoesRoute,
