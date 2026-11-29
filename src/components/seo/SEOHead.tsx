@@ -93,8 +93,8 @@ interface SEOHeadProps {
   description: string;
   canonical?: string;
   ogImage?: string;
-  /** O head da rota TanStack já emite imagem social e cartão Twitter. */
-  socialImageFromRoute?: boolean;
+  /** O head da rota TanStack já emite o conjunto completo de metadados Open Graph e Twitter. */
+  socialMetaFromRoute?: boolean;
   type?: "website" | "article" | "service";
   schema?: object;
   /** Optional list of additional structured-data objects (FAQ, Breadcrumb, etc.) */
@@ -126,7 +126,7 @@ export function SEOHead({
   description,
   canonical = "https://precisodeumtecnico.com",
   ogImage,
-  socialImageFromRoute = false,
+  socialMetaFromRoute = false,
   type = "website",
   schema,
   structuredData,
@@ -284,23 +284,23 @@ export function SEOHead({
       {keywords && <meta name="keywords" content={keywords} />}
       <link rel="canonical" href={canonical} />
 
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={metaDescription} />
-      <meta property="og:type" content={type} />
-      <meta property="og:url" content={canonical} />
-      {/* og:image / twitter:image por rota (fonte única — ver lib/seo/ogImage). */}
-      {!socialImageFromRoute && <meta property="og:image" content={socialImage} />}
-      {!socialImageFromRoute && <meta property="og:image:width" content="1200" />}
-      {!socialImageFromRoute && <meta property="og:image:height" content="630" />}
-      {!socialImageFromRoute && <meta property="og:image:alt" content={fullTitle} />}
-      <meta property="og:locale" content="pt_BR" />
-      <meta property="og:site_name" content="Preciso de Um Técnico" />
+      {!socialMetaFromRoute && <meta property="og:title" content={fullTitle} />}
+      {!socialMetaFromRoute && <meta property="og:description" content={metaDescription} />}
+      {!socialMetaFromRoute && <meta property="og:type" content={type} />}
+      {!socialMetaFromRoute && <meta property="og:url" content={canonical} />}
+      {/* Metadados sociais SSR são a fonte única quando a rota declara socialMetaFromRoute. */}
+      {!socialMetaFromRoute && <meta property="og:image" content={socialImage} />}
+      {!socialMetaFromRoute && <meta property="og:image:width" content="1200" />}
+      {!socialMetaFromRoute && <meta property="og:image:height" content="630" />}
+      {!socialMetaFromRoute && <meta property="og:image:alt" content={fullTitle} />}
+      {!socialMetaFromRoute && <meta property="og:locale" content="pt_BR" />}
+      {!socialMetaFromRoute && <meta property="og:site_name" content="Preciso de Um Técnico" />}
 
-      {!socialImageFromRoute && <meta name="twitter:card" content="summary_large_image" />}
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={metaDescription} />
-      {!socialImageFromRoute && <meta name="twitter:image" content={socialImage} />}
-      {!socialImageFromRoute && <meta name="twitter:image:alt" content={fullTitle} />}
+      {!socialMetaFromRoute && <meta name="twitter:card" content="summary_large_image" />}
+      {!socialMetaFromRoute && <meta name="twitter:title" content={fullTitle} />}
+      {!socialMetaFromRoute && <meta name="twitter:description" content={metaDescription} />}
+      {!socialMetaFromRoute && <meta name="twitter:image" content={socialImage} />}
+      {!socialMetaFromRoute && <meta name="twitter:image:alt" content={fullTitle} />}
 
 
 
