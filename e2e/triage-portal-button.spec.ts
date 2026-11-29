@@ -31,8 +31,8 @@ test.describe("Portal button (data-triage-source) abre o wizard sem reload", () 
 
     // Wizard aberto = Dialog do Radix com role=dialog
     await expect(page.getByRole("dialog")).toBeVisible({ timeout: 3000 });
-    // etapa 1 do wizard V2
-    await expect(page.getByRole("heading", { name: /Qual é o equipamento/i })).toBeVisible();
+    // O CTA contextual já identificou TV; o wizard avança sem repetir a pergunta.
+    await expect(page.getByRole("heading", { name: /Identificação — TV/i })).toBeVisible({ timeout: 5000 });
     expect(reloaded, "não deve navegar/recarregar").toBe(false);
     expect(page.url()).toBe(initialUrl);
   });
@@ -45,14 +45,14 @@ test.describe("Portal button (data-triage-source) abre o wizard sem reload", () 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    // Etapa 1 → clica um equipamento (auto-advance leva à etapa 2)
-    await dialog.getByRole("button", { name: /TV/i }).first().click();
-    // Aguarda transição para etapa 2 (Identificação)
-    await expect(dialog.getByRole("heading", { name: /Identificação/i })).toBeVisible({ timeout: 2000 });
+    // O CTA já pré-selecionou TV; aguarda o avanço legítimo para identificação.
+    await expect(dialog.getByRole("heading", { name: /Identificação — TV/i })).toBeVisible({ timeout: 5000 });
 
     // Clica VOLTAR → deve retornar para etapa 1
     await dialog.getByRole("button", { name: /Voltar/i }).click();
     await expect(dialog.getByRole("heading", { name: /Qual é o equipamento/i })).toBeVisible();
+
+    await expect(dialog.getByRole("button", { name: "TV", exact: true })).toHaveAttribute("aria-pressed", "true");
 
     // Aguarda 1200ms — se auto-advance estivesse ativo, o wizard avançaria
     // sozinho (timer de 500ms). Deve permanecer na etapa 1.

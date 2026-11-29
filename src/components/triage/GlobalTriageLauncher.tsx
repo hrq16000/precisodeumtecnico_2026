@@ -260,6 +260,7 @@ export function GlobalTriageLauncher() {
           <TriageWizardV2
             key={openCount}
             source={detail.source || "global-launcher"}
+            context={detail}
             onClose={() => setOpen(false)}
           />
         </TriageErrorBoundary>

@@ -31,6 +31,7 @@ import {
 } from "@/lib/geoPrefill";
 import { persistTriageEvent } from "@/lib/triageEventBuffer";
 import { readTriageDraft, saveTriageDraft, clearTriageDraft, mergeTriageDraft } from "@/lib/triage/draft";
+import { prefillTriageFromCta, type TriageCtaContext } from "@/lib/triage/deepLinkContext";
 
 import { trackWhatsAppClick } from "@/lib/analytics";
 import { logWaEvent } from "@/lib/waAudit";
@@ -38,6 +39,7 @@ import { captureTriageQualification } from "@/lib/sentry";
 
 interface Props {
   source?: string;
+  context?: TriageCtaContext;
   onClose?: () => void;
 }
 
@@ -55,9 +57,9 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function TriageWizardV2({ source = "triagem", onClose }: Props) {
+export function TriageWizardV2({ source = "triagem", context, onClose }: Props) {
   const [state, rawDispatch] = useReducer(reducerV2, undefined, () =>
-    mergeTriageDraft(makeInitialStateV2(), readTriageDraft()),
+    prefillTriageFromCta(mergeTriageDraft(makeInitialStateV2(), readTriageDraft()), context),
   );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);

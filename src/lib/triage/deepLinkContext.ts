@@ -15,7 +15,7 @@
 
 import { EQUIPMENTS, type EquipmentId } from "@/data/triage/config";
 import { getQuestionsForEquipment } from "@/data/triage/questions";
-import { makeInitialStateV2 } from "@/lib/triage/engine";
+import { makeInitialStateV2, type TriageStateV2 } from "@/lib/triage/engine";
 import { mergeTriageDraft, readTriageDraft, saveTriageDraft } from "@/lib/triage/draft";
 
 export const TRIAGE_DEEPLINK_KEY = "pdt_triage_deeplink_v1";
@@ -99,6 +99,49 @@ export function resolveSymptom(
     (o) => o.value.toLowerCase() === wanted || normalizeSlug(o.label) === normalizeSlug(wanted),
   );
   return match ? { symptom: match.value, symptomLabel: match.label } : {};
+}
+
+/** Contexto recebido de um CTA (inclui categorias legadas do portal). */
+export interface TriageCtaContext {
+  category?: string;
+  symptomSlug?: string;
+  city?: string;
+  neighborhood?: string;
+}
+
+/** Preencher somente campos vazios; nunca substituir respostas do visitante. */
+export function prefillTriageFromCta(state: TriageStateV2, context?: TriageCtaContext): TriageStateV2 {
+  if (!context) return state;
+  const raw = typeof context.category === "string" ? context.category.trim() : "";
+  const legacyEquipment: Record<string, EquipmentId> = {
+    pc: "pc_notebook", notebook: "pc_notebook", celular: "celular_tablet",
+    console: "videogame", som: "som_audio",
+  };
+  const equipment = isEquipmentId(raw)
+    ? raw
+    : Object.prototype.hasOwnProperty.call(legacyEquipment, raw) ? legacyEquipment[raw] : undefined;
+  const next = { ...state, equipment: state.equipment ?? equipment, contact: { ...state.contact } };
+  if (equipment && next.equipment === equipment && !state.symptom && !state.symptomCustom?.trim()) {
+    // Só traduzir equivalências inequívocas; não transformar hipótese em diagnóstico.
+    const rawSymptom = typeof context.symptomSlug === "string" ? context.symptomSlug : undefined;
+    const symptom = equipment === "tv" && rawSymptom === "tv-tela-quebrada" ? "screen_broken" : rawSymptom;
+    const resolved = resolveSymptom(equipment, symptom);
+    if (resolved.symptom) {
+      next.symptom = resolved.symptom;
+      next.symptomLabel = resolved.symptomLabel;
+    }
+  }
+  const city = typeof context.city === "string" ? context.city.trim() : "";
+  const neighborhood = typeof context.neighborhood === "string" ? context.neighborhood.trim() : "";
+  const currentCity = state.contact.city?.trim() ?? "";
+  const currentNeighborhood = state.contact.neighborhood.trim();
+  // Não combinar bairro de um contexto com cidade de outro, nem substituir bairro confirmado.
+  if (city && !currentCity && !currentNeighborhood) next.contact.city = city;
+  if (city && neighborhood && !currentNeighborhood &&
+      normalizeSlug(next.contact.city ?? "") === normalizeSlug(city)) {
+    next.contact.neighborhood = neighborhood;
+  }
+  return next;
 }
 
 /**
