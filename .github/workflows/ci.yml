@@ -316,7 +316,7 @@ jobs:
             echo "$SOURCE_MATCHES"
             exit 1
           fi
-          STATIC_SERVER_IMPORTS="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' -print0 | xargs -0 grep -nE "from[[:space:]]*['\"][^'\"]*\.server(['\"]|$)" || true)"
+          STATIC_SERVER_IMPORTS="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' -print0 | xargs -0 grep -nE "from[[:space:]]*['\"][^'\"]*\.server(['\"]|$)" | grep -vE ':[0-9]+:[[:space:]]*import[[:space:]]+type[[:space:]]' || true)"
           if [ -n "$STATIC_SERVER_IMPORTS" ]; then
             echo "::error::A client-capable module statically imports a server-only module:"
             echo "$STATIC_SERVER_IMPORTS"
