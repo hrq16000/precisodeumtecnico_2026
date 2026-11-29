@@ -7,6 +7,7 @@ import {
   Outlet,
   Scripts,
   useRouter,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { HelmetProvider } from "@/lib/helmet-compat";
@@ -16,7 +17,6 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/hooks/useAuth";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { GlobalReveal } from "@/components/GlobalReveal";
 import { RouteMotion } from "@/components/RouteMotion";
@@ -279,6 +279,27 @@ function RoutePageviewTracker() {
   return null;
 }
 
+function RouteScopedAuthProvider({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const requiresAuth =
+    pathname === "/auth" ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/");
+
+  if (!requiresAuth) return <>{children}</>;
+
+  return (
+    <Suspense fallback={null}>
+      <LazyAuthProvider>{children}</LazyAuthProvider>
+    </Suspense>
+  );
+}
+
+const LazyAuthProvider = lazy(() =>
+  import("@/hooks/useAuth").then((module) => ({ default: module.AuthProvider })),
+);
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
@@ -286,7 +307,7 @@ function RootComponent() {
       <GlobalErrorBoundary>
         <HelmetProvider>
           <QueryClientProvider client={queryClient}>
-          <AuthProvider>
+          <RouteScopedAuthProvider>
             <TooltipProvider>
               <Toaster />
               <Sonner />
@@ -301,7 +322,7 @@ function RootComponent() {
                 <Outlet />
               </Suspense>
             </TooltipProvider>
-          </AuthProvider>
+          </RouteScopedAuthProvider>
           </QueryClientProvider>
         </HelmetProvider>
       </GlobalErrorBoundary>
