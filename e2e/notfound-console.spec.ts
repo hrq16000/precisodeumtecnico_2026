@@ -8,6 +8,16 @@ import { test, expect } from "@playwright/test";
  */
 
 test("NotFound: zero console.error e zero pageerror", async ({ page }) => {
+  // A geolocalização de terceiros não é parte do contrato 404. Respostas
+  // determinísticas e válidas: preservar qualquer erro de JS/asset local.
+  for (const url of ["https://ipwho.is/**", "https://ipapi.co/**"]) {
+    await page.route(url, route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: JSON.stringify({ success: true, city: "Curitiba", region_code: "PR", country_code: "BR" }),
+    }));
+  }
   const errors: { text: string; url: string; browserConsole: boolean }[] = [];
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push({ text: msg.text(), url: msg.location().url, browserConsole: true });

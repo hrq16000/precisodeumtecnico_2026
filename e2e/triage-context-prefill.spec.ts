@@ -12,6 +12,7 @@ for (const width of [390, 768, 1440]) {
     await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
     const originalUrl = page.url();
     const trigger = page.locator(`button[data-triage-source="${source}"]`).first();
+    await trigger.evaluate(el => el.scrollIntoView({ block: "center" }));
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: "Triagem técnica" });
     await expect(dialog).toHaveCount(1);
@@ -25,6 +26,7 @@ for (const width of [390, 768, 1440]) {
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     expect(page.url()).toBe(originalUrl);
+    await trigger.evaluate(el => el.scrollIntoView({ block: "center" }));
     await trigger.click();
     await expect(dialog.getByRole("heading", { name: /Identificação — TV/ })).toBeVisible();
     await expect.poll(readDraft).toMatchObject({ equipment: "tv", symptom: "screen_broken", contact: { city: "Curitiba" } });

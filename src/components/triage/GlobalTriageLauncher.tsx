@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
@@ -33,6 +33,13 @@ import {
  */
 export function GlobalTriageLauncher() {
   const [open, setOpen] = useState(false);
+  // Uma abertura por sessão do modal, inclusive eventos CustomEvent
+  // consecutivos antes do próximo render. Fechar libera a próxima abertura.
+  const openRef = useRef(false);
+  const changeOpen = useCallback((next: boolean) => {
+    openRef.current = next;
+    setOpen(next);
+  }, []);
   const [openCount, setOpenCount] = useState(0);
   const [detail, setDetail] = useState<TriageOpenDetail>({});
   const [openingContext, setOpeningContext] = useState<TriageDeepLinkContext>({});
@@ -45,11 +52,12 @@ export function GlobalTriageLauncher() {
     kind: "whatsapp" | "tel" = "whatsapp",
     surfaceOverride?: string,
   ) => {
+    if (openRef.current) return;
+    changeOpen(true);
     const d = normalizeTriageOpenDetail(input);
     setDetail(d);
     setOpeningContext(resolveTriageOpeningContext(d));
     setOpenCount((n) => n + 1); // força remount → estado zerado
-    setOpen(true);
     logWaEvent({ source: d?.source, href: href ?? null, kind, category: d?.category ?? null, bypass: false });
     pushLocalAnalyticsEvent({
       event: "triage_open",
@@ -78,8 +86,6 @@ export function GlobalTriageLauncher() {
   // A auditoria continua ativa mesmo com o kill-switch da triagem.
   // O modo direto não impede a navegação e não abre o wizard.
   useEffect(() => {
-    // Guarda anti-duplo-clique: bloqueia cliques em < 400ms.
-    let lastClick = 0;
     const handler = (e: MouseEvent) => {
       const rawTarget = e.target as HTMLElement | null;
       const anchor = rawTarget?.closest?.("a") as HTMLAnchorElement | null;
@@ -131,8 +137,7 @@ export function GlobalTriageLauncher() {
 
       e.preventDefault();
       e.stopPropagation();
-      const now = Date.now();
-      if (now - lastClick < 400) {
+      if (openRef.current) {
         pushLocalAnalyticsEvent({
           event: "triage_cta_dedupe_skip",
           source,
@@ -140,7 +145,6 @@ export function GlobalTriageLauncher() {
         });
         return;
       }
-      lastClick = now;
       // CTA marcado e eventos locais usam a mesma entrada do launcher.
       // O evento nunca transporta o link completo do WhatsApp.
       window.dispatchEvent(new CustomEvent("triage:open", {
@@ -158,7 +162,7 @@ export function GlobalTriageLauncher() {
   }, [enabled]);
 
   // Fecha o modal ao navegar entre rotas.
-  useEffect(() => { setOpen(false); }, [location.pathname]);
+  useEffect(() => { changeOpen(false); }, [location.pathname, changeOpen]);
 
   // Deep-link de agendamento: qualquer URL com #agendamento / #triagem /
   // #triage abre a triagem direto (usado nos links de agendamento do Google
@@ -236,7 +240,7 @@ export function GlobalTriageLauncher() {
   if (!enabled) return null;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
@@ -256,12 +260,12 @@ export function GlobalTriageLauncher() {
             Assistente guiado para triagem obrigatória do seu equipamento em 7 etapas.
           </DialogDescription>
         </VisuallyHidden>
-        <TriageErrorBoundary onReset={() => { setOpen(false); setTimeout(() => setOpenCount((n) => n + 1), 50); setTimeout(() => setOpen(true), 100); }}>
+        <TriageErrorBoundary onReset={() => { changeOpen(false); setTimeout(() => setOpenCount((n) => n + 1), 50); setTimeout(() => changeOpen(true), 100); }}>
           <TriageWizardV2
             key={openCount}
             source={detail.source || "global-launcher"}
             initialContext={openingContext}
-            onClose={() => setOpen(false)}
+            onClose={() => changeOpen(false)}
           />
         </TriageErrorBoundary>
       </DialogContent>

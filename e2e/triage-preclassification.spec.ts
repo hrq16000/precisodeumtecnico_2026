@@ -37,7 +37,9 @@ async function captureNextTriageEvent(
     };
     window.addEventListener("triage:open", handler as EventListener, { capture: true, once: true });
   });
-  await page.locator(triggerSelector).first().click();
+  const trigger = page.locator(triggerSelector).first();
+  await trigger.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await trigger.click();
   const detail = await page.evaluate(
     () => (window as unknown as { __CAPTURED_TRIAGE__?: CapturedTriageEvent }).__CAPTURED_TRIAGE__,
   );

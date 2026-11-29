@@ -724,3 +724,9 @@ body[data-triage-open="true"] footer a[href^="tel:"] {
     box-shadow: 0 0 0 3px hsl(var(--destructive) / 0.35);
   }
 }
+
+/* Keep the real, responsive fixed support dock out of native scroll targets.
+   Layout reserves its measured height at the end of the document as well. */
+html {
+  scroll-padding-bottom: var(--pdt-support-dock-height, 0px);
+}

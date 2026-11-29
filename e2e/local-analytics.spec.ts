@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
 
 /**
  * Rodada 25.1 Bloco B.1 — fila local isolada.
@@ -188,14 +189,14 @@ test.describe("Local Analytics Queue — Bloco B.1", () => {
   });
 
   test("triagem: open + step, sem PII; segunda abertura continua mensurável", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForTimeout(300);
+    await mockTriageOpening(page);
+    await page.goto("/?triage=1");
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 20_000 });
     await clearLocal(page);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "test" } })));
-    await page.waitForFunction(() => {
-      const q = (window as unknown as { __PDT_ANALYTICS_QUEUE__?: Evt[] }).__PDT_ANALYTICS_QUEUE__ ?? [];
-      return q.some((e: Evt) => e.event === "triage_open");
-    });
+    const dialog = page.getByRole("dialog", { name: "Triagem técnica" });
+    await expect(dialog).toBeVisible();
+    await expect.poll(async () => (await readLocal(page)).filter(e => e.event === "triage_step").length).toBeGreaterThanOrEqual(1);
     let local = await readLocal(page);
     let opens = local.filter((e) => e.event === "triage_open");
     let steps = local.filter((e) => e.event === "triage_step");
@@ -203,13 +204,13 @@ test.describe("Local Analytics Queue — Bloco B.1", () => {
     expect(steps.length).toBeGreaterThanOrEqual(1);
     assertNoPII(local);
 
-    // Segunda abertura após "fechar" — simula gap temporal > dedupe.
-    await page.waitForTimeout(500);
+    // Fechamento real e segunda abertura, sem depender de atraso fixo.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "test2" } })));
-    await page.waitForTimeout(300);
-    local = await readLocal(page);
-    opens = local.filter((e) => e.event === "triage_open");
-    expect(opens.length).toBeGreaterThanOrEqual(2);
+    await expect(dialog).toBeVisible();
+    await expect.poll(async () => (await readLocal(page)).filter(e => e.event === "triage_open").length).toBe(2);
+    assertNoPII(await readLocal(page));
   });
 
   test("clique em CTA WhatsApp: 1 whatsapp_click local, sem URL/mensagem/número", async ({ page }) => {
@@ -226,14 +227,17 @@ test.describe("Local Analytics Queue — Bloco B.1", () => {
         true,
       );
     });
-    await page.goto("/");
-    await page.waitForTimeout(300);
+    await mockTriageOpening(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/?triage=1");
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 20_000 });
     await clearLocal(page);
 
-    // Clica no primeiro CTA WhatsApp que existir.
-    const cta = page.locator('[data-wa-source]').first();
+    // CTA real e inequívoco, sem force que pode acertar elementos sobrepostos.
+    const cta = page.locator('a[data-wa-source="header"]:visible').first();
     await expect(cta).toBeVisible();
-    await cta.click({ force: true });
+    await cta.click();
+    await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible();
     await page.waitForFunction(() => {
       const q = (window as unknown as { __PDT_ANALYTICS_QUEUE__?: Evt[] }).__PDT_ANALYTICS_QUEUE__ ?? [];
       return q.some((e: Evt) => e.event === "whatsapp_click");
