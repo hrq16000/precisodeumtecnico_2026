@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 const cases = [
-  { path: "/status-os", title: /Status da Ordem de Serviço/, heading: "Status da Ordem de Serviço" },
-  { path: "/assistente-de-sintomas", title: /Assistente de sintomas/, heading: "Assistente de sintomas" },
+  { path: "/status-os", canonicalPath: "/status-os", title: /Status da Ordem de Serviço/, heading: "Status da Ordem de Serviço" },
+  { path: "/status-da-ordem-de-servico", canonicalPath: "/status-os", title: /Status da Ordem de Serviço/, heading: "Status da Ordem de Serviço" },
+  { path: "/assistente-de-sintomas", canonicalPath: "/assistente-de-sintomas", title: /Assistente de sintomas/, heading: "Assistente de sintomas" },
 ];
 
-for (const { path, title, heading } of cases) {
+for (const { path, canonicalPath, title, heading } of cases) {
   test(`${path} — metadados únicos sem depender da hidratação`, async ({ page, request }) => {
-    const canonical = `https://precisodeumtecnico.com${path}`;
+    const canonical = `https://precisodeumtecnico.com${canonicalPath}`;
     const response = await request.get(path);
     expect(response.status()).toBe(200);
     const html = await response.text();
