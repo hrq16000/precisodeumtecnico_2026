@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { TriageWizardV2 } from "@/components/triage/v2/TriageWizardV2";
 import { TriageErrorBoundary } from "@/components/triage/v2/TriageErrorBoundary";
+
+const TriageWizardV2 = lazy(() =>
+  import("@/components/triage/v2/TriageWizardV2").then((module) => ({
+    default: module.TriageWizardV2,
+  })),
+);
 import { isTriageEnabled } from "@/lib/triageFlag";
 import { logWaEvent } from "@/lib/waAudit";
 import { resolveDirectWaAudit, sanitizeWaAuditHref } from "@/lib/waAuditPrivacy";
@@ -260,14 +265,18 @@ export function GlobalTriageLauncher() {
             Assistente guiado para triagem obrigatória do seu equipamento em 7 etapas.
           </DialogDescription>
         </VisuallyHidden>
-        <TriageErrorBoundary onReset={() => { changeOpen(false); setTimeout(() => setOpenCount((n) => n + 1), 50); setTimeout(() => changeOpen(true), 100); }}>
-          <TriageWizardV2
-            key={openCount}
-            source={detail.source || "global-launcher"}
-            initialContext={openingContext}
-            onClose={() => changeOpen(false)}
-          />
-        </TriageErrorBoundary>
+        {open && (
+          <TriageErrorBoundary onReset={() => { changeOpen(false); setTimeout(() => setOpenCount((n) => n + 1), 50); setTimeout(() => changeOpen(true), 100); }}>
+            <Suspense fallback={<div role="status" className="p-6 text-center text-sm text-muted-foreground">Carregando triagem técnica…</div>}>
+              <TriageWizardV2
+                key={openCount}
+                source={detail.source || "global-launcher"}
+                initialContext={openingContext}
+                onClose={() => changeOpen(false)}
+              />
+            </Suspense>
+          </TriageErrorBoundary>
+        )}
       </DialogContent>
     </Dialog>
   );

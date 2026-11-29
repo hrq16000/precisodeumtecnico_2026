@@ -233,3 +233,10 @@ Em cada micro-rodada: registrar objetivo, problema, solução e justificativa, a
 - CI #93 também revelou incompatibilidade do leitor de regressão: o Lighthouse CI salva `*.report.json`, enquanto `scripts/check-perf-regression.ts` filtrava apenas nomes `lhr*.json`. Corrigido o padrão para ler os relatórios efetivamente gerados, sem atualizar baseline nem afrouxar tolerâncias.
 - Lighthouse mobile segue bloqueado pelo limite de 358.400 bytes de scripts; medições do run #93: 432.438 bytes na rota principal, 418.965 bytes em assistência técnica e 385–386 KB em cinco outras rotas. LCP ~0,96–1,11 s, CLS 0,008–0,069 e TBT 0 ms nas amostras de localidades; gargalo dominante é o orçamento de JavaScript, não esses três Core Web Vitals.
 - Próxima rodada: CI integral; análise do manifesto/chunks para reduzir scripts transferidos sem alterar orçamento; manter merge e deploy bloqueados até gates obrigatórios verdes.
+
+
+## Checkpoint E360-R1.24 — triagem sob demanda para reduzir JavaScript global | 29/11/2026
+
+- Identificada causa estrutural de transferência de JavaScript em todas as rotas: `GlobalTriageLauncher` importava e montava `TriageWizardV2` mesmo com o Dialog fechado. O wizard inclui engine, perguntas, uploader, validação, Supabase e telemetria, mas só é necessário após intenção explícita de abrir a triagem.
+- Alteração: `TriageWizardV2` passa a usar `React.lazy` e só é montado quando `open === true`, dentro de `Suspense` com fallback acessível. Preservados contexto de origem, estado de abertura, `openCount`, reset do error boundary, handler de fechamento, deep-link e fluxo de triagem. A abertura do modal agora aguarda o carregamento do chunk, em vez de baixar o wizard para todos os visitantes.
+- Critério de aceitação: CI deve demonstrar redução real do total de scripts por rota abaixo do budget vigente (358.400 bytes), e E2E deve validar abertura por CTA, deep-link, contexto prefill, fechamento e reabertura. Não declarar otimização concluída por inferência; aguardar os artefatos Lighthouse.
