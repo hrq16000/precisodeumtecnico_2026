@@ -25,12 +25,11 @@ afterEach(() => {
 describe("client build output contract", () => {
   it("prefers current dist/client over stale Nitro artifacts", () => {
     const { root, client } = fixture("dist/client");
-    mkdirSync(resolve(root, ".vercel/output/static"), { recursive: true });
     mkdirSync(resolve(root, ".output/public"), { recursive: true });
     expect(resolveClientOutputDir(root)).toBe(client);
   });
 
-  it.each([".vercel/output/static", ".output/public", ".output/client"])("supports framework output %s", (output) => {
+  it.each([".output/public", ".output/client"])("supports standalone output %s", (output) => {
     const { root, client } = fixture(output);
     expect(resolveClientOutputDir(root)).toBe(client);
   });
@@ -41,7 +40,7 @@ describe("client build output contract", () => {
     expect(run("check-no-debug.ts", root).status).toBe(1);
   });
 
-  it.each(["dist/client", ".vercel/output/static", ".output/public"])("writes and verifies sitemap integrity in %s", (output) => {
+  it.each(["dist/client", ".output/public"])("writes and verifies sitemap integrity in %s", (output) => {
     const { root, client } = fixture(output);
     writeFileSync(resolve(client, "sitemap.xml"), "<sitemapindex><sitemap><loc>https://precisodeumtecnico.com/sitemap-main.xml</loc></sitemap></sitemapindex>");
     writeFileSync(resolve(client, "sitemap-main.xml"), "<urlset><url><loc>https://precisodeumtecnico.com/</loc></url></urlset>");

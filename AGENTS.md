@@ -1,5 +1,15 @@
 # AGENTS.md — precisodeumtecnico_2026
 
+## Identidade e sincronização obrigatórias — Preciso de um Técnico (29/11/2026)
+
+- Este é o projeto pioneiro **Preciso de um Técnico**, distinto de **Encontre um Técnico**. Nunca misturar repositórios, branches, dados, integrações ou instruções dos dois produtos.
+- Repositório canônico: `hrq16000/precisodeumtecnico_2026`. Projeto Lovable existente: `2b500118-071b-4717-8af5-0a679643d5ee`. A branch acompanhada pelo Lovable é `main`.
+- O README documenta a sincronização bidirecional: alterações no Lovable são commitadas neste repositório; alterações integradas à `main` retornam ao projeto Lovable. Branches de trabalho e PRs abertas não aparecem no projeto conectado até serem integradas à `main`.
+- **Não usar Vercel** para desenvolvimento, preview, build, deploy, DNS, configuração ou validação deste projeto. Qualquer referência histórica a Vercel não constitui autorização nem requisito de gate.
+- Não fazer force-push, reset destrutivo ou sobrescrita de alterações do Lovable. Antes de integrar PR, reconciliar com o HEAD atual da `main`, verificar sobreposições e exigir CI integral aprovado.
+- A `main` está sem proteção de branch no checkpoint atual. Não ativar proteção que possa bloquear os commits diretos do Lovable sem antes validar um modelo compatível com a integração.
+- Não declarar sincronização apenas porque uma PR foi criada ou um commit foi feito: confirmar no Lovable o mesmo SHA da `main` e o estado “In sync with GitHub”. Sincronização não equivale a publicação.
+
 Instruções incrementais para referências visuais. Consultar antes o README e os contratos locais.
 
 ## Adoção controlada de referências visuais (17/11/2026)

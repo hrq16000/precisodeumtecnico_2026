@@ -1,63 +1,58 @@
 # Integração oficial GitHub ↔ Lovable — Preciso de um Técnico
 
-**Última confirmação visual:** 29/11/2026  
-**Status:** vínculo correto confirmado; integração não precisa ser recriada.
+**Atualização:** 29/11/2026  
+**Projeto:** Preciso de um Técnico 2026 — projeto pioneiro, distinto de Encontre um Técnico.
 
-## Fonte única da verdade
+## Identidade canônica
 
-- **Repositório canônico:** https://github.com/hrq16000/precisodeumtecnico_2026
-- **Branch acompanhada pelo Lovable:** `main`
-- **Projeto Lovable:** projeto existente do Preciso de um Técnico, preservando seu histórico, configurações, secrets, domínio e banco.
-- **Estado mostrado em Project Settings → Git:** Repository Connected; `main`; “In sync with GitHub”.
-- **Evidência:** captura de tela enviada pelo proprietário em 29/11/2026. A tela mostra o repositório exato acima, branch `main`, estado Connected e mensagem “Lovable and GitHub are on the same commit”.
+- **Repositório único:** https://github.com/hrq16000/precisodeumtecnico_2026
+- **Branch conectada:** `main`
+- **Projeto Lovable existente:** https://lovable.dev/projects/2b500118-071b-4717-8af5-0a679643d5ee
+- **README:** confirma que o Lovable envia commits diretamente ao repositório e que commits integrados à `main` sincronizam de volta ao projeto.
+- Não criar outro projeto Lovable, outro repositório ou uma linha paralela para contornar a integração.
+- Não misturar com Encontre um Técnico, que é outro produto e outro repositório.
 
-O repositório histórico `hrq16000-a11y/precisodeum_old` não é destino de novas alterações, não deve receber commits, PRs ou deploys. Mantê-lo apenas como referência histórica até decisão explícita de arquivamento.
+## Evidências e estado observado
 
-## Como a sincronização funciona
+- A captura de tela enviada pelo proprietário em 29/11/2026 mostrava **Project Settings → Git** conectado ao repositório correto, branch `main`, com a indicação “In sync with GitHub”. Essa é uma confirmação visual histórica do vínculo.
+- HEAD atual da `main` no início desta reconciliação: `fb57681a9103fc977a57b6834cb1a0efae899621`.
+- O commit `fb57681a` foi criado pelo usuário técnico `lovable-dev[bot]` e alterou `roadmap.md`. Isso confirma que a direção Lovable → GitHub está ativa.
+- A leitura atual do projeto pela integração de API do Lovable retornou erro interno nesta sessão. Portanto, não se declara uma nova confirmação visual do SHA no editor. Quando o acesso estiver disponível, conferir em Settings → Git se o projeto mostra o mesmo SHA da `main` e “In sync with GitHub”.
+- No checkpoint, a `main` está sem proteção de branch e sem required status checks. Não ativar proteção que possa bloquear os commits diretos do Lovable sem validar previamente um modelo compatível.
 
-O Lovable está ligado a uma branch específica — neste caso, `main`. Portanto:
+## Contrato de sincronização
 
-1. Alterações feitas em branches de trabalho e PRs ficam no GitHub, mas não aparecem no checkout do Lovable que acompanha `main`.
-2. Após CI e revisão aprovadas, a PR é integrada à `main`.
-3. O Lovable sincroniza a nova revisão da `main`; a indicação “In sync with GitHub” confirma a igualdade entre os commits daquela branch e do projeto, não a incorporação de PRs ainda abertas.
-4. Preview e publicação são etapas separadas. Sincronização não significa deploy nem site público atualizado.
-5. Depois do merge, verificar a revisão no Lovable, abrir preview, executar smoke e só então publicar conforme autorização e gates.
+1. O Lovable acompanha a branch `main`; ela é a única linha que deve refletir o código integrado no editor.
+2. Alterações em branches de trabalho e PRs abertas permanecem no GitHub e **não aparecem no projeto Lovable conectado** até serem integradas à `main`.
+3. Alterações realizadas no Lovable são commitadas no repositório conectado, conforme o README.
+4. Depois de uma integração aprovada na `main`, verificar no Lovable o SHA exato e a indicação “In sync with GitHub”.
+5. Sincronização não significa preview homologado nem publicação. Preview, smoke e publicação são etapas distintas e exigem autorização/gates próprios.
+6. Não editar simultaneamente no Lovable e em branches Git sem reconciliação explícita. Não usar force-push, reset destrutivo ou sobrescrita de alterações.
+7. Não integrar PR com CI vermelho, checks pendentes ou regressões conhecidas. Não reduzir budgets, excluir testes ou falsificar aprovação.
 
-## Contrato operacional obrigatório
+## Restrição de plataforma
 
-- Toda evolução de código, documentação, testes, SEO, funil, painel, integrações e infraestrutura deste produto permanece neste repositório.
-- Usar branches curtas e PRs para mudanças; basear/reconciliar cada PR com a `main` atual.
-- Não criar um segundo repositório, projeto Lovable ou linha paralela para contornar a sincronização.
-- Não fazer merge para `main` com CI vermelho, checks pendentes ou conflito funcional; não reduzir budgets para transformar falha em aprovação.
-- Não editar em paralelo pelo agente do Lovable e pelo GitHub sem sincronização/reconciliação explícita. Lovable pode ser usado para preview e ajustes pontuais autorizados; GitHub continua sendo a fonte de verdade.
-- Não rodar fila/Max nem consumir créditos do Lovable sem autorização explícita. A confirmação do vínculo não autoriza gasto ou execução de agente.
-- Nunca declarar “publicado” com base apenas em commit, merge ou status “In sync”. Exigir deploy concluído e smoke de produção.
+**Este projeto usa GitHub + Lovable. Não usar Vercel** para desenvolvimento, build, preview, deploy, DNS, aliases, configuração ou validação. Qualquer status ou documento histórico de Vercel não é gate deste projeto e não autoriza seu uso.
 
-## Fotografia do estado em 29/11/2026
+Esta reconciliação não altera banco de dados, secrets, domínio ou publicação. Mudanças de backend/banco precisam de uma ordem e homologação próprias.
 
-- `main`: `ea6ef6571d6f5db75ebb3c26a431a84060203f42`.
-- PR #9: aberta, base `main`, head `1211bd6d436d2282842ed573df9b905266b0be7d`.
-- PR #10: aberta, base `main`, head `10008aa2622f8f882996ba7963bafb421f2d1d6a`.
-- PR #11: aberta, base `main`, head `e0b1d6b07068fa7bda8f85d989d44718c4cea294`.
-- CI #91 para a head da PR #9: Verify e quatro shards E2E aprovados; segurança, Lighthouse e performance das localidades reprovados. A falha de segurança identificou imports de módulos `.server` em wrappers TanStack de server functions e um import apenas de tipo; precisa de guard consciente do split server-function e comprovação no bundle cliente. Lighthouse identificou scripts acima do orçamento de 358.400 bytes em seis rotas; o maior valor foi 432.438 bytes. Não houve merge nem publicação.
-- O Lovable permanece corretamente conectado à `main`; a ausência dessas alterações no preview do Lovable é explicada pelo fato de elas ainda estarem somente em PRs, não por vínculo com outro repositório.
+## PRs e bloqueios conhecidos
 
-## Próximo fluxo de liberação
+- **PR #9 — E360-R1.1–R1.18:** candidata principal de consolidação, mas ainda não liberada. Antes desta atualização, tinha 31 commits, 172 arquivos e estava um commit atrás da `main`. Foi reconciliada com o HEAD da `main` nesta branch, sem force-push.
+- **CI anterior da PR #9 (run 46318325059, no HEAD anterior):** Verify PASS; E2E shards 2 e 3 FAILURE; Lighthouse desktop FAILURE; guard de segurança para coordenadas GPS brutas em analytics FAILURE; performance das localidades PASS. O novo HEAD precisa de CI integral própria. Não fazer merge enquanto houver falhas.
+- **PR #8:** permanece aberta e tem histórico divergente/sobreposto com a #9. Não integrar ambas automaticamente. Identificar diferenças exclusivas antes de qualquer cherry-pick ou fechamento.
+- **PRs #10 e #11:** permanecem abertas, com bases antigas e arquivos sobrepostos à candidata #9. Reavaliar contra a `main` atual e verificar se suas alterações já estão incorporadas antes de integrar.
+- **PR #12:** contém alterações de Vercel/Neon e está fora do escopo desta execução. Não integrar nem usar como base para sincronização.
+- Nenhuma dessas PRs é considerada publicada apenas por estar aberta, atualizada ou com preview disponível.
 
-1. Corrigir as causas reais dos gates de segurança e performance, sem excluir controles nem relaxar budgets.
-2. Reexecutar CI integral e validar as PRs concorrentes #10/#11 contra o HEAD atualizado.
-3. Integrar as mudanças aprovadas à `main` em ordem reconciliada.
-4. Conferir no Lovable que o SHA sincronizado corresponde ao novo HEAD da `main`.
-5. Abrir preview, executar smoke responsivo/funcional e verificar SEO/SSR.
-6. Fazer deploy/publicação e confirmar a URL de produção e o SHA implantado.
+## Sequência segura
 
-**Regra de encerramento:** uma alteração só é “visível no Lovable” após sincronização da branch conectada; só é “publicada” após deploy e verificação real em produção.
+1. Reconciliar cada branch candidata com a `main` atual sem sobrescrever conteúdo.
+2. Verificar diffs, arquivos sobrepostos e regras locais.
+3. Executar CI integral e corrigir falhas reais sem enfraquecer os gates.
+4. Integrar somente a candidata aprovada à `main`.
+5. Confirmar no Lovable o mesmo SHA e o estado “In sync with GitHub”.
+6. Abrir preview no Lovable, validar comportamento e responsividade.
+7. Publicar somente após homologação e autorização, confirmando a URL e o resultado real.
 
-
-## Atualização de checkpoint — 29/11/2026 (R1.28)
-
-A fotografia anterior é histórica. A main agora está em `86a83646925e2ec49bc1fe5ab38d71dec162bd4b`, após cinco commits de segurança MCP/OAuth; a PR #9 antes da reconciliação estava em `fc8753f883d36f25b9ba459e9ac1eba4e512d90d`. A CI #98 aprovou os quatro shards E2E e o caso Slow 3G, mas reprovou o gate de paridade FAQ em uma rota. O novo merge candidato preserva os dois históricos, inclui a correção de build Vercel da PR #14 e corrige essa rota; a nova CI é obrigatória. Não há indicação de que o Lovable tenha incorporado a PR aberta.
-
-O Vercel já está ligado ao repositório oficial (`precisodeumtecnico-2026`); produção com erro de build de artefato Nitro, preview da PR #14 READY não equivale a publicação. Domínios verificados no Vercel não comprovam a hostagem efetiva de produção e a configuração apex→www diverge do canonical apex observado anteriormente. Não trocar DNS, canonical, host, aliases ou banco sem homologação e plano de corte. O Lovable Cloud continua sendo a base existente; não substituir por Neon nesta micro-rodada. Manter a proteção MCP publicada e tratar à parte o endpoint legado remoto.
-
-Fluxo: CI da PR #9 → merge seguro e identificável → confirmação do SHA main → conferir Settings/Git do Lovable e preview → smoke e publicação autorizada → verificar produção e SHA. A PR #14 é ancestral da reconciliação; não duplicar patch. PRs #10–#13 devem ser reavaliadas individualmente após a main estabilizada. O registro completo, riscos e pendências estão em [E360-R1.28](EVOLUCAO_360.md). Nenhum crédito Lovable foi consumido por execução de agente nesta etapa.
+**Regra de encerramento:** a sincronização só está confirmada quando o SHA da `main` coincide com o SHA mostrado pelo projeto Lovable. A publicação só está confirmada após a verificação real do site publicado.

@@ -1,6 +1,15 @@
 # Evolução 360° — Preciso de Um Técnico
 **Ordem executiva 29/11/2026 · ciclo de 8 macro-rodadas · escopo exclusivo deste repositório.**
 
+## Override de escopo — GitHub + Lovable (29/11/2026)
+
+Este bloco prevalece sobre qualquer referência operacional histórica conflitante neste documento:
+
+- O fluxo vigente deste projeto é exclusivamente **GitHub + Lovable**, usando o repositório `hrq16000/precisodeumtecnico_2026` e a branch conectada `main`.
+- **Não usar Vercel** para build, preview, deploy, DNS, aliases, configuração ou gate. Referências anteriores a Vercel e à PR #14 são apenas registros históricos e não autorizam uso.
+- Branches e PRs só chegam ao projeto Lovable depois da integração na `main`. Não integrar código com CI vermelho ou pendente; não relaxar testes para forçar aprovação.
+- Esta reconciliação não altera banco de dados, secrets, domínio ou publicação. Depois de um merge aprovado, confirmar no Lovable o SHA sincronizado antes de avançar.
+
 ## Missão e precedência
 Transformar o portal existente em uma rede de descoberta de serviços, sintomas, soluções, guias, preços e localidades, com aquisição orgânica/patrocinada, triagem contextual, conversão e gestão operacional. Não reconstruir o projeto, não trocar a stack e não importar automaticamente código de outros projetos. O ciclo abaixo é um índice operacional local: complementa as rodadas históricas, [roadmap.md](../roadmap.md), [contrato do motor e CRM](CONTRATO_MOTOR_ATENDIMENTO_E_CRM.md), [contrato SEO/IA R21–30](CONTRATO_SEO_CONHECIMENTO_IA.md) e [analytics.md](analytics.md). A numeração E360-R1…R8 evita confusão com rodadas anteriores; o que já existe deve ser reaproveitado, não refeito.
 
@@ -262,13 +271,13 @@ Em cada micro-rodada: registrar objetivo, problema, solução e justificativa, a
 - Corrigido de forma explícita e revalidado no conteúdo final: `security`, `performance-localidades` e `lighthouse` agora dependem apenas de `verify`. E2E continua obrigatório para merge/publicação e os jobs de produção continuam condicionados à suíte completa. Esta alteração serve para executar os gates independentes mesmo quando E2E reprova; não os transforma em opcionais.
 
 
-## Checkpoint E360-R1.28 — reconciliação da main, recuperação do Vercel e paridade FAQ SSR | 29/11/2026
+## Checkpoint E360-R1.28 — reconciliação da main e paridade FAQ SSR | 29/11/2026
 
 ### Evidências e estado antes da integração
 - Repositório único: `hrq16000/precisodeumtecnico_2026`. HEAD main `86a83646925e2ec49bc1fe5ab38d71dec162bd4b`, HEAD anterior da PR #9 `fc8753f883d36f25b9ba459e9ac1eba4e512d90d`, base comum `ea6ef6571d6f5db75ebb3c26a431a84060203f42`. A main avançou com cinco commits de proteção MCP/OAuth; a PR #9 ficou em conflito. A ausência da evolução no Lovable é explicada pela integração pendente à branch main configurada, não por necessidade de recriar o projeto.
 - [CI #98](https://github.com/hrq16000/precisodeumtecnico_2026/actions/runs/46305651427): quatro shards E2E PASS; caso Slow 3G no preview Nitro também PASS (23,7 s); verify FAIL no único desvio FAQ visível × JSON-LD (119/120 rotas conformes; `/servicos/pc-gamer/como-funciona`, 5 perguntas visíveis e 0 no schema), identificado no artefato SEO. Gates security/Lighthouse/localidades não executados porque verify falhou. Não declarar performance nem segurança integral aprovadas.
-- Vercel: projeto `precisodeumtecnico-2026` conectado ao repositório correto. Deployment de produção `dpl_5BaAHuPM3pzkymRygH7ym41naHhd` ERROR (validador não reconhecia `.vercel/output/static` emitido pelo Nitro). [PR #14](https://github.com/hrq16000/precisodeumtecnico_2026/pull/14) tem correção já existente `02743d185647dab9f6a20ff9ebc7537666926429`: detector e testes de build-output. Preview protegido `dpl_35iFWxMR3mtYDEWL2rXkaGvti1s6` READY; GET /, /assistente-de-sintomas, /regioes/curitiba/batel, /robots.txt, /sitemap.xml retornaram 200. Não é produção: ainda há divergências de metadata na base anterior e CI #111 reprovada. Não promover esse preview. Nenhuma alteração de DNS, aliases, banco ou segredos.
-- Vercel lista domínio www e apex verificados, com redirecionamento apex→www configurado; o canonical/sitemap do portal existente apontam apex. É necessário confirmar o host canônico e a cadeia real antes de qualquer corte de tráfego; evitar redirecionamento cruzado/circular. O banco existente permanece Lovable Cloud; Neon não é migração aprovada nem executada nesta rodada. Não criar credenciais/duplicar integração.
+- Hospedagem e validação: Vercel está fora do escopo e não deve ser usado neste projeto. Os registros anteriores de Vercel/PR #14 são históricos e foram supersedidos pelo override de escopo acima. O fluxo operacional vigente é GitHub `main` ↔ Lovable; confirmar o SHA sincronizado no projeto Lovable antes de considerar a integração concluída.
+- Nenhuma alteração de domínio, DNS, aliases, banco ou secrets foi realizada nesta reconciliação. Qualquer migração de backend exige escopo e homologação próprios; não faz parte do alinhamento GitHub ↔ Lovable.
 - Segurança: main relata publicação dos caminhos novos MCP protegidos e pendência de retirada da antiga função remota que ainda respondeu 200 anonimamente; a remoção do arquivo legado já consta da main, mas não comprova desativação no host. Preservar essa pendência P0; não restaurar endpoint legado, não expor tokens, não declarar correção remota sem verificação. Garantias de ACL R1.14 para consulta por telefone permanecem conforme registro anterior.
 
 ### Intervenção focal
@@ -279,14 +288,14 @@ Em cada micro-rodada: registrar objetivo, problema, solução e justificativa, a
 ### Fila real de liberação
 | Macro | Estado verificável / próximo item |
 | --- | --- |
-| R1 | 28 micro-rodadas registradas nesta candidata. CI #98: E2E 4/4; verify falhou por um FAQ. Reconciliação e correção focal preparadas neste commit; aprovar nova CI integral, resolver pendência MCP remota, confirmar main/Lovable, validar Vercel e publicar somente com gate. |
+| R1 | 28 micro-rodadas registradas nesta candidata. CI #98: E2E 4/4; verify falhou por um FAQ. Reconciliação e correção focal preparadas neste commit; aprovar nova CI integral, resolver pendência MCP remota, confirmar main/Lovable e publicar somente com gate. |
 | R2 | Assistente/triagem e contratos existentes; PR #11 pendente de reconciliação. Confirmar CTA direto em superfícies, restauração de contexto, preview editável e fallback. |
 | R3 | Atribuição/consentimento existentes e testes; ausência de evidência de conversão real em relatório GA4/GTM e de implantação final. Verificar origem sem PII e gestão de consentimento. |
 | R4 | Planejada: ocultar Blog, inventário/migração por intenção e 301 sem duplicação; nenhuma remoção indiscriminada. |
 | R5 | Rotas/bairros e SSR já existentes/melhorados em R1; completar qualidade dos hubs Curitiba/SJP, conteúdo local e interligação contextual. |
 | R6 | Consulta de OS e administração existentes, controles de privacidade ajustados; pendente painel consolidado de abertas/prioridade/prazo/histórico e autorização server-side. |
 | R7 | Correções de motion, fontes, triagem lazy e estabilidade documentadas acima; gates de performance e homologação visual final pendentes. |
-| R8 | Validação parcial SEO/SSR, sitemap/robots; PR #10 (social) e #12 (SEO/Vercel/Neon) precisam revisão por sobreposição. GSC, inspeção de URLs, rich results, IndexNow e indexação efetiva não confirmados nesta rodada. |
+| R8 | Validação parcial SEO/SSR, sitemap/robots; PR #10 (social) precisa revisão por sobreposição; PR #12 (Vercel/Neon) está excluída do escopo atual e não deve ser integrada nesta fase. GSC, inspeção de URLs, rich results, IndexNow e indexação efetiva não confirmados nesta rodada. |
  
 PR #13 (copy SLA) deve ser avaliada separadamente após a base estável, preservando regras comerciais. Todas as PRs concorrentes permanecem abertas, sem merge/fechamento automático. Verificar se seus diffs já foram incorporados antes de qualquer cherry-pick.
 
