@@ -367,44 +367,27 @@ export function TriageWizardV2({ source = "triagem", initialContext, onClose }: 
         });
       } catch { /* não bloqueia */ }
 
-      // Analytics — qualificação curta (nome, bairro, urgência, sintoma)
+      // Qualificação de analytics: apenas origem, rota e IDs de catálogo.
+      // Contato, localização digitada, respostas e mensagem ficam no atendimento.
       completedRef.current = true;
       // Funil concluído: descarta o rascunho para não reabrir com dados antigos.
       clearTriageDraft();
-      const pageUrl = typeof window !== "undefined" ? window.location.href : undefined;
-      const qualification = {
-        lead_name: state.contact.name.trim().split(" ")[0],
-        neighborhood: state.contact.neighborhood.trim(),
-        city: state.contact.city?.trim() || undefined,
-        urgency: state.urgency,
-        priority: summary.priority ? "1" : "0",
-        scheduling_preference: schedulingPreference,
-        symptom_slug: state.symptom,
-        symptom_label: summary.symptom,
-        category: state.equipment,
-        service_route: pricing?.route,
-        page_url: pageUrl,
-      };
       pushLocalAnalyticsEvent({
         event: "triage_qualification",
         source,
-        page_path: typeof window !== "undefined" ? window.location.pathname : undefined,
-        ...qualification,
+        page_path: originPathRef.current,
+        service: state.equipment,
+        completion_status: "completed",
       });
       persistTriageEvent({
         event: "triage_qualification",
         source,
-        page_path: typeof window !== "undefined" ? window.location.pathname : undefined,
-        ...qualification,
+        page_path: originPathRef.current,
       });
       captureTriageQualification({
-        firstName: qualification.lead_name,
-        neighborhood: qualification.neighborhood,
         urgency: state.urgency,
-        symptom: state.symptom,
         category: state.equipment,
         route: pricing?.route,
-        pageUrl,
       });
       pushLocalAnalyticsEvent({
         event: "triage_complete",

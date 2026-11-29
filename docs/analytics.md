@@ -111,3 +111,10 @@ Este complemento descreve o contrato existente e sua correção de minimização
 - `whatsapp_click` legado: origem factual, serviço/cidade/bairro quando conhecidos, indicador booleano de endereço completo, componente/dispositivo e canal categórico. Nenhum valor bruto de UTM, gclid/fbclid, URL de WhatsApp ou mensagem.
 - Auditoria interna existente: conserva `source`, categoria, tipo, bypass, sessão e atribuição limitada (`utm_source`, `utm_medium`, `utm_campaign`, `referrer_host`, `channel`). Para novos eventos, `href` é somente destino categórico (`https://wa.me/`, `https://api.whatsapp.com/`, `whatsapp:`, `tel:` ou nulo); `page_path` não contém query/hash. O link realmente aberto pelo visitante não muda. Não reescrever histórico.
 - R3 ainda deve verificar persistência real, esquema, RLS, consentimento, captura first-touch e relatório de origem (não confundir com GA4, lead ou OS). O teste com POST simulado não comprova gravação em produção. Proibir envio real de dados/mensagens/conversões de teste durante QA.
+
+
+## Complemento E360-R1.13 — qualificação da triagem V2 (29/11/2026)
+
+A qualificação concluída conserva na fila local somente `event`, `source`, `page_path` (sem query/hash), `service` (ID de equipamento) e `completion_status=completed`. A allowlist deste evento é mais restrita que a geral: nenhuma localização digitada, nome, contato, sintoma livre ou URL completa. City/neighborhood factuais de CTAs não mudam.
+
+O buffer diagnóstico separado `pdt_triage_event_buffer_v1` (não é a fila local) conserva até 100 linhas de evento/ts/origem/passo/rota/superfície. Sanitização explícita em escrita, leitura e flush remove campos legados; leitura também regrava somente as linhas limpas. Tags/breadcrumb de qualificação Sentry, quando habilitado, aceitam apenas IDs reconhecidos de equipamento, urgência e modalidade; nenhum campo de contato, texto de sintoma ou URL. O envio privado de atendimento, aceite dos termos e mensagem WhatsApp deliberadamente confirmada permanecem intactos. Isso não ativa GA4/GTM, nem comprova envio ou limpeza de sistemas externos em produção.
