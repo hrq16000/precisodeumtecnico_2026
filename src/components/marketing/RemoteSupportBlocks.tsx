@@ -73,7 +73,7 @@ const AUTHORIZATION = [
 
 export function RemoteEligibility({ className = "" }: { className?: string }) {
   return (
-    <section id="requisitos" data-remote-eligibility className={`scroll-mt-24 ${className}`}>
+    <section id="requisitos" data-toc-anchor tabIndex={-1} data-remote-eligibility className={`scroll-mt-24 ${className}`}>
       <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
         Requisitos para o atendimento remoto
       </h2>
@@ -98,7 +98,7 @@ export function RemoteEligibility({ className = "" }: { className?: string }) {
 
 export function RemoteSessionFlow({ className = "" }: { className?: string }) {
   return (
-    <section id="fluxo-remoto" data-remote-flow className={`scroll-mt-24 ${className}`}>
+    <section id="fluxo-remoto" data-toc-anchor tabIndex={-1} data-remote-flow className={`scroll-mt-24 ${className}`}>
       <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
         Como a sessão remota acontece
       </h2>
@@ -126,7 +126,7 @@ export function RemoteSessionFlow({ className = "" }: { className?: string }) {
 
 export function RemoteAuthorizationBox({ className = "" }: { className?: string }) {
   return (
-    <section id="seguranca-remota" data-remote-authorization className={`scroll-mt-24 ${className}`}>
+    <section id="seguranca-remota" data-toc-anchor tabIndex={-1} data-remote-authorization className={`scroll-mt-24 ${className}`}>
       <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
         Como o acesso remoto deve ser autorizado
       </h2>
@@ -155,7 +155,7 @@ export function RemoteAuthorizationBox({ className = "" }: { className?: string 
 
 export function RemoteNotSuitable({ className = "" }: { className?: string }) {
   return (
-    <section id="limites-remoto" data-remote-limits className={`scroll-mt-24 ${className}`}>
+    <section id="limites-remoto" data-toc-anchor tabIndex={-1} data-remote-limits className={`scroll-mt-24 ${className}`}>
       <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
         O que não pode ser resolvido remotamente
       </h2>

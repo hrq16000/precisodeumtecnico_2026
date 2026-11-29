@@ -136,7 +136,7 @@ export default function ComoFunciona() {
             ]}
           />
 
-          <h2 id="passos" className="text-2xl md:text-3xl font-bold mb-6 scroll-mt-24">
+          <h2 id="passos" data-toc-anchor tabIndex={-1} className="text-2xl md:text-3xl font-bold mb-6 scroll-mt-24">
             Os 4 passos do atendimento
           </h2>
           <ol className="grid gap-5 md:grid-cols-2">
@@ -153,7 +153,7 @@ export default function ComoFunciona() {
             ))}
           </ol>
 
-          <h2 id="preco" className="text-2xl md:text-3xl font-bold mt-14 mb-4 scroll-mt-24">
+          <h2 id="preco" data-toc-anchor tabIndex={-1} className="text-2xl md:text-3xl font-bold mt-14 mb-4 scroll-mt-24">
             Onde ver os preços e a cobertura
           </h2>
           <p className="text-muted-foreground max-w-3xl mb-4">
@@ -169,7 +169,7 @@ export default function ComoFunciona() {
             . As duas páginas levam direto à triagem já com o contexto da sua região.
           </p>
 
-          <h2 id="como-funciona-faq" className="text-2xl md:text-3xl font-bold mt-14 mb-6 scroll-mt-24">
+          <h2 id="como-funciona-faq" data-toc-anchor tabIndex={-1} className="text-2xl md:text-3xl font-bold mt-14 mb-6 scroll-mt-24">
             Perguntas frequentes
           </h2>
           <div className="space-y-4 max-w-3xl">

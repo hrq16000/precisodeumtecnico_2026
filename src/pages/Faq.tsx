@@ -133,7 +133,7 @@ export default function Faq() {
           <div key={group.id} className="max-w-3xl">
             <h2
               id={group.id}
-              data-toc-anchor
+              data-toc-anchor tabIndex={-1}
               className="font-display text-2xl md:text-3xl font-bold mt-12 mb-2 scroll-mt-24"
             >
               {group.title}
