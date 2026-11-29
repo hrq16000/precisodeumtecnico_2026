@@ -46,3 +46,11 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Fonte operacional: [docs/EVOLUCAO_360.md](docs/EVOLUCAO_360.md), complementa (não substitui) contratos atuais e `roadmap.md`. Executar somente a micro-rodada pendente após reconciliar main/PRs/Lovable. Manter documentação reutilizável por outros projetos sem alterar outros repositórios.
 - R1: estabilização; R2: triagem e assistente; R3: atribuição/consentimento; R4: migração segura do blog; R5: conteúdo local; R6: gestão de OS; R7: UX/performance; R8: SEO/indexação e homologação. Não rodar Max/fila Lovable. Não publicar alteração sem gate; registrar separadamente baseline, implementação, validação, merge, deploy e publicação real.
 - Rotas estáticas migradas para `head()` nativo devem ter uma única fonte de metadados, utilizando o resolver OG existente e mantendo os schemas necessários. Não estender a migração de SSR em massa sem validar contratos por rota.
+
+
+## Fonte única GitHub/Lovable — Preciso de um Técnico (29/11/2026)
+
+- Repositório canônico e único: `hrq16000/precisodeumtecnico_2026`; o projeto Lovable existente está confirmado em Settings → Git, conectado a este repositório e à branch `main`, com status “In sync with GitHub”. Não recriar ou trocar o vínculo.
+- Todas as mudanças, documentação, branches e PRs permanecem neste repositório. O Lovable acompanha `main`; commits em branches/PRs não aparecem no projeto sincronizado até serem integrados à `main`. Sincronização não equivale a publicação.
+- `hrq16000-a11y/precisodeumtecnico_old`/ `precisodeum_old` é somente histórico; não enviar novas alterações nem criar linha paralela.
+- Seguir [docs/INTEGRACAO_GITHUB_LOVABLE.md](docs/INTEGRACAO_GITHUB_LOVABLE.md) para merge, sincronização, preview e publicação. Não fazer merge com CI vermelho; não relaxar gates; não editar simultaneamente no Lovable e no GitHub sem reconciliação. Não rodar fila/Max nem gastar créditos do Lovable sem autorização explícita.
