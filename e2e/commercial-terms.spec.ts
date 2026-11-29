@@ -51,6 +51,13 @@ test.describe("Termos comerciais — alinhamento global", () => {
     expect(body).not.toMatch(/or[çc]amento[^R]*R\$ ?300,00/i);
   });
 
+  test("home apresenta o SLA em texto claro, sem concatenar mínimo e máximo", async ({ page }) => {
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    const body = await page.locator("body").innerText();
+    expect(body).toMatch(/Prazo: mínimo de 3 dias úteis ou 72 horas úteis; com peças\/logística, até 3 semanas a 60 dias/);
+    expect(body).not.toContain("72 horas úteis a 3 semanas");
+  });
+
   test("home / não emite aggregateRating ou reviewCount globais", async ({ page }) => {
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
     const scripts = await page.locator('script[type="application/ld+json"]').allInnerTexts();
