@@ -94,18 +94,19 @@ Deno.serve(async (req) => {
     return acc;
   }, {});
 
+  const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
   const html = `
     <h2>Alerta: falhas de upload na triagem</h2>
     <p><strong>${count}</strong> falha(s) nos últimos ${WINDOW_MIN} minutos.</p>
     <ul>
-      ${Object.entries(breakdown).map(([k, v]) => `<li><b>${k}</b>: ${v}</li>`).join("")}
+      ${Object.entries(breakdown).map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join("")}
     </ul>
     <p>Últimas ocorrências:</p>
-    <pre style="font-size:12px;background:#f4f4f4;padding:8px">${JSON.stringify(
+    <pre style="font-size:12px;background:#f4f4f4;padding:8px">${esc(JSON.stringify(
       failures?.slice(0, 10),
       null,
       2,
-    )}</pre>
+    ))}</pre>
     <p>Verifique <code>/admin</code> → Auditoria de mídias.</p>
   `;
 

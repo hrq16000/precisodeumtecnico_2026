@@ -54,3 +54,6 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Todas as mudanças, documentação, branches e PRs permanecem neste repositório. O Lovable acompanha `main`; commits em branches/PRs não aparecem no projeto sincronizado até serem integrados à `main`. Sincronização não equivale a publicação.
 - `hrq16000-a11y/precisodeumtecnico_old`/ `precisodeum_old` é somente histórico; não enviar novas alterações nem criar linha paralela.
 - Seguir [docs/INTEGRACAO_GITHUB_LOVABLE.md](docs/INTEGRACAO_GITHUB_LOVABLE.md) para merge, sincronização, preview e publicação. Não fazer merge com CI vermelho; não relaxar gates; não editar simultaneamente no Lovable e no GitHub sem reconciliação. Não rodar fila/Max nem gastar créditos do Lovable sem autorização explícita.
+
+- MCP uses the TanStack plugin at `/mcp` with verified OAuth tokens and the OAuth client claim required; why: public publication must not permit anonymous tool calls or copied app sessions.
+- Login and registration preserve canonical same-origin consent return paths; why: authorization IDs must survive authentication without open redirects.

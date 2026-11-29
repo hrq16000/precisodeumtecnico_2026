@@ -1,9 +1,14 @@
 {
   "version": 1,
   "sdk_version": "0.26.3",
-  "path": "/functions/v1/mcp",
+  "path": "/mcp",
   "auth": {
-    "type": "none"
+    "type": "oauth",
+    "issuer": "https://fqqufspxwujutthpjymh.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
+    "accepted_audiences": [
+      "authenticated"
+    ]
   },
   "mcp": {
     "server": {

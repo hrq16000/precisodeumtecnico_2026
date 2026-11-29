@@ -21,3 +21,12 @@
 
 ## Ciclo Evolução 360° (29/11/2026)
 O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, sem reiniciar as rodadas históricas. E360-R1 em andamento; demais etapas planejadas. Consultar os checkpoints e os contratos antes de implementar ou publicar.
+
+
+## Proteção da integração MCP
+
+- [x] Ativar autorização OAuth e exigir tokens verificados, preservando as ferramentas.
+- [x] Preservar retorno após login/cadastro e adicionar consentimento explícito.
+- [x] Verificar recusa anônima em todos os caminhos, consentimento aprovado/negado, falhas recuperáveis e manifesto (16 testes).
+- [x] Publicar e verificar a revisão protegida: sete caminhos recusam acesso anônimo, descoberta funciona e consentimento retorna ao login com autorização preservada.
+- [ ] Retirar o endpoint antigo sem proteção e encerrar o alerta; apesar da publicação confirmada, a ferramenta de exclusão recusou a operação e exige uma rodada posterior. O endpoint antigo ainda respondeu 200 sem autenticação.

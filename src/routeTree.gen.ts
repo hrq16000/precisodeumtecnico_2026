@@ -44,6 +44,7 @@ import { Route as FormatacaoDeComputadorCuritibaRouteImport } from './routes/for
 import { Route as GarantiaECoberturaRouteImport } from './routes/garantia-e-cobertura'
 import { Route as GestorResponsavelRouteImport } from './routes/gestor-responsavel'
 import { Route as GuiaTecnicoInformaticaRouteImport } from './routes/guia-tecnico-informatica'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as OrdemDeServicoRouteImport } from './routes/ordem-de-servico'
 import { Route as PatrocinadoresRouteImport } from './routes/patrocinadores'
@@ -70,6 +71,8 @@ import { Route as TermosUsoRouteImport } from './routes/termos-uso'
 import { Route as TriagemPreviewRouteImport } from './routes/triagem-preview'
 import { Route as UpgradeMemoriaRamCuritibaRouteImport } from './routes/upgrade-memoria-ram-curitiba'
 import { Route as UpgradeSsdCuritibaRouteImport } from './routes/upgrade-ssd-curitiba'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AtendimentoNacionalIndexRouteImport } from './routes/atendimento-nacional.index'
 import { Route as AtendimentoNacionalSlugRouteImport } from './routes/atendimento-nacional.$slug'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -96,6 +99,8 @@ import { Route as ServicosSuporteTecnicoEmpresarialRouteImport } from './routes/
 import { Route as ServicosTrocaDeTelaTvCuritibaRouteImport } from './routes/servicos.troca-de-tela-tv-curitiba'
 import { Route as SolucoesIndexRouteImport } from './routes/solucoes.index'
 import { Route as SolucoesSlugRouteImport } from './routes/solucoes.$slug'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as AtendimentoNacionalCityBairroRouteImport } from './routes/atendimento-nacional.$city.$bairro'
 import { Route as BlogCategoriaSlugRouteImport } from './routes/blog.categoria.$slug'
 import { Route as RegioesCityIndexRouteImport } from './routes/regioes.$city.index'
@@ -296,6 +301,11 @@ const GuiaTecnicoInformaticaRoute = GuiaTecnicoInformaticaRouteImport.update({
   path: '/guia-tecnico-informatica',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ObrigadoRoute = ObrigadoRouteImport.update({
   id: '/obrigado',
   path: '/obrigado',
@@ -429,6 +439,18 @@ const UpgradeSsdCuritibaRoute = UpgradeSsdCuritibaRouteImport.update({
   path: '/upgrade-ssd-curitiba',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AtendimentoNacionalIndexRoute =
   AtendimentoNacionalIndexRouteImport.update({
     id: '/atendimento-nacional/',
@@ -573,6 +595,17 @@ const SolucoesSlugRoute = SolucoesSlugRouteImport.update({
   path: '/solucoes/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AtendimentoNacionalCityBairroRoute =
   AtendimentoNacionalCityBairroRouteImport.update({
     id: '/atendimento-nacional/$city/$bairro',
@@ -713,6 +746,7 @@ export interface FileRoutesByFullPath {
   '/garantia-e-cobertura': typeof GarantiaECoberturaRoute
   '/gestor-responsavel': typeof GestorResponsavelRoute
   '/guia-tecnico-informatica': typeof GuiaTecnicoInformaticaRoute
+  '/mcp': typeof McpRoute
   '/obrigado': typeof ObrigadoRoute
   '/ordem-de-servico': typeof OrdemDeServicoRoute
   '/patrocinadores': typeof PatrocinadoresRoute
@@ -739,6 +773,8 @@ export interface FileRoutesByFullPath {
   '/triagem-preview': typeof TriagemPreviewRoute
   '/upgrade-memoria-ram-curitiba': typeof UpgradeMemoriaRamCuritibaRoute
   '/upgrade-ssd-curitiba': typeof UpgradeSsdCuritibaRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/atendimento-nacional/$slug': typeof AtendimentoNacionalSlugRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guias/como-escolher-uma-workstation': typeof GuiasComoEscolherUmaWorkstationRoute
@@ -765,6 +801,8 @@ export interface FileRoutesByFullPath {
   '/regioes/': typeof RegioesIndexRoute
   '/servicos/': typeof ServicosIndexRoute
   '/solucoes/': typeof SolucoesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/atendimento-nacional/$city/$bairro': typeof AtendimentoNacionalCityBairroRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/regioes/$city/$neighborhood': typeof RegioesCityNeighborhoodRoute
@@ -820,6 +858,7 @@ export interface FileRoutesByTo {
   '/garantia-e-cobertura': typeof GarantiaECoberturaRoute
   '/gestor-responsavel': typeof GestorResponsavelRoute
   '/guia-tecnico-informatica': typeof GuiaTecnicoInformaticaRoute
+  '/mcp': typeof McpRoute
   '/obrigado': typeof ObrigadoRoute
   '/ordem-de-servico': typeof OrdemDeServicoRoute
   '/patrocinadores': typeof PatrocinadoresRoute
@@ -846,6 +885,8 @@ export interface FileRoutesByTo {
   '/triagem-preview': typeof TriagemPreviewRoute
   '/upgrade-memoria-ram-curitiba': typeof UpgradeMemoriaRamCuritibaRoute
   '/upgrade-ssd-curitiba': typeof UpgradeSsdCuritibaRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/atendimento-nacional/$slug': typeof AtendimentoNacionalSlugRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guias/como-escolher-uma-workstation': typeof GuiasComoEscolherUmaWorkstationRoute
@@ -872,6 +913,8 @@ export interface FileRoutesByTo {
   '/regioes': typeof RegioesIndexRoute
   '/servicos': typeof ServicosIndexRoute
   '/solucoes': typeof SolucoesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/atendimento-nacional/$city/$bairro': typeof AtendimentoNacionalCityBairroRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/regioes/$city/$neighborhood': typeof RegioesCityNeighborhoodRoute
@@ -928,6 +971,7 @@ export interface FileRoutesById {
   '/garantia-e-cobertura': typeof GarantiaECoberturaRoute
   '/gestor-responsavel': typeof GestorResponsavelRoute
   '/guia-tecnico-informatica': typeof GuiaTecnicoInformaticaRoute
+  '/mcp': typeof McpRoute
   '/obrigado': typeof ObrigadoRoute
   '/ordem-de-servico': typeof OrdemDeServicoRoute
   '/patrocinadores': typeof PatrocinadoresRoute
@@ -954,6 +998,8 @@ export interface FileRoutesById {
   '/triagem-preview': typeof TriagemPreviewRoute
   '/upgrade-memoria-ram-curitiba': typeof UpgradeMemoriaRamCuritibaRoute
   '/upgrade-ssd-curitiba': typeof UpgradeSsdCuritibaRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/atendimento-nacional/$slug': typeof AtendimentoNacionalSlugRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guias/como-escolher-uma-workstation': typeof GuiasComoEscolherUmaWorkstationRoute
@@ -980,6 +1026,8 @@ export interface FileRoutesById {
   '/regioes/': typeof RegioesIndexRoute
   '/servicos/': typeof ServicosIndexRoute
   '/solucoes/': typeof SolucoesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/atendimento-nacional/$city/$bairro': typeof AtendimentoNacionalCityBairroRoute
   '/blog/categoria/$slug': typeof BlogCategoriaSlugRoute
   '/regioes/$city/$neighborhood': typeof RegioesCityNeighborhoodRoute
@@ -1037,6 +1085,7 @@ export interface FileRouteTypes {
     | '/garantia-e-cobertura'
     | '/gestor-responsavel'
     | '/guia-tecnico-informatica'
+    | '/mcp'
     | '/obrigado'
     | '/ordem-de-servico'
     | '/patrocinadores'
@@ -1063,6 +1112,8 @@ export interface FileRouteTypes {
     | '/triagem-preview'
     | '/upgrade-memoria-ram-curitiba'
     | '/upgrade-ssd-curitiba'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/atendimento-nacional/$slug'
     | '/blog/$slug'
     | '/guias/como-escolher-uma-workstation'
@@ -1089,6 +1140,8 @@ export interface FileRouteTypes {
     | '/regioes/'
     | '/servicos/'
     | '/solucoes/'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/atendimento-nacional/$city/$bairro'
     | '/blog/categoria/$slug'
     | '/regioes/$city/$neighborhood'
@@ -1144,6 +1197,7 @@ export interface FileRouteTypes {
     | '/garantia-e-cobertura'
     | '/gestor-responsavel'
     | '/guia-tecnico-informatica'
+    | '/mcp'
     | '/obrigado'
     | '/ordem-de-servico'
     | '/patrocinadores'
@@ -1170,6 +1224,8 @@ export interface FileRouteTypes {
     | '/triagem-preview'
     | '/upgrade-memoria-ram-curitiba'
     | '/upgrade-ssd-curitiba'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/atendimento-nacional/$slug'
     | '/blog/$slug'
     | '/guias/como-escolher-uma-workstation'
@@ -1196,6 +1252,8 @@ export interface FileRouteTypes {
     | '/regioes'
     | '/servicos'
     | '/solucoes'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/atendimento-nacional/$city/$bairro'
     | '/blog/categoria/$slug'
     | '/regioes/$city/$neighborhood'
@@ -1251,6 +1309,7 @@ export interface FileRouteTypes {
     | '/garantia-e-cobertura'
     | '/gestor-responsavel'
     | '/guia-tecnico-informatica'
+    | '/mcp'
     | '/obrigado'
     | '/ordem-de-servico'
     | '/patrocinadores'
@@ -1277,6 +1336,8 @@ export interface FileRouteTypes {
     | '/triagem-preview'
     | '/upgrade-memoria-ram-curitiba'
     | '/upgrade-ssd-curitiba'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/atendimento-nacional/$slug'
     | '/blog/$slug'
     | '/guias/como-escolher-uma-workstation'
@@ -1303,6 +1364,8 @@ export interface FileRouteTypes {
     | '/regioes/'
     | '/servicos/'
     | '/solucoes/'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/atendimento-nacional/$city/$bairro'
     | '/blog/categoria/$slug'
     | '/regioes/$city/$neighborhood'
@@ -1359,6 +1422,7 @@ export interface RootRouteChildren {
   GarantiaECoberturaRoute: typeof GarantiaECoberturaRoute
   GestorResponsavelRoute: typeof GestorResponsavelRoute
   GuiaTecnicoInformaticaRoute: typeof GuiaTecnicoInformaticaRoute
+  McpRoute: typeof McpRoute
   ObrigadoRoute: typeof ObrigadoRoute
   OrdemDeServicoRoute: typeof OrdemDeServicoRoute
   PatrocinadoresRoute: typeof PatrocinadoresRoute
@@ -1385,6 +1449,8 @@ export interface RootRouteChildren {
   TriagemPreviewRoute: typeof TriagemPreviewRoute
   UpgradeMemoriaRamCuritibaRoute: typeof UpgradeMemoriaRamCuritibaRoute
   UpgradeSsdCuritibaRoute: typeof UpgradeSsdCuritibaRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   AtendimentoNacionalSlugRoute: typeof AtendimentoNacionalSlugRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuiasComoEscolherUmaWorkstationRoute: typeof GuiasComoEscolherUmaWorkstationRoute
@@ -1411,6 +1477,8 @@ export interface RootRouteChildren {
   RegioesIndexRoute: typeof RegioesIndexRoute
   ServicosIndexRoute: typeof ServicosIndexRoute
   SolucoesIndexRoute: typeof SolucoesIndexRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   AtendimentoNacionalCityBairroRoute: typeof AtendimentoNacionalCityBairroRoute
   BlogCategoriaSlugRoute: typeof BlogCategoriaSlugRoute
   RegioesCityNeighborhoodRoute: typeof RegioesCityNeighborhoodRoute
@@ -1678,6 +1746,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuiaTecnicoInformaticaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/obrigado': {
       id: '/obrigado'
       path: '/obrigado'
@@ -1858,6 +1933,20 @@ declare module '@tanstack/react-router' {
       path: '/upgrade-ssd-curitiba'
       fullPath: '/upgrade-ssd-curitiba'
       preLoaderRoute: typeof UpgradeSsdCuritibaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/atendimento-nacional/': {
@@ -2042,6 +2131,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SolucoesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atendimento-nacional/$city/$bairro': {
       id: '/atendimento-nacional/$city/$bairro'
       path: '/atendimento-nacional/$city/$bairro'
@@ -2208,6 +2311,7 @@ const rootRouteChildren: RootRouteChildren = {
   GarantiaECoberturaRoute: GarantiaECoberturaRoute,
   GestorResponsavelRoute: GestorResponsavelRoute,
   GuiaTecnicoInformaticaRoute: GuiaTecnicoInformaticaRoute,
+  McpRoute: McpRoute,
   ObrigadoRoute: ObrigadoRoute,
   OrdemDeServicoRoute: OrdemDeServicoRoute,
   PatrocinadoresRoute: PatrocinadoresRoute,
@@ -2234,6 +2338,9 @@ const rootRouteChildren: RootRouteChildren = {
   TriagemPreviewRoute: TriagemPreviewRoute,
   UpgradeMemoriaRamCuritibaRoute: UpgradeMemoriaRamCuritibaRoute,
   UpgradeSsdCuritibaRoute: UpgradeSsdCuritibaRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   AtendimentoNacionalSlugRoute: AtendimentoNacionalSlugRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuiasComoEscolherUmaWorkstationRoute: GuiasComoEscolherUmaWorkstationRoute,
@@ -2264,6 +2371,8 @@ const rootRouteChildren: RootRouteChildren = {
   RegioesIndexRoute: RegioesIndexRoute,
   ServicosIndexRoute: ServicosIndexRoute,
   SolucoesIndexRoute: SolucoesIndexRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   AtendimentoNacionalCityBairroRoute: AtendimentoNacionalCityBairroRoute,
   BlogCategoriaSlugRoute: BlogCategoriaSlugRoute,
   RegioesCityNeighborhoodRoute: RegioesCityNeighborhoodRoute,

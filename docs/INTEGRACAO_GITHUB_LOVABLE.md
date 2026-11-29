@@ -52,3 +52,12 @@ O Lovable está ligado a uma branch específica — neste caso, `main`. Portanto
 6. Fazer deploy/publicação e confirmar a URL de produção e o SHA implantado.
 
 **Regra de encerramento:** uma alteração só é “visível no Lovable” após sincronização da branch conectada; só é “publicada” após deploy e verificação real em produção.
+
+
+## Atualização de checkpoint — 29/11/2026 (R1.28)
+
+A fotografia anterior é histórica. A main agora está em `86a83646925e2ec49bc1fe5ab38d71dec162bd4b`, após cinco commits de segurança MCP/OAuth; a PR #9 antes da reconciliação estava em `fc8753f883d36f25b9ba459e9ac1eba4e512d90d`. A CI #98 aprovou os quatro shards E2E e o caso Slow 3G, mas reprovou o gate de paridade FAQ em uma rota. O novo merge candidato preserva os dois históricos, inclui a correção de build Vercel da PR #14 e corrige essa rota; a nova CI é obrigatória. Não há indicação de que o Lovable tenha incorporado a PR aberta.
+
+O Vercel já está ligado ao repositório oficial (`precisodeumtecnico-2026`); produção com erro de build de artefato Nitro, preview da PR #14 READY não equivale a publicação. Domínios verificados no Vercel não comprovam a hostagem efetiva de produção e a configuração apex→www diverge do canonical apex observado anteriormente. Não trocar DNS, canonical, host, aliases ou banco sem homologação e plano de corte. O Lovable Cloud continua sendo a base existente; não substituir por Neon nesta micro-rodada. Manter a proteção MCP publicada e tratar à parte o endpoint legado remoto.
+
+Fluxo: CI da PR #9 → merge seguro e identificável → confirmação do SHA main → conferir Settings/Git do Lovable e preview → smoke e publicação autorizada → verificar produção e SHA. A PR #14 é ancestral da reconciliação; não duplicar patch. PRs #10–#13 devem ser reavaliadas individualmente após a main estabilizada. O registro completo, riscos e pendências estão em [E360-R1.28](EVOLUCAO_360.md). Nenhum crédito Lovable foi consumido por execução de agente nesta etapa.
