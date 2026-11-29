@@ -11,3 +11,7 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Escopo: Portal de serviços técnicos: aprimorar filtros, CTA e jornada de solicitação, sem afetar preços, consentimento, rotas, funil e indexação.
 - Implementar mudanças funcionais só em PRs pequenas com gates existentes, QA em 390/1440 quando houver UI e fallback sem animação. Preservar SEO, privacidade, dados, integrações e produção.
 - Não instalar CLIs, skills, pacotes externos ou serviços pagos de forma automática. Regras existentes do projeto têm precedência.
+
+## Build output contracts
+
+- Resolve client artifacts through `scripts/lib/build-output.ts` in postbuild gates, CI and preview; prefer `dist/client` with standalone Nitro fallbacks, and fail when no build exists so checks cannot silently inspect source assets.

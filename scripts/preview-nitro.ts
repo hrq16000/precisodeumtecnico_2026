@@ -1,7 +1,9 @@
 import { resolve, sep } from "node:path";
-import worker from "../.output/server/index.mjs";
+import { pathToFileURL } from "node:url";
+import { resolveClientOutputDir } from "./lib/build-output";
 
-const publicDir = resolve(".output/public");
+const publicDir = resolveClientOutputDir();
+const { default: worker } = await import(pathToFileURL(resolve(publicDir, "../server/index.mjs")).href);
 const portIndex = process.argv.indexOf("--port");
 const port = portIndex < 0 ? 4173 : Number(process.argv[portIndex + 1]);
 

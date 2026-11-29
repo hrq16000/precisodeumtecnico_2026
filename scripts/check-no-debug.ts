@@ -4,9 +4,10 @@
  * caso encontre — impede regressão como a de rodada anterior.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
+import { resolveClientOutputDir } from "./lib/build-output";
 
-const DIST = resolve(".output/public");
+const DIST = resolveClientOutputDir();
 const FORBIDDEN = [/payload de teste/i, /Ver payload/i];
 const EXT = /\.(html|js|css|json|txt)$/i;
 
@@ -21,12 +22,6 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 let failed = 0;
-try {
-  statSync(DIST);
-} catch {
-  console.warn("[no-debug] .output/public/ ausente — pulei (build não rodou).");
-  process.exit(0);
-}
 
 for (const file of walk(DIST)) {
   const content = readFileSync(file, "utf-8");
