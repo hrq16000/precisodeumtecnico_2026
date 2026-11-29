@@ -34,7 +34,7 @@ for (const route of ROUTES) {
     }
     const image = await request.get(new URL(IMAGE).pathname);
     expect(image.ok()).toBeTruthy();
-    expect(image.headers()["content-type"]).toMatch(/^image\\/jpeg/);
+    expect(image.headers()["content-type"]).toMatch(/^image\/jpeg/);
     expect((await image.body()).subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
   });
 }

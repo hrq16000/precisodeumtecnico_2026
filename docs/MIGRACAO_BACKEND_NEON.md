@@ -31,11 +31,11 @@
 ### Vercel
 
 - Projeto correto: `precisodeumtecnico-2026`, conectado ao repositório acima e à branch `main`.
-- O deployment mais recente inspecionado, criado a partir do commit `518fa394`, falhou durante o `postbuild`.
+- O deployment de produção mais recente inspecionado, criado a partir do commit `518fa394`, falhou durante o `postbuild`. A correção em PR #12 gerou um Preview `READY` no deployment `dpl_8wvM7suDyqomnMjRLDgjfGCriEfN` (build concluído).
 - Erro exato: `Arquivos de produção ausentes: dist/client, .output/public, .output/client`.
 - O build já havia gerado `.vercel/output/nitro.json` e os artefatos de função em `.vercel/output/functions`; o resolver de artefatos não reconhecia o diretório estático do Build Output API da Vercel, `.vercel/output/static`.
 - O erro não é causado pela conexão Neon nem por uma falha de credencial PostgreSQL.
-- O projeto ainda não foi considerado produção ativa: a tela de projeto indicava `live=false` e os domínios observados eram aliases `vercel.app`; o domínio próprio ainda precisa ser vinculado somente depois da homologação.
+- O projeto ainda não foi considerado produção ativa: a tela de projeto indicava `live=false` e os domínios observados eram aliases `vercel.app`; o domínio próprio ainda precisa ser vinculado somente depois da homologação. A proteção SSO de Preview permanece ativa. A região de função foi ajustada para `gru1` para alinhar com Neon São Paulo; o Preview `READY` anterior foi criado antes dessa mudança e ainda reportava `iad1`, então confirmar `gru1` no próximo deployment.
 
 ### Neon — integração já provisionada
 
@@ -45,9 +45,10 @@
 - As variáveis Neon já estão injetadas em Development, Preview e Production. Entre elas: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `PGHOST`, `PGUSER`, `PGDATABASE`, `POSTGRES_URL` e variáveis de Neon Auth.
 - **Não criar uma segunda `DATABASE_URL`.** A integração já fornece a variável pooled e a URL direta.
 - `DATABASE_URL`: conexão pooled para consultas normais do servidor.
+- A lista atual de variáveis Vercel não contém `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` nem `SUPABASE_SERVICE_ROLE_KEY`. O app ainda as exige em `src/integrations/supabase/client.ts`, `client.server.ts` e `auth-middleware.ts`; portanto, o Preview está **build-ready**, mas o runtime de autenticação, admin e dados ainda não está pronto para homologação funcional. A migração de backend é obrigatória antes de produção.
 - `DATABASE_URL_UNPOOLED`: conexão direta para migrations, dumps e operações que dependem de sessão.
 - Ambas são exclusivamente server-side. Nunca usar prefixo `VITE_`, nunca enviar ao browser e nunca registrar o valor em logs.
-- `VITE_NEON_AUTH_URL` e `NEON_AUTH_BASE_URL` são endpoints de autenticação Neon; não são URLs de conexão PostgreSQL.
+- `VITE_NEON_AUTH_URL` e `NEON_AUTH_BASE_URL` são endpoints de autenticação Neon; não são URLs de conexão PostgreSQL. O Neon Auth está provisionado pela integração, mas ainda não substitui o Supabase Auth no código.
 
 ## 3. Backend atual: Lovable Cloud, sem Supabase dedicado
 
@@ -131,3 +132,11 @@ A migração precisa cobrir mais do que trocar uma variável:
 - Adicionado E2E para crawler sem JavaScript e hidratação, garantindo exatamente uma ocorrência de cada tag social e imagem JPEG acessível.
 - A PR #10 contémia a mesma correção em branch separada; a implementação foi incorporada aqui para eliminar o bloqueio de metadata no fluxo da PR #12. Não declarar o gate verde até nova CI.
 - A suíte E2E da própria `main` também está vermelha; seus failures continuam separados e não foram ignorados nem desativados.
+
+
+## Checkpoint adicional — SSR social e estado do Preview | 29/11/2026
+
+- O Preview Vercel `dpl_8wvM7suDyqomnMjRLDgjfGCriEfN` concluiu com `READY`, comprovando que o resolver agora aceita a saída Nitro/Vercel.
+- O workflow da `main` no commit `518fa394` falhou no gate de metadados por ausência de `og:image` em `/status-os`; o mesmo bloqueio apareceu no primeiro CI da PR #12 e já existia na base.
+- A PR #12 incorpora a correção SSR de imagem social nas duas rotas de consulta de OS, evita duplicidade na hidratação e inclui E2E com JavaScript desativado e ativado. A nova CI ainda precisa confirmar o gate.
+- O projeto Vercel ainda não possui domínio próprio associado, permanece `live=false`, e o Preview tem SSO. Build READY não significa runtime funcional: as variáveis Supabase ainda exigidas pelo código não estão presentes na Vercel. Não promover nem vincular domínio até concluir Neon Auth, persistência, storage e funções.

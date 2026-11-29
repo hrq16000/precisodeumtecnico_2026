@@ -10,6 +10,7 @@ export const Route = createFileRoute("/status-os")({
       { property: "og:title", content: "Status da Ordem de Serviço | Preciso de Um Técnico" },
       { property: "og:description", content: "Acompanhe etapas, prazos e observações da sua Ordem de Serviço com privacidade." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://precisodeumtecnico.com/status-os" },
       ...buildSocialImageMeta("/status-os", "Status da Ordem de Serviço | Preciso de Um Técnico"),
     ],
   }),
