@@ -14,5 +14,6 @@ export const Route = createFileRoute("/status-os")({
       ...buildSocialImageMeta("/status-os", "Status da Ordem de Serviço | Preciso de Um Técnico"),
     ],
   }),
+  links: [{ rel: "canonical", href: "https://precisodeumtecnico.com/status-os" }],
   component: StatusOrdemServico,
 });

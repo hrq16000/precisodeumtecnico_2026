@@ -12,6 +12,7 @@ import {
 import { HelmetProvider } from "@/lib/helmet-compat";
 
 import appCss from "../styles.css?url";
+import { buildSocialImageMeta } from "@/lib/seo/ogImage";
 
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -189,7 +190,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
       { title: "Preciso de Um Técnico | Assistência Técnica Curitiba 24h" },
-      // meta description/robots/twitter:card/og dinâmicos são fonte única em SEOHead.tsx (Helmet).
+      { name: "description", content: "Assistência técnica em Curitiba e Região Metropolitana: informática, notebooks, CFTV, elétrica e ar-condicionado. Atendimento com orçamento antes do reparo." },
+      { property: "og:title", content: "Preciso de Um Técnico | Assistência Técnica Curitiba 24h" },
+      { property: "og:description", content: "Assistência técnica em Curitiba e Região Metropolitana: informática, notebooks, CFTV, elétrica e ar-condicionado." },
+      ...buildSocialImageMeta("/", "Preciso de Um Técnico — Assistência Técnica em Curitiba"),
+      { name: "twitter:title", content: "Preciso de Um Técnico | Assistência Técnica Curitiba 24h" },
+      { name: "twitter:description", content: "Assistência técnica em Curitiba e Região Metropolitana: informática, notebooks, CFTV, elétrica e ar-condicionado." },
+      // SEOHead é fallback de hidratação; metadados específicos para crawlers devem existir no head SSR da rota.
       { name: "author", content: "Preciso de Um Técnico" },
       { name: "googlebot", content: "index, follow" },
       { name: "geo.region", content: "BR-PR" },

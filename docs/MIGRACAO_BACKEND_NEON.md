@@ -140,3 +140,12 @@ A migração precisa cobrir mais do que trocar uma variável:
 - O workflow da `main` no commit `518fa394` falhou no gate de metadados por ausência de `og:image` em `/status-os`; o mesmo bloqueio apareceu no primeiro CI da PR #12 e já existia na base.
 - A PR #12 incorpora a correção SSR de imagem social nas duas rotas de consulta de OS, evita duplicidade na hidratação e inclui E2E com JavaScript desativado e ativado. A nova CI ainda precisa confirmar o gate.
 - O projeto Vercel ainda não possui domínio próprio associado, permanece `live=false`, e o Preview tem SSO. Build READY não significa runtime funcional: as variáveis Supabase ainda exigidas pelo código não estão presentes na Vercel. Não promover nem vincular domínio até concluir Neon Auth, persistência, storage e funções.
+
+
+## Checkpoint adicional — SSR da página inicial | 29/11/2026
+
+- Smoke no Preview protegido, com acesso temporário controlado, confirmou HTTP 200 para `/`, `/status-os` e `/status-da-ordem-de-servico`; a imagem social JPEG responde HTTP 200.
+- A inspeção do HTML bruto sem executar JavaScript encontrou que a home entregava somente o título estático: sem `description`, canonical, `og:image` ou Twitter image. A causa era a dependência exclusiva de `SEOHead` via Helmet, que só atualiza o head após hidratação.
+- Corrigido o contrato SSR: `__root.tsx` agora fornece metadados sociais de fallback para rotas sem head próprio; `src/routes/index.tsx` define title/description/canonical/OG/Twitter específicos da home; `Index.tsx` evita duplicar imagem durante hidratação.
+- `/status-os` também recebe canonical SSR. Adicionado E2E da home com JavaScript desativado e ativado, incluindo contagem de tags e resposta JPEG.
+- O fallback do root não substitui a necessidade de head específico em rotas prioritárias; a auditoria SSR das demais rotas permanece como pendência documentada.
