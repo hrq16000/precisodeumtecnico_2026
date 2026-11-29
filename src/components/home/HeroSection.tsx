@@ -46,12 +46,7 @@ export function HeroSection() {
             Atendimento 24h via WhatsApp. O técnico vai até você!
           </p>
 
-          {/* Oferta âncora — preço (1) + Termos (2) com hierarquia forte */}
-          <div className="mb-4 max-w-xl mx-auto">
-            <OfferHighlight region="Curitiba e Brasil" />
-          </div>
-
-          {/* CTA principal — mantido acima da dobra no mobile (360/390/430px) */}
+          {/* CTA principal — antes da oferta para permanecer tocável com consentimento aberto */}
           <div className="flex flex-col gap-3 px-4 mb-4">
             <Button size="lg" className="w-full bg-[#15803D] hover:bg-[#116932] text-white font-bold text-lg py-5 rounded-xl shadow-lg shadow-green-500/30 transition-all hover:scale-[1.02]" asChild>
               <a href={whatsappLink} target="_blank" rel="noopener noreferrer" data-wa-source="hero" data-service="assistência técnica" data-cta-label="hero_whatsapp" aria-label="Solicitar atendimento pelo WhatsApp (hero)">
@@ -59,6 +54,11 @@ export function HeroSection() {
                 Solicitar Atendimento
               </a>
             </Button>
+          </div>
+
+          {/* Oferta âncora — preço (1) + Termos (2) com hierarquia forte */}
+          <div className="mb-4 max-w-xl mx-auto">
+            <OfferHighlight region="Curitiba e Brasil" />
           </div>
 
           {/* Sinais de confiança comprovados (abaixo do CTA) */}
