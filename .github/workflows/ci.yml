@@ -200,7 +200,7 @@ jobs:
     # mudanças de imagem ou layout.
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    needs: [verify, e2e]
+    needs: [verify]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -295,7 +295,7 @@ jobs:
   security:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    needs: [verify, e2e]
+    needs: [verify]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -457,7 +457,7 @@ jobs:
   lighthouse:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: [verify, e2e]
+    needs: [verify]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

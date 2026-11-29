@@ -254,3 +254,9 @@ Em cada micro-rodada: registrar objetivo, problema, solução e justificativa, a
 - A suíte do PR identificou uma falha em `e2e/notfound-canonical.spec.ts`: o teste de canonical dependia de `data-triage-ready=true`, um estado independente controlado pelo feature flag do launcher global. A asserção falhava antes de chegar à navegação e à verificação de canonical.
 - Removida somente essa precondição não relacionada. O teste continua cobrindo o fluxo real: abrir NotFound, clicar no link de retorno, validar canonical/robots da home, usar voltar do navegador e validar canonical/robots do 404. O consentimento de cookies continua isolado no teste.
 - Não foram alterados feature flags, canonical, robots, rotas nem comportamento de produção. A confirmação depende do próximo E2E.
+
+
+## Checkpoint E360-R1.27 — validação do desacoplamento dos gates | 29/11/2026
+
+- Correção de documentação de pipeline: a primeira tentativa de R1.25 registrou a intenção, mas a substituição automatizada não alterou efetivamente os três campos `needs`. Verificação posterior do arquivo confirmou que ainda constava `[verify, e2e]`.
+- Corrigido de forma explícita e revalidado no conteúdo final: `security`, `performance-localidades` e `lighthouse` agora dependem apenas de `verify`. E2E continua obrigatório para merge/publicação e os jobs de produção continuam condicionados à suíte completa. Esta alteração serve para executar os gates independentes mesmo quando E2E reprova; não os transforma em opcionais.
