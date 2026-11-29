@@ -94,16 +94,16 @@ jobs:
         run: |
           set -euo pipefail
           HTML="$(curl -fsS http://localhost:4173/)"
-          JS_PATH="$(printf '%s' "$HTML" | grep -oE '/assets/[^" ]+\\.js' | sed -n '1p')"
+          JS_PATH="$(printf '%s' "$HTML" | grep -oE '/assets/[^" ]+\.js' | sed -n '1p')"
           if [ -z "$JS_PATH" ]; then
             echo "::error::Não foi possível identificar o bundle JS do HTML SSR."
             exit 1
           fi
           for path in / "$JS_PATH"; do
             HEADERS="$(curl -sS -D - -o /dev/null -H 'Accept-Encoding: br' "http://localhost:4173$path")"
-            if ! printf '%s\\n' "$HEADERS" | grep -qi '^content-encoding:[[:space:]]*br'; then
+            if ! printf '%s\n' "$HEADERS" | grep -qi '^content-encoding:[[:space:]]*br'; then
               echo "::error::Preview não entregou Brotli para $path."
-              printf '%s\\n' "$HEADERS"
+              printf '%s\n' "$HEADERS"
               exit 1
             fi
           done
@@ -310,13 +310,13 @@ jobs:
       - name: Guard — service role ausente do cliente
         run: |
           set -euo pipefail
-          SOURCE_MATCHES="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' -print0 | xargs -0 grep -nE "SUPABASE_SERVICE_ROLE_KEY|service_role|serviceRole" || true)"
+          SOURCE_MATCHES="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' -print0 | xargs -0 grep -nE 'SUPABASE_SERVICE_ROLE_KEY|service_role|serviceRole' || true)"
           if [ -n "$SOURCE_MATCHES" ]; then
             echo "::error::Service role reference found in client-capable source:"
             echo "$SOURCE_MATCHES"
             exit 1
           fi
-          STATIC_SERVER_IMPORTS="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' -print0 | xargs -0 grep -nE "from[[:space:]]*['\"][^'\"]*\\.server(['\"]|$)" || true)"
+          STATIC_SERVER_IMPORTS="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' -print0 | xargs -0 grep -nE "from[[:space:]]*['\"][^'\"]*\.server(['\"]|$)" || true)"
           if [ -n "$STATIC_SERVER_IMPORTS" ]; then
             echo "::error::A client-capable module statically imports a server-only module:"
             echo "$STATIC_SERVER_IMPORTS"
