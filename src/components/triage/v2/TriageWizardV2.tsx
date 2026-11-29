@@ -61,6 +61,8 @@ export function TriageWizardV2({ source = "triagem", initialContext, onClose }: 
   const [state, rawDispatch] = useReducer(reducerV2, undefined, () =>
     mergeTriageOpeningContext(mergeTriageDraft(makeInitialStateV2(), readTriageDraft()), initialContext),
   );
+  // Origem da abertura, imutável durante a revisão e o handoff.
+  const originPathRef = useRef(typeof window !== "undefined" ? window.location.pathname : "");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
@@ -300,7 +302,7 @@ export function TriageWizardV2({ source = "triagem", initialContext, onClose }: 
 
     const pricing = getPricingRules(state);
     const summary = buildTriageSummary(state);
-    const message = buildWhatsAppTriageMessage(state);
+    const message = buildWhatsAppTriageMessage(state, originPathRef.current);
     const modeMap: Record<string, string> = { remoto: "bancada", visita: "visita", coleta: "coleta" };
 
     try {
@@ -978,7 +980,7 @@ export function TriageWizardV2({ source = "triagem", initialContext, onClose }: 
               <pre
                 data-testid="triage-wa-preview-message"
                 className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-sm bg-card p-2 text-xs text-muted-foreground"
-              >{buildWhatsAppTriageMessage(state)}</pre>
+              >{buildWhatsAppTriageMessage(state, originPathRef.current)}</pre>
             </details>
 
             {schedulingPreference && (

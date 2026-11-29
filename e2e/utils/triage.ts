@@ -130,13 +130,15 @@ export async function acceptAllTerms(page: Page) {
 }
 
 /** Preenche os contatos obrigatórios da etapa 7. */
-export async function fillContactStep(page: Page, contact: TriageContact) {
+export async function fillContactStep(page: Page, contact: TriageContact, preserveLocation = false) {
   await waitForStep(page, 7);
   await page.locator("#triage-field-name").fill(contact.name);
   await page.locator("#triage-field-phone").fill(contact.phone);
   await page.locator("#triage-field-email").fill(contact.email);
-  if (contact.city !== undefined) await page.locator("#triage-field-city").fill(contact.city);
-  await page.locator("#triage-field-neighborhood").fill(contact.neighborhood);
+  if (!preserveLocation) {
+    if (contact.city !== undefined) await page.locator("#triage-field-city").fill(contact.city);
+    await page.locator("#triage-field-neighborhood").fill(contact.neighborhood);
+  }
 }
 
 export async function submitTriage(page: Page) {
@@ -158,7 +160,7 @@ const DEFAULT_CONTACT: TriageContact = {
  */
 export async function completeConsoleTriage(
   page: Page,
-  opts: { symptom?: string | RegExp; contact?: Partial<TriageContact>; submit?: boolean } = {},
+  opts: { symptom?: string | RegExp; contact?: Partial<TriageContact>; submit?: boolean; preserveLocation?: boolean } = {},
 ) {
   const contact = { ...DEFAULT_CONTACT, ...(opts.contact ?? {}) };
   const symptom = opts.symptom ?? "Não lê disco";
@@ -210,7 +212,7 @@ export async function completeConsoleTriage(
   await acceptAllTerms(page);
 
   // Etapa 7 — contato e envio.
-  await fillContactStep(page, contact);
+  await fillContactStep(page, contact, opts.preserveLocation);
   if (opts.submit !== false) await submitTriage(page);
 }
 

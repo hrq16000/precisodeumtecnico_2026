@@ -1,120 +1,112 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import {
+  captureWindowOpen,
+  completeConsoleTriage,
+  decodeWaText,
+  mockTriageOpening,
+  readOpenedWaUrl,
+  submitTriage,
+} from "./utils/triage";
 
 /**
- * Rodada 21 — Handoff final da triagem para diferentes contextos.
- *
- * Regra: o wa.me gerado pelo TriageWizard.success sempre carrega
- *  - source=triage
- *  - service=assistencia-tecnica
- *  - utm_source=whatsapp_cta
- *  - page=/… (preservado em campo separado, NUNCA sobrescrevendo source=triage)
- *
- * Rodamos a triagem em 3 cenários (com localização, sem localização,
- * com localização parcial) para garantir que o contrato do handoff
- * é estável independente do contexto do usuário.
+ * Contrato de handoff preservado no V2: source/service/utm e página separados,
+ * localização efetivamente pré-preenchida, consentimento e registro antes do WA.
+ * Todas as escritas e a abertura externa são simuladas.
  */
+const cases = [
+  {
+    name: "GPS completo (Curitiba/Batel)",
+    storage: { key: "user_location_full_v1", value: { source: "gps", city: "Curitiba", uf: "PR", neighborhood: "Batel" } },
+    city: "Curitiba", prefilledNeighborhood: "Batel", neighborhood: "Batel",
+    cityToken: "curitiba", neighborhoodToken: "batel",
+  },
+  {
+    name: "sem localização armazenada",
+    storage: null,
+    city: "", prefilledNeighborhood: "", neighborhood: "Centro",
+    cityToken: "", neighborhoodToken: "centro",
+  },
+  {
+    name: "localização parcial (cidade manual)",
+    storage: { key: "user_region_v1", value: { source: "manual", city: "São José dos Pinhais" } },
+    city: "São José dos Pinhais", prefilledNeighborhood: "", neighborhood: "Afonso Pena",
+    cityToken: "sao-jose-dos-pinhais", neighborhoodToken: "afonso-pena",
+  },
+];
 
-function decodeText(href: string): string {
-  return decodeURIComponent(new URL(href).searchParams.get("text") || "");
-}
+test.describe("Triage handoff V2 — três origens geográficas", () => {
+  test.describe.configure({ timeout: 120_000 });
 
-async function mockWrites(page: Page) {
-  await page.route("https://ipwho.is/**", (r) => r.fulfill({ status: 503, body: "{}" }));
-  await page.route("https://ipapi.co/json/**", (r) => r.fulfill({ status: 503, body: "{}" }));
-  await page.route("**/rest/v1/**", (r) => r.fulfill({ status: 201, contentType: "application/json", body: "[]" }));
-  await page.route("**/functions/v1/**", (r) =>
-    r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) }),
-  );
-}
-
-async function completeConsoleTriage(page: Page) {
-  await page.getByRole("button", { name: /Console/i }).click();
-  await page.getByRole("button", { name: /Avançar/i }).click();
-  await page.getByLabel("Marca").fill("Sony");
-  await page.getByLabel("Modelo").fill("PS5");
-  await page.getByRole("button", { name: /Avançar/i }).click();
-  await page.getByRole("button", { name: /PS5 ejetando/i }).click();
-  await page.getByRole("button", { name: /Avançar/i }).click();
-  await page.getByLabel("Nome completo").fill("Cliente Teste");
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("41999999999");
-  await page.getByLabel("E-mail").fill("cliente@example.com");
-  await page.getByRole("button", { name: /Avançar/i }).click();
-  const cbs = page.getByRole("checkbox");
-  for (let i = 0; i < (await cbs.count()); i += 1) await cbs.nth(i).check();
-  await page.getByRole("button", { name: /Enviar triagem/i }).click();
-  await expect(page.getByRole("heading", { name: /Triagem enviada/i })).toBeVisible({ timeout: 10_000 });
-}
-
-function assertTriageHandoff(text: string) {
-  expect(text).toContain("source=triage");
-  expect(text).toContain("service=assistencia-tecnica");
-  expect(text).toContain("utm_source=whatsapp_cta");
-  // page= sempre presente e separado de source=triage
-  const pageMatch = text.match(/(?:^|\n|\s)(page|origin_page)=([^\s\n]+)/);
-  expect(pageMatch, "page/origin_page ausente no handoff").not.toBeNull();
-  expect(pageMatch![2]).not.toBe("triage");
-  // source=triage não pode ter sido sobrescrito por page path
-  expect(text).not.toMatch(/source=\//);
-}
-
-test.describe("Triage handoff — contrato do wa.me para diferentes origens", () => {
-  test.beforeEach(async ({ context }) => {
-    await context.clearCookies();
-  });
-
-  test("cenário 1: com localização GPS completa (Curitiba/Batel)", async ({ page }) => {
-    await mockWrites(page);
-    await page.goto("/triagem-preview");
-    await page.evaluate(() => {
-      window.localStorage.setItem(
-        "user_location_full_v1",
-        JSON.stringify({ source: "gps", city: "Curitiba", uf: "PR", neighborhood: "Batel" }),
+  for (const c of cases) {
+    test(c.name, async ({ page }) => {
+      // As rotas simuladas abaixo têm precedência. Qualquer outro POST (inclui
+      // a server function de notificação) é bloqueado; nenhum e-mail real.
+      await page.route("**/*", (route) =>
+        route.request().method() === "POST" ? route.abort() : route.fallback(),
       );
+      await mockTriageOpening(page);
+      await captureWindowOpen(page);
+      await page.addInitScript((storage) => {
+        if (storage) localStorage.setItem(storage.key, JSON.stringify(storage.value));
+      }, c.storage);
+
+      const leadWrites: Record<string, unknown>[] = [];
+      const termWrites: Record<string, unknown>[] = [];
+      page.on("request", (req) => {
+        if (req.method() !== "POST") return;
+        const path = new URL(req.url()).pathname;
+        if (path === "/rest/v1/leads") leadWrites.push(req.postDataJSON());
+        if (path === "/rest/v1/terms_acceptances") termWrites.push(req.postDataJSON());
+      });
+
+      await page.goto("/triagem-preview?qa_origin=sentinel#not-forwarded");
+      await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
+      await completeConsoleTriage(page, { submit: false, preserveLocation: true });
+      const city = page.locator("#triage-field-city");
+      const bairro = page.locator("#triage-field-neighborhood");
+      await expect(city).toHaveValue(c.city);
+      await expect(bairro).toHaveValue(c.prefilledNeighborhood);
+
+      // Nenhum dado deve ser escrito ou WhatsApp aberto antes da confirmação.
+      expect(leadWrites).toHaveLength(0);
+      expect(termWrites).toHaveLength(0);
+      expect(await page.evaluate(() => (window as unknown as { __WA_OPENED__: string[] }).__WA_OPENED__)).toEqual([]);
+      if (!c.prefilledNeighborhood) {
+        await expect(page.getByRole("button", { name: /Agendar agora/i })).toBeDisabled();
+        await bairro.fill(c.neighborhood);
+      }
+
+      await submitTriage(page);
+      const href = await readOpenedWaUrl(page);
+      expect(new URL(href).hostname).toBe("wa.me");
+      const message = decodeWaText(href);
+      expect(message).toContain("Origem: source=triage");
+      expect(message).toContain("service=assistencia-tecnica");
+      expect(message).toContain("utm_source=whatsapp_cta");
+      expect(message).toContain("page=/triagem-preview");
+      expect(message).not.toMatch(/source=\//);
+      expect(message).not.toContain("qa_origin");
+      expect(message).not.toContain("not-forwarded");
+      expect(message).toContain("Equipamento: Videogame");
+      expect(message).toContain("Problema: Não lê disco");
+      expect(message).toContain("cat=videogame");
+      expect(message).toContain(`Bairro: ${c.neighborhood}`);
+      expect(message).toContain(`bairro=${c.neighborhoodToken}`);
+      if (c.city) {
+        expect(message).toContain(`Cidade: ${c.city}`);
+        expect(message).toContain(`cidade=${c.cityToken}`);
+      } else {
+        expect(message).not.toContain("Cidade:");
+        expect(message).not.toContain("cidade=");
+      }
+
+      expect(leadWrites).toHaveLength(1);
+      expect(leadWrites[0]).toMatchObject({
+        source: "triagem-preview", category: "videogame", neighborhood: c.neighborhood,
+        triage_completed: true, terms_accepted: true, message,
+      });
+      expect(leadWrites[0].city ?? "").toBe(c.city);
+      expect(termWrites).toHaveLength(1);
     });
-    await page.reload();
-    await completeConsoleTriage(page);
-
-    const cta = page.getByRole("link", { name: /Continuar atendimento técnico no WhatsApp/i });
-    const href = await cta.getAttribute("href");
-    expect(href).toContain("wa.me/");
-    const text = decodeText(href!);
-    assertTriageHandoff(text);
-    expect(text).toContain("Cidade: Curitiba");
-    expect(text).toContain("Bairro: Batel");
-  });
-
-  test("cenário 2: sem localização armazenada", async ({ page }) => {
-    await mockWrites(page);
-    await page.goto("/triagem-preview");
-    await page.evaluate(() => {
-      window.localStorage.removeItem("user_location_full_v1");
-      window.localStorage.removeItem("user_region_v1");
-    });
-    await page.reload();
-    await completeConsoleTriage(page);
-
-    const cta = page.getByRole("link", { name: /Continuar atendimento técnico no WhatsApp/i });
-    const href = await cta.getAttribute("href");
-    const text = decodeText(href!);
-    assertTriageHandoff(text);
-    expect(text).not.toContain("Cidade: Curitiba");
-  });
-
-  test("cenário 3: localização parcial (região manual apenas cidade)", async ({ page }) => {
-    await mockWrites(page);
-    await page.goto("/triagem-preview");
-    await page.evaluate(() => {
-      window.localStorage.setItem(
-        "user_region_v1",
-        JSON.stringify({ source: "manual", city: "São José dos Pinhais" }),
-      );
-    });
-    await page.reload();
-    await completeConsoleTriage(page);
-
-    const cta = page.getByRole("link", { name: /Continuar atendimento técnico no WhatsApp/i });
-    const href = await cta.getAttribute("href");
-    const text = decodeText(href!);
-    assertTriageHandoff(text);
-  });
+  }
 });
