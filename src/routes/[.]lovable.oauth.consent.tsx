@@ -30,9 +30,9 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
     if (!id) throw new Error("invalid_authorization");
     const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(id);
     if (error) throw error;
-    const target = data?.redirect_url;
-    if (target && !data?.client) throw redirect({ href: target });
-    if (!data?.client) throw new Error("invalid_authorization");
+    if (!data) throw new Error("invalid_authorization");
+    if ("redirect_url" in data) throw redirect({ href: data.redirect_url });
+    if (!data.client) throw new Error("invalid_authorization");
     const { data: sessionData } = await supabase.auth.getSession();
     return { details: data, account: sessionData.session?.user.email ?? "" };
   },
