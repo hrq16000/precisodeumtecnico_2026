@@ -51,7 +51,7 @@ const faq = [
   {
     question: "Posso consultar apenas com o meu celular, sem o número da OS?",
     answer:
-      "Sim. Informe o mesmo número de celular usado no atendimento e a consulta lista as Ordens de Serviço mais recentes vinculadas a ele, com etapa atual e prazo. Por segurança e LGPD, esta consulta pública nunca exibe nome, e-mail, endereço ou as fotos enviadas na triagem — esse material fica restrito ao atendimento no WhatsApp.",
+      "Não. Por segurança e LGPD, a consulta pública exige o número da OS (protocolo). Se você perdeu o número, solicite-o pelo atendimento no WhatsApp.",
   },
   {
     question: "A consulta mostra meus dados pessoais?",
@@ -89,7 +89,7 @@ type Mode = "protocol" | "phone";
 
 export default function StatusOrdemServico() {
   const [params, setParams] = useSearchParams();
-  const [mode, setMode] = useState<Mode>(params.get("tel") ? "phone" : "protocol");
+  const [mode, setMode] = useState<Mode>("protocol");
   const [protocol, setProtocol] = useState(params.get("os") ?? "");
   const [phone, setPhone] = useState(formatPhoneBR(params.get("tel") ?? ""));
   const [loading, setLoading] = useState(false);
@@ -357,8 +357,8 @@ export default function StatusOrdemServico() {
   return (
     <Layout>
       <SEOHead
-        title="Status da Ordem de Serviço | Consulta por OS ou celular"
-        description="Consulte o andamento do seu atendimento técnico pelo número da Ordem de Serviço ou pelo celular cadastrado: etapa atual, barra de progresso, prazo estimado e observações. Sem cadastro."
+        title="Status da Ordem de Serviço | Consulta pelo número da OS"
+        description="Consulte o andamento do seu atendimento técnico pelo número da Ordem de Serviço: etapa atual, barra de progresso, prazo estimado e observações. Sem cadastro."
         canonical={`${SITE_ORIGIN}/status-os`}
         breadcrumbs={[
           { name: "Início", url: `${SITE_ORIGIN}/` },
@@ -376,37 +376,10 @@ export default function StatusOrdemServico() {
             Status da Ordem de Serviço
           </h1>
           <p className="text-muted-foreground text-lg mb-6">
-            Consulte pelo número da OS ou apenas pelo celular usado no atendimento. Você vê a etapa
+            Consulte pelo número da OS. Você vê a etapa
             atual, o progresso, o prazo estimado e as observações do técnico — sem cadastro e sem
             exposição de dados pessoais.
           </p>
-
-          <div className="inline-flex rounded-lg border border-border p-1 mb-4" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "protocol"}
-              onClick={() => {
-                setMode("protocol");
-                resetFeedback();
-              }}
-              className={`px-4 py-2 text-sm font-medium rounded-md inline-flex items-center gap-2 ${mode === "protocol" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
-            >
-              <Hash className="w-4 h-4" /> Número da OS
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "phone"}
-              onClick={() => {
-                setMode("phone");
-                resetFeedback();
-              }}
-              className={`px-4 py-2 text-sm font-medium rounded-md inline-flex items-center gap-2 ${mode === "phone" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
-            >
-              <Smartphone className="w-4 h-4" /> Meu celular
-            </button>
-          </div>
 
           <form onSubmit={onSubmit} className="mb-10">
             <div className="flex flex-col sm:flex-row gap-3">

@@ -19,15 +19,9 @@ Deno.serve(async (req) => {
     );
   }
 
-  let siteUrl = DEFAULT_SITE;
-  let feedpath = DEFAULT_SITEMAP;
-  try {
-    if (req.method === "POST") {
-      const body = await req.json().catch(() => ({}));
-      if (typeof body.siteUrl === "string") siteUrl = body.siteUrl;
-      if (typeof body.feedpath === "string") feedpath = body.feedpath;
-    }
-  } catch (_) { /* noop */ }
+  // Destino fixo: o corpo da requisição é ignorado para impedir envio a sites arbitrários.
+  const siteUrl = DEFAULT_SITE;
+  const feedpath = DEFAULT_SITEMAP;
 
   const url = `${GATEWAY}/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(feedpath)}`;
 
@@ -43,7 +37,7 @@ Deno.serve(async (req) => {
   if (!res.ok) {
     console.error(`GSC submit failed [${res.status}]: ${text}`);
     return new Response(
-      JSON.stringify({ ok: false, status: res.status, details: text, siteUrl, feedpath }),
+      JSON.stringify({ ok: false, status: res.status, siteUrl, feedpath }),
       { status: res.status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   }

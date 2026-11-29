@@ -37,3 +37,4 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 ## Contrato de SEO, descoberta por IA e inteligência comercial — Rodadas 21–30 (28/11/2026)
 
 - Norma permanente: [docs/CONTRATO_SEO_CONHECIMENTO_IA.md](docs/CONTRATO_SEO_CONHECIMENTO_IA.md). Executar em micro-rodadas, começando por imagens sociais/metadata; depois Schema.org com auditoria, SEO técnico, conhecimento, preços reais, recomendações, simulador, analytics, autoridade temática e consolidação. Respeitar a aderência local, privacidade, dados reais, gates atuais e autorização específica de custos. Documentação não equivale a alteração funcional, merge, deploy, indexação ou recomendação por IA.
+- Scheduled edge functions (triage-media-cleanup/alerts) require the x-internal-cron-token header verified via verify_internal_cron_token(); why: they run with service-role and must not be publicly callable.

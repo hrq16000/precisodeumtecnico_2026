@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { csvSafeCell } from "@/lib/csvSafe";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,12 +41,7 @@ const REASONS = [
 
 function toCsv(rows: FailureRow[]): string {
   const headers = ["id", "created_at", "reason", "session_id", "ip_address", "user_agent", "details"];
-  const esc = (v: unknown) => {
-    if (v === null || v === undefined) return "";
-    const s = typeof v === "object" ? JSON.stringify(v) : String(v);
-    const safe = s.replace(/"/g, '""');
-    return /[",\n;]/.test(safe) ? `"${safe}"` : safe;
-  };
+  const esc = csvSafeCell;
   const lines = [headers.join(",")];
   for (const r of rows) {
     lines.push(headers.map((h) => esc((r as unknown as Record<string, unknown>)[h])).join(","));

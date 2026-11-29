@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { csvSafeCell } from "@/lib/csvSafe";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -46,11 +47,7 @@ function toCsv(rows: AuditRow[]): string {
     "id", "created_at", "session_id", "lead_id", "mime_type",
     "size_bytes", "ip_address", "object_path", "user_agent",
   ];
-  const esc = (v: unknown) => {
-    if (v === null || v === undefined) return "";
-    const s = String(v).replace(/"/g, '""');
-    return /[",\n;]/.test(s) ? `"${s}"` : s;
-  };
+  const esc = csvSafeCell;
   const lines = [headers.join(",")];
   for (const r of rows) {
     lines.push(headers.map((h) => esc((r as unknown as Record<string, unknown>)[h])).join(","));
@@ -115,7 +112,7 @@ export function TriageMediaAuditLog() {
   };
 
   const preview = async (path: string) => {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 600);
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60);
     if (error || !data?.signedUrl) {
       toast({ variant: "destructive", title: "Falha ao gerar preview", description: error?.message ?? "" });
       return;

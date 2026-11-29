@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { csvSafeCell } from "@/lib/csvSafe";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -84,10 +85,7 @@ export function WABypassLog() {
       return;
     }
     const list = (data || []) as Row[];
-    const esc = (v: unknown) => {
-      const s = v == null ? "" : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
+    const esc = csvSafeCell;
     const header = ["created_at", "bypass", "kind", "source", "page_path", "href", "category", "session_id", "user_agent"];
     const lines = [header.join(",")];
     for (const r of list) {

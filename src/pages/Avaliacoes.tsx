@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { csvSafeCell } from "@/lib/csvSafe";
 import { Link } from "@/lib/router-compat";
 import { Star, Download, Quote } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
@@ -91,7 +92,7 @@ export default function Avaliacoes() {
       (r.comment ?? "").replace(/\s+/g, " "),
     ]);
     const csv = [header, ...rows]
-      .map((row) => row.map((c) => `"${c.replace(/"/g, '""')}"`).join(";"))
+      .map((row) => row.map((c) => csvSafeCell(c)).join(";"))
       .join("\n");
     const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);

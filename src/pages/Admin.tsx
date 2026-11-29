@@ -247,7 +247,7 @@ export default function Admin() {
     setSignedMedia([]);
     const paths = (lead.media_urls || []).filter(Boolean);
     if (!paths.length) return;
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 3600);
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 60);
     if (error) {
       toast({ variant: "destructive", title: "Erro ao gerar mídias", description: error.message });
       return;

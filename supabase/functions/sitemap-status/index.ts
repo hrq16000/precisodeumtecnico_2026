@@ -100,7 +100,7 @@ async function analyseIndexNow(origin: string) {
   const issues: string[] = [];
   if (res.status !== 200) issues.push(`arquivo de verificação retornou HTTP ${res.status}`);
   else if (!matches) issues.push("conteúdo do arquivo de verificação não bate com a chave");
-  return { keyConfigured: true, keyMasked, keyFileUrl, keyFileStatus: res.status, keyFileMatches: matches, ok: issues.length === 0, issues };
+  return { keyConfigured: true, keyMasked, keyFileUrl: null, keyFileStatus: res.status, keyFileMatches: matches, ok: issues.length === 0, issues };
 }
 
 /**

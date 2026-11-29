@@ -25,6 +25,17 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false } },
   );
 
+  // Somente o agendador interno (com token secreto) pode executar esta rotina.
+  const cronToken = req.headers.get("x-internal-cron-token") ?? "";
+  const { data: tokenOk } = await admin.rpc("verify_internal_cron_token", { _token: cronToken });
+  if (tokenOk !== true) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401,
+      headers: { ...CORS, "Content-Type": "application/json" },
+    });
+  }
+
+
   const cutoff = new Date(Date.now() - RETENTION_HOURS * 3600 * 1000).toISOString();
 
   // 1. find audit rows past retention; delete linked storage objects + rows

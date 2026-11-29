@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { csvSafeCell } from "@/lib/csvSafe";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ const PainelConversao = () => {
     const body = rows
       .map((r) => {
         const rate = r.views > 0 ? (((r.whatsapp + r.cta) / r.views) * 100).toFixed(1) : "";
-        return `"${r.path}",${r.views},${r.whatsapp},${r.cta},${r.triage},${rate}`;
+        return `${csvSafeCell(r.path)},${r.views},${r.whatsapp},${r.cta},${r.triage},${rate}`;
       })
       .join("\n");
     const blob = new Blob([header + body], { type: "text/csv;charset=utf-8" });

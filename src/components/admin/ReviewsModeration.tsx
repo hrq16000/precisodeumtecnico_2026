@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { csvSafeCell } from "@/lib/csvSafe";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -110,7 +111,7 @@ export function ReviewsModeration() {
       return;
     }
     const esc = (v: string | number | null) =>
-      `"${String(v ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+      csvSafeCell(String(v ?? "").replace(/\r?\n/g, " "));
     const header = [
       "nome",
       "cidade",
