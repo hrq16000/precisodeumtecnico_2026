@@ -103,3 +103,11 @@ Pré-requisitos formais:
 7. Publicação explícita do container.
 
 Esta rodada **não declara conformidade automática com LGPD/GDPR**, **não afirma** GA4 ou GTM ativos, **não** garante conversão mensurável em painel externo.
+
+## Complemento E360-R1.2 — contrato de privacidade do tracking (29/11/2026)
+
+Este complemento descreve o contrato existente e sua correção de minimização, não uma ativação de GTM/GA4/CMP. A fila local e o legado são distintos do POST privado `wa_bypass_events`.
+
+- `whatsapp_click` legado: origem factual, serviço/cidade/bairro quando conhecidos, indicador booleano de endereço completo, componente/dispositivo e canal categórico. Nenhum valor bruto de UTM, gclid/fbclid, URL de WhatsApp ou mensagem.
+- Auditoria interna existente: conserva `source`, categoria, tipo, bypass, sessão e atribuição limitada (`utm_source`, `utm_medium`, `utm_campaign`, `referrer_host`, `channel`). Para novos eventos, `href` é somente destino categórico (`https://wa.me/`, `https://api.whatsapp.com/`, `whatsapp:`, `tel:` ou nulo); `page_path` não contém query/hash. O link realmente aberto pelo visitante não muda. Não reescrever histórico.
+- R3 ainda deve verificar persistência real, esquema, RLS, consentimento, captura first-touch e relatório de origem (não confundir com GA4, lead ou OS). O teste com POST simulado não comprova gravação em produção. Proibir envio real de dados/mensagens/conversões de teste durante QA.

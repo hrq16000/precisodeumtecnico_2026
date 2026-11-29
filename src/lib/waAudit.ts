@@ -14,6 +14,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { getSessionAttribution } from "@/lib/waAttribution";
+import { sanitizeWaAuditHref } from "@/lib/waAuditPrivacy";
 
 export interface WaAuditPayload {
   source?: string;
@@ -76,13 +77,14 @@ export function buildWaAuditRow(p: WaAuditPayload) {
     referrer_host: attr?.referrer_host ?? null,
     channel: attr?.channel ?? null,
     source: trim(p.source, WA_AUDIT_LIMITS.source),
-    href: trim(p.href, WA_AUDIT_LIMITS.href),
+    // Preserve o tipo de destino, nunca o número ou a mensagem pré-preenchida.
+    href: sanitizeWaAuditHref(p.href),
     kind: normalizeKind(p.kind),
     category: trim(p.category, WA_AUDIT_LIMITS.category),
     bypass: !!p.bypass,
     page_path:
       typeof window !== "undefined"
-        ? trim(window.location.pathname + window.location.search, WA_AUDIT_LIMITS.page_path)
+        ? trim(window.location.pathname, WA_AUDIT_LIMITS.page_path)
         : null,
     user_agent:
       typeof navigator !== "undefined"
