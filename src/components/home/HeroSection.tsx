@@ -70,7 +70,7 @@ export function HeroSection() {
               <Shield className="w-4 h-4 text-[#22C55E]" /> Garantia conforme o serviço realizado
             </span>
             <span className="inline-flex items-center gap-2 text-sm">
-              <Clock className="w-4 h-4 text-[#F59E0B]" /> Prazo: {SLA.minLabel} a {SLA.maxLabel}
+              <Clock className="w-4 h-4 text-[#F59E0B]" /> Prazo: mínimo de {SLA.minLabel}; com peças/logística, até {SLA.maxLabel}
             </span>
           </div>
 
