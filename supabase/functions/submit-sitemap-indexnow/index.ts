@@ -25,13 +25,25 @@ Deno.serve(async (req) => {
     );
   }
 
-  let host = DEFAULT_HOST;
+  const host = DEFAULT_HOST;
   let urls: string[] = [DEFAULT_URL];
   try {
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
-      if (typeof body.host === "string") host = body.host;
-      if (Array.isArray(body.urls) && body.urls.every((u: unknown) => typeof u === "string")) {
+      // Host fixo: apenas URLs do próprio domínio podem ser submetidas.
+      if (Array.isArray(body.urls) && body.urls.length > 0 && body.urls.length <= 100) {
+        const ok = body.urls.every((u: unknown) => {
+          if (typeof u !== "string") return false;
+          try {
+            const p = new URL(u);
+            return p.protocol === "https:" && (p.hostname === DEFAULT_HOST || p.hostname === `www.${DEFAULT_HOST}`);
+          } catch { return false; }
+        });
+        if (!ok) {
+          return new Response(JSON.stringify({ error: "invalid_urls" }), {
+            status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
         urls = body.urls;
       }
     }
