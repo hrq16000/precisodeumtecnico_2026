@@ -114,7 +114,7 @@ export function Header() {
 
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background shadow-xs">
+    <header className="motion-header-enter sticky top-0 z-50 w-full bg-background shadow-xs">
       {/* Top Bar */}
       <div className="hidden lg:block bg-primary text-primary-foreground py-2">
         <div className="container-custom">

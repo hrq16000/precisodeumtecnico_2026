@@ -532,37 +532,62 @@ html { scroll-behavior: smooth; }
   .stagger-6 { animation-delay: 0.6s; }
 }
 
+/* Sistema de movimento global: transform/opacity, sem mudanças de layout. */
+:root {
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration-route: 460ms;
+  --motion-duration-reveal: 680ms;
+  --motion-duration-interaction: 220ms;
+}
+
+@utility route-enter {
+  animation: route-enter var(--motion-duration-route) var(--motion-ease-out) both;
+}
+
+@utility motion-header-enter {
+  animation: header-enter 520ms var(--motion-ease-out) both;
+}
+
 @layer utilities {
   /* Smooth hover lift used across cards and CTAs */
   .hover-lift {
     @apply transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg;
   }
 
-  /* Page enter animation for route changes */
+  /* Compatibilidade com páginas que ainda usem a classe legada. */
   .page-enter {
-    animation: fadeInUp 0.5s ease-out both;
+    animation: route-enter var(--motion-duration-route) var(--motion-ease-out) both;
   }
 
-  /* Global scroll-reveal applied via GlobalReveal observer */
+  /* GlobalReveal aplica somente após a hidratação; sem JS tudo fica visível. */
   .reveal-on-scroll {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 22px, 0);
     transition:
-      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity var(--motion-duration-reveal) var(--motion-ease-out),
+      transform var(--motion-duration-reveal) var(--motion-ease-out);
+    transition-delay: var(--motion-delay, 0ms);
     will-change: opacity, transform;
+  }
+  .reveal-on-scroll[data-motion-variant="scale"] {
+    transform: translate3d(0, 12px, 0) scale(0.965);
   }
   .reveal-on-scroll.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: auto;
   }
 
-  /* Subtle hover polish for any card across the site */
+  /* Profundidade consistente nos cards legados e nos Cards do design system. */
   .service-card,
   .region-card,
   .stat-card,
-  .trust-badge {
-    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+  .trust-badge,
+  .motion-card {
+    transition:
+      transform var(--motion-duration-interaction) var(--motion-ease-out),
+      box-shadow var(--motion-duration-interaction) var(--motion-ease-out),
+      border-color var(--motion-duration-interaction) var(--motion-ease-out);
   }
   .stat-card:hover,
   .trust-badge:hover {
@@ -572,15 +597,28 @@ html { scroll-behavior: smooth; }
 
   /* Buttons & links micro-interaction */
   a, button {
-    transition: transform 0.2s ease, color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    transition: transform var(--motion-duration-interaction) var(--motion-ease-out), color var(--motion-duration-interaction) ease, background-color var(--motion-duration-interaction) ease, box-shadow var(--motion-duration-interaction) ease, opacity var(--motion-duration-interaction) ease;
   }
   a:active, button:active {
-    transform: scale(0.985);
+    transform: scale(0.975);
   }
 
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
+  @keyframes route-enter {
+    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes header-enter {
+    from { opacity: 0; transform: translate3d(0, -14px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .motion-card:hover {
+      transform: translateY(-6px);
+      border-color: hsl(var(--primary) / 0.28);
+      box-shadow: var(--card-shadow-hover);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -588,7 +626,18 @@ html { scroll-behavior: smooth; }
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
       scroll-behavior: auto !important;
+    }
+    .reveal-on-scroll,
+    .reveal-on-scroll[data-motion-variant="scale"] {
+      opacity: 1;
+      transform: none;
+    }
+    .motion-card:hover,
+    .stat-card:hover,
+    .trust-badge:hover {
+      transform: none;
     }
   }
 }

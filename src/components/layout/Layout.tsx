@@ -15,7 +15,7 @@ export function Layout({ children }: LayoutProps) {
         Pular para o conteúdo principal
       </a>
       <Header />
-      <main id="main-content" tabIndex={-1} className="flex-1 page-enter">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {children}
       </main>
       <Footer />
