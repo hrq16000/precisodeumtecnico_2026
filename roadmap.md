@@ -18,3 +18,9 @@
 - [x] Validar abertura, consulta pelos dois links e restauração após recarregar, sem envio externo.
 - [x] Auditar entradas genéricas, PDF/QR, consulta oficial, polling e funções atuais do banco; preservar registros e permissões.
 - [x] Oferecer comprovante local após consulta oficial vazia/indisponível sem substituir status oficial (15/15 E2E).
+
+## Proteção da integração MCP
+
+- [x] Ativar autorização OAuth e exigir tokens verificados, preservando as ferramentas.
+- [x] Preservar retorno após login/cadastro e adicionar consentimento explícito.
+- [ ] Verificar recusa anônima, consentimento e manifesto; retirar o endpoint antigo sem proteção.

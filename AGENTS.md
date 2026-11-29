@@ -40,3 +40,5 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Scheduled edge functions (triage-media-cleanup/alerts) require the x-internal-cron-token header verified via verify_internal_cron_token(); why: they run with service-role and must not be publicly callable.
 - Symptom assistant (`src/lib/symptomAssistant*.ts`) uses AI Gateway SDK with strict JSON schema; prices are derived in code from the route, never from the model; why: commercial claims are fail-closed.
 - Production smoke (`scripts/smoke-production.ts`, hourly workflow) is fetch-only; why: Lovable publishes do not trigger GitHub events, so hourly polling bounds detection to 1h.
+- MCP uses the TanStack plugin at `/mcp` with verified OAuth tokens and the OAuth client claim required; why: public publication must not permit anonymous tool calls or copied app sessions.
+- Login and registration preserve canonical same-origin consent return paths; why: authorization IDs must survive authentication without open redirects.

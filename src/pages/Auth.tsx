@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "@/lib/router-compat";
+import { useSearch } from "@tanstack/react-router";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,6 +26,8 @@ export default function Auth() {
   const [isLoading, setIsLoading] = useState(false);
   const { user, isAdmin, signIn, signUp } = useAuth();
   const navigate = useNavigate();
+  const { next } = useSearch({ from: "/auth" });
+  const isConnection = next.startsWith("/.lovable/oauth/consent?");
   const { toast } = useToast();
 
   const loginForm = useForm<AuthFormData>({
@@ -36,10 +39,12 @@ export default function Auth() {
   });
 
   useEffect(() => {
-    if (user && isAdmin) {
+    if (user && next !== "/") {
+      navigate(next, { replace: true });
+    } else if (user && isAdmin) {
       navigate("/admin");
     }
-  }, [user, isAdmin, navigate]);
+  }, [user, isAdmin, navigate, next]);
 
   const handleLogin = async (data: AuthFormData) => {
     setIsLoading(true);
@@ -57,14 +62,14 @@ export default function Auth() {
     } else {
       toast({
         title: "Login realizado!",
-        description: "Bem-vindo ao painel administrativo.",
+        description: isConnection ? "Continue para autorizar a integração." : "Bem-vindo ao painel administrativo.",
       });
     }
   };
 
   const handleRegister = async (data: AuthFormData) => {
     setIsLoading(true);
-    const { error } = await signUp(data.email, data.password);
+    const { error } = await signUp(data.email, data.password, next);
     setIsLoading(false);
 
     if (error) {
@@ -78,7 +83,7 @@ export default function Auth() {
     } else {
       toast({
         title: "Conta criada!",
-        description: "Sua conta foi criada. Solicite acesso de administrador.",
+        description: isConnection ? "Confirme seu e-mail para continuar a conexão." : "Sua conta foi criada. Solicite acesso de administrador.",
       });
     }
   };
@@ -94,9 +99,9 @@ export default function Auth() {
             <div className="mx-auto mb-4 w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
               <Shield className="w-6 h-6 text-primary" />
             </div>
-            <CardTitle>Painel Administrativo</CardTitle>
+            <CardTitle>{isConnection ? "Entrar para conectar" : "Painel Administrativo"}</CardTitle>
             <CardDescription>
-              Acesso restrito para administradores
+              {isConnection ? "Preciso de um técnico" : "Acesso restrito para administradores"}
             </CardDescription>
           </CardHeader>
           <CardContent>
