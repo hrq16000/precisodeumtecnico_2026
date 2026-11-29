@@ -9,6 +9,7 @@ import {
   useParams as tsParams,
   useSearch as tsSearch,
   useRouter,
+  defaultParseSearch,
   Link as TSLink,
   Navigate as TSNavigate,
   Outlet as TSOutlet,
@@ -103,9 +104,10 @@ export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Re
           : init instanceof URLSearchParams
             ? init
             : new URLSearchParams(init);
-      const searchObj: Record<string, string> = {};
-      next.forEach((v, k) => { searchObj[k] = v; });
-      nav({ to: live.pathname, search: searchObj as never, replace: opts?.replace });
+      // Preserve the router’s canonical value types: raw triage=0 must not
+      // become triage=%220%22 (a JSON-quoted string) after editing q.
+      const searchObj = (router.options.parseSearch ?? defaultParseSearch)(next.toString());
+      nav({ to: live.pathname, search: searchObj as never, hash: live.hash, replace: opts?.replace });
     },
     [nav, router],
   );

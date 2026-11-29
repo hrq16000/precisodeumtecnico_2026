@@ -67,7 +67,7 @@ test.describe("Conserto de som e áudio — landing", () => {
     const dialog = page.getByRole("dialog", { name: "Triagem técnica" });
     await expect(dialog).toHaveCount(1);
     await expect(dialog.getByRole("heading", { name: /Identificação —/ })).toBeVisible();
-    await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("pdt_triage_draft_v1") ?? "null")?.state?.equipment)).toBe("som");
+    await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("pdt_triage_draft_v1") ?? "null")?.state?.equipment)).toBe("som_audio");
   });
 });
 

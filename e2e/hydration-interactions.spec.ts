@@ -12,7 +12,7 @@ test("busca SSR: input protegido e pronto após hidratação; rota real e estado
     if (msg.type() === "error" && /hydrat/i.test(msg.text())) errors.push(msg.text());
   });
   page.on("pageerror", e => errors.push(e.message));
-  await page.goto("/busca?triage=0");
+  await page.goto("/busca?triage=0#busca-sugestoes");
   const field = page.getByTestId("busca-input");
   await expect(field).toBeEnabled();
   await expect(page.getByRole("link", { name: "Chamar no WhatsApp (botão flutuante)" })).toBeVisible();
@@ -20,6 +20,7 @@ test("busca SSR: input protegido e pronto após hidratação; rota real e estado
   await expect(page.locator("[data-testid=busca-results] a").first()).toHaveAttribute("href", "/servicos/configuracao-wifi/curitiba/batel");
   await expect(page).toHaveURL(/q=wifi(?:%20|\+)batel/);
   expect(new URL(page.url()).searchParams.get("triage")).toBe("0");
+  expect(new URL(page.url()).hash).toBe("#busca-sugestoes");
   await field.fill("zzzzqqq");
   await expect(page.getByTestId("busca-empty")).toBeVisible();
   expect(errors).toEqual([]);
