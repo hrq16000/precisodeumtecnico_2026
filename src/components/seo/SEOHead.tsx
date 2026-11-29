@@ -116,6 +116,8 @@ interface SEOHeadProps {
   };
   /** Se true, emite `<meta name="robots" content="noindex, nofollow">`. */
   noindex?: boolean;
+  /** A rota TanStack já emite metadados no SSR; Helmet mantém apenas schemas. */
+  metadataFromRoute?: boolean;
 }
 
 
@@ -134,6 +136,7 @@ export function SEOHead({
   images,
   article,
   noindex = false,
+  metadataFromRoute = false,
 }: SEOHeadProps) {
 
   // Limites de SERP: título ≤ 65 e descrição ≤ 160 caracteres. As páginas
@@ -272,7 +275,14 @@ export function SEOHead({
   };
 
   const schemas = hasWebPage ? merged : [...merged, webPageSchema];
+  const schemaTags = schemas.map((s, i) => {
+    const json = safeStringify(s, i);
+    return json ? <script key={i} type="application/ld+json">{json}</script> : null;
+  });
 
+  // Rotas migradas para head() nativo não devem duplicar tags no cliente.
+  // Os schemas mantêm o contrato existente enquanto a migração é incremental.
+  if (metadataFromRoute) return <Helmet>{schemaTags}</Helmet>;
 
   return (
     <Helmet>
@@ -314,15 +324,7 @@ export function SEOHead({
       <meta name="geo.region" content="BR-PR" />
       <meta name="geo.placename" content="Curitiba" />
 
-      {schemas.map((s, i) => {
-        const json = safeStringify(s, i);
-        if (!json) return null;
-        return (
-          <script key={i} type="application/ld+json">
-            {json}
-          </script>
-        );
-      })}
+      {schemaTags}
     </Helmet>
   );
 }

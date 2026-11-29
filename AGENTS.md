@@ -40,3 +40,9 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Scheduled edge functions (triage-media-cleanup/alerts) require the x-internal-cron-token header verified via verify_internal_cron_token(); why: they run with service-role and must not be publicly callable.
 - Symptom assistant (`src/lib/symptomAssistant*.ts`) uses AI Gateway SDK with strict JSON schema; prices are derived in code from the route, never from the model; why: commercial claims are fail-closed.
 - Production smoke (`scripts/smoke-production.ts`, hourly workflow) is fetch-only; why: Lovable publishes do not trigger GitHub events, so hourly polling bounds detection to 1h.
+
+## Evolução 360° — ciclo local de 8 macro-rodadas (29/11/2026)
+
+- Fonte operacional: [docs/EVOLUCAO_360.md](docs/EVOLUCAO_360.md), complementa (não substitui) contratos atuais e `roadmap.md`. Executar somente a micro-rodada pendente após reconciliar main/PRs/Lovable. Manter documentação reutilizável por outros projetos sem alterar outros repositórios.
+- R1: estabilização; R2: triagem e assistente; R3: atribuição/consentimento; R4: migração segura do blog; R5: conteúdo local; R6: gestão de OS; R7: UX/performance; R8: SEO/indexação e homologação. Não rodar Max/fila Lovable. Não publicar alteração sem gate; registrar separadamente baseline, implementação, validação, merge, deploy e publicação real.
+- Rotas estáticas migradas para `head()` nativo devem ter uma única fonte de metadados, utilizando o resolver OG existente e mantendo os schemas necessários. Não estender a migração de SSR em massa sem validar contratos por rota.

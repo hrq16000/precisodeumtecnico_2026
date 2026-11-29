@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
+import { STATUS_OS_SEO } from "@/lib/seo/routeSeo";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { QrCode } from "@/components/QrCode";
@@ -357,9 +358,8 @@ export default function StatusOrdemServico() {
   return (
     <Layout>
       <SEOHead
-        title="Status da Ordem de Serviço | Consulta pelo número da OS"
-        description="Consulte o andamento do seu atendimento técnico pelo número da Ordem de Serviço: etapa atual, barra de progresso, prazo estimado e observações. Sem cadastro."
-        canonical={`${SITE_ORIGIN}/status-os`}
+        {...STATUS_OS_SEO}
+        metadataFromRoute
         breadcrumbs={[
           { name: "Início", url: `${SITE_ORIGIN}/` },
           { name: "Status da OS", url: `${SITE_ORIGIN}/status-os` },

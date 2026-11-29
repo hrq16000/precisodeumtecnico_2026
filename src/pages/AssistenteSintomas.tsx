@@ -1,5 +1,6 @@
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
+import { SYMPTOM_ASSISTANT_SEO } from "@/lib/seo/routeSeo";
 import { SymptomAssistant } from "@/components/assistant/SymptomAssistant";
 
 const SITE = "https://precisodeumtecnico.com";
@@ -8,9 +9,8 @@ export default function AssistenteSintomas() {
   return (
     <Layout>
       <SEOHead
-        title="Assistente de sintomas | Descubra o serviço técnico certo"
-        description="Descreva o problema do seu computador, TV ou celular e receba a categoria provável, o serviço recomendado e o que preparar antes do atendimento."
-        canonical={`${SITE}/assistente-de-sintomas`}
+        {...SYMPTOM_ASSISTANT_SEO}
+        metadataFromRoute
         breadcrumbs={[
           { name: "Início", url: `${SITE}/` },
           { name: "Assistente de sintomas", url: `${SITE}/assistente-de-sintomas` },
