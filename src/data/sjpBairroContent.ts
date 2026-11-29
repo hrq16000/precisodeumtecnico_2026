@@ -70,6 +70,12 @@ const sjpCustom: Record<string, Partial<BairroContent>> = {
   "cruzeiro": { intro: "Cruzeiro tem perfil residencial misto. Atendemos do reparo emergencial à manutenção mensal de pequenos comércios. Tempo médio: 60-90 minutos." },
   "ina": { intro: "Iná é bairro residencial em crescimento. Atendemos com prioridade para Wi-Fi, formatação e CFTV residencial. Tempo médio: 60-90 minutos." },
   "rio-pequeno": { intro: "Rio Pequeno tem demanda crescente por internet bem configurada e CFTV residencial. Atendemos com técnico próprio e preço fixo da visita: R$ 99,99. Tempo médio: 60-90 minutos." },
+  "aguas-belas": { intro: "Águas Belas é um dos bairros residenciais mais populosos de São José dos Pinhais. A procura maior é por formatação, remoção de vírus, Wi-Fi que cai e PCs lentos usados por estudantes. Visita técnica com diagnóstico: R$ 99,99, abatida se você aprovar o serviço." },
+  "aristocrata": { intro: "Aristocrata fica próximo ao Centro de São José dos Pinhais, com casas e comércio de bairro. Atendemos computadores de pequenos comércios, impressoras, Wi-Fi e manutenção preventiva. Visita técnica com diagnóstico: R$ 99,99." },
+  "ouro-fino": { intro: "Ouro Fino é residencial e concentra famílias com vários aparelhos conectados. Atendemos ajuste de Wi-Fi para vários dispositivos, formatação, troca de SSD e notebook que esquenta. Visita técnica com diagnóstico: R$ 99,99." },
+  "pedro-moro": { intro: "Pedro Moro é residencial, com muitas casas térreas e sobrados. Os pedidos mais comuns são computador que não liga, lentidão, vírus e cobertura de Wi-Fi no quintal ou no andar de cima. Visita técnica com diagnóstico: R$ 99,99." },
+  "italia": { intro: "Itália é um bairro residencial e comercial de São José dos Pinhais. Atendemos formatação, instalação de programas, impressoras e rede para pequenos escritórios. Visita técnica com diagnóstico: R$ 99,99, abatida no serviço aprovado." },
+  "costeira": { intro: "Costeira mistura residências e empresas perto das rodovias. Atendemos computadores de escritório, redes e impressoras, além de manutenção doméstica. Equipamentos que precisam de laboratório seguem a regra de coleta, a partir de R$ 299,99." },
 };
 
 // ===== Curitiba — bairros principais =====
@@ -114,13 +120,16 @@ const curitibaCustom: Record<string, Partial<BairroContent>> = {
   "barreirinha": { intro: "Barreirinha tem perfil residencial. Atendemos formatação, vírus, Wi-Fi residencial e CFTV. Tempo médio: 60-75 minutos." },
   "santa-candida": { intro: "Santa Cândida é residencial. Atendemos manutenção de PCs, Wi-Fi e CFTV residencial. Tempo médio: 60-75 minutos." },
   "tarumã": { intro: "Tarumã é residencial alto padrão. Atendemos mesh Wi-Fi, CFTV residencial completo e automação. Tempo médio: 45-60 minutos." },
-  "campo-comprido": { intro: "Campo Comprido tem perfil residencial e comercial. Atendemos formatação, Wi-Fi e CFTV. Tempo médio: 60-75 minutos." },
-  "mossungue": { intro: "Mossunguê (próximo ao ParkShopping Barigui) tem perfil residencial alto padrão. Atendemos mesh Wi-Fi, CFTV e suporte residencial premium. Tempo médio: 30-45 minutos." },
   "campina-do-siqueira": { intro: "Campina do Siqueira é residencial premium próximo ao Barigui. Atendemos mesh, CFTV e suporte residencial. Tempo médio: 30-45 minutos." },
-  "ahu": { intro: "Ahú é residencial tranquilo. Atendemos manutenção doméstica, Wi-Fi e CFTV. Tempo médio: 45-60 minutos." },
   "vila-izabel": { intro: "Vila Izabel é residencial. Atendemos formatação, Wi-Fi e CFTV residencial. Tempo médio: 45-60 minutos." },
   "guabirotuba": { intro: "Guabirotuba mistura residencial e universitário (PUC). Atendemos formatação, vírus e Wi-Fi para repúblicas. Tempo médio: 45-60 minutos." },
   "prado-velho": { intro: "Prado Velho concentra universidades e moradia estudantil. Atendemos formatação, vírus, Wi-Fi para repúblicas e suporte para estudantes. Tempo médio: 45-60 minutos." },
+  "ahu": { intro: "Ahú é um bairro residencial tradicional da região norte de Curitiba, com casas, sobrados e prédios de médio porte. Os pedidos mais comuns aqui são Wi-Fi que não chega a todos os cômodos, computadores lentos de home office e notebooks que esquentam. A visita técnica com diagnóstico custa R$ 99,99 e é abatida se você aprovar o serviço." },
+  "alto-da-gloria": { intro: "Alto da Glória fica colado ao Centro e mistura apartamentos, consultórios e pequenos escritórios. Atendemos configuração de rede e impressora para consultórios, formatação, remoção de vírus e ajuste de Wi-Fi em apartamentos com muitas redes vizinhas. Visita técnica com diagnóstico: R$ 99,99." },
+  "campo-comprido": { intro: "Campo Comprido reúne condomínios novos e casas na região oeste. A procura mais frequente é por cobertura de Wi-Fi em sobrados de dois andares, instalação de roteadores mesh e manutenção de PCs de home office. Visita técnica com diagnóstico: R$ 99,99, abatida no serviço aprovado." },
+  "mossungue": { intro: "Mossunguê, região conhecida como Ecoville, tem muitos prédios residenciais e escritórios. Atendemos redes para apartamentos grandes, configuração de notebooks de trabalho, backup e suporte a pequenas empresas. Visita técnica com diagnóstico: R$ 99,99." },
+  "tatuquara": { intro: "Tatuquara é um bairro residencial em expansão no extremo sul de Curitiba. Os atendimentos mais comuns são formatação, computador que não liga, troca de SSD e Wi-Fi instável. Equipamentos que exigem bancada (notebook com placa danificada, TV) seguem a regra de coleta, a partir de R$ 299,99." },
+  "santa-quiteria": { intro: "Santa Quitéria é residencial, com casas e prédios próximos ao Portão. Atendemos manutenção de computadores de casa, instalação de impressoras, Wi-Fi e upgrades de memória e SSD. Visita técnica com diagnóstico: R$ 99,99." },
 };
 
 // ===== Pinhais =====

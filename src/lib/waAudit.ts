@@ -13,6 +13,7 @@
  * Falhas do insert são silenciosas (auditoria não pode quebrar UX).
  */
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionAttribution } from "@/lib/waAttribution";
 
 export interface WaAuditPayload {
   source?: string;
@@ -67,7 +68,13 @@ function getSessionId(): string {
 }
 
 export function buildWaAuditRow(p: WaAuditPayload) {
+  const attr = getSessionAttribution();
   return {
+    utm_source: attr?.utm_source ?? null,
+    utm_medium: attr?.utm_medium ?? null,
+    utm_campaign: attr?.utm_campaign ?? null,
+    referrer_host: attr?.referrer_host ?? null,
+    channel: attr?.channel ?? null,
     source: trim(p.source, WA_AUDIT_LIMITS.source),
     href: trim(p.href, WA_AUDIT_LIMITS.href),
     kind: normalizeKind(p.kind),

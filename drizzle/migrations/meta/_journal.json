@@ -8,6 +8,13 @@
       "when": 1795927614854,
       "tag": "0000_secure_cron_and_phone_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795927736478,
+      "tag": "0001_wa_events_attribution",
+      "breakpoints": true
     }
   ]
 }

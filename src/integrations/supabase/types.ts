@@ -434,38 +434,53 @@ export type Database = {
         Row: {
           bypass: boolean
           category: string | null
+          channel: string | null
           created_at: string
           href: string | null
           id: string
           kind: string
           page_path: string | null
+          referrer_host: string | null
           session_id: string | null
           source: string | null
           user_agent: string | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
         }
         Insert: {
           bypass?: boolean
           category?: string | null
+          channel?: string | null
           created_at?: string
           href?: string | null
           id?: string
           kind?: string
           page_path?: string | null
+          referrer_host?: string | null
           session_id?: string | null
           source?: string | null
           user_agent?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
         }
         Update: {
           bypass?: boolean
           category?: string | null
+          channel?: string | null
           created_at?: string
           href?: string | null
           id?: string
           kind?: string
           page_path?: string | null
+          referrer_host?: string | null
           session_id?: string | null
           source?: string | null
           user_agent?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
         }
         Relationships: []
       }

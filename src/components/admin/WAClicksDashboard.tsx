@@ -20,7 +20,16 @@ interface Row {
   bypass: boolean;
   page_path: string | null;
   created_at: string;
+  channel: string | null;
+  utm_source: string | null;
+  utm_campaign: string | null;
+  referrer_host: string | null;
 }
+
+const CHANNEL_LABEL: Record<string, string> = {
+  direto: "Direto", organico: "Busca orgânica", pago: "Anúncio pago", social: "Redes sociais",
+  referencia: "Outro site", email: "E-mail", outro: "Campanha (outra)",
+};
 
 const RANGE_DAYS: Record<string, number> = { "7": 7, "30": 30, "90": 90 };
 const ALL = "__all__";
@@ -43,7 +52,7 @@ export function WAClicksDashboard() {
     const since = new Date(Date.now() - RANGE_DAYS[rangeKey] * 86400_000).toISOString();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const q = (supabase.from as any)("wa_bypass_events")
-      .select("id,source,category,kind,bypass,page_path,created_at")
+      .select("id,source,category,kind,bypass,page_path,created_at,channel,utm_source,utm_campaign,referrer_host")
       .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(5000);
@@ -100,6 +109,26 @@ export function WAClicksDashboard() {
       .map(([source, count]) => ({ source, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
+  }, [filtered]);
+
+  const byChannel = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const e of filtered) {
+      const k = e.channel ? (CHANNEL_LABEL[e.channel] ?? e.channel) : "(sem registro)";
+      map.set(k, (map.get(k) ?? 0) + 1);
+    }
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+  }, [filtered]);
+
+  const byOrigin = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const e of filtered) {
+      const k = e.utm_source
+        ? `${e.utm_source}${e.utm_campaign ? ` / ${e.utm_campaign}` : ""}`
+        : e.referrer_host ?? null;
+      if (k) map.set(k, (map.get(k) ?? 0) + 1);
+    }
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
   }, [filtered]);
 
   const total = filtered.length;
@@ -213,6 +242,30 @@ export function WAClicksDashboard() {
                 </BarChart>
               </ResponsiveContainer>
             )}
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 mt-6" data-testid="wa-attribution">
+          <div>
+            <div className="text-xs text-muted-foreground mb-2">Cliques por canal de origem</div>
+            <ul className="space-y-1 text-sm">
+              {byChannel.length === 0 && <li className="text-xs text-muted-foreground">Sem dados.</li>}
+              {byChannel.map(([k, n]) => (
+                <li key={k} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b py-1">
+                  <span className="truncate">{k}</span><Badge variant="secondary">{n}</Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="text-xs text-muted-foreground mb-2">Principais fontes (UTM ou site de origem)</div>
+            <ul className="space-y-1 text-sm">
+              {byOrigin.length === 0 && <li className="text-xs text-muted-foreground">Sem dados.</li>}
+              {byOrigin.map(([k, n]) => (
+                <li key={k} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b py-1">
+                  <span className="truncate">{k}</span><Badge variant="secondary">{n}</Badge>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </CardContent>
