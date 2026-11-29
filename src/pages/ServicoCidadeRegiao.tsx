@@ -158,6 +158,7 @@ export default function ServicoCidadeRegiao({ service }: Props) {
               data-triage-category={symptom.category}
               data-triage-symptom={symptom.slug}
               data-triage-city={cidadeInfo.slug}
+              data-triage-city-label={cidadeInfo.nome}
             >
               {meta.callToAction} <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
@@ -214,6 +215,8 @@ export default function ServicoCidadeRegiao({ service }: Props) {
                 data-triage-source={`${sourceKey}_price`}
                 data-triage-category={symptom.category}
                 data-triage-symptom={symptom.slug}
+                data-triage-city={cidadeInfo.slug}
+                data-triage-city-label={cidadeInfo.nome}
               >
                 {meta.callToAction} <ArrowRight className="w-4 h-4 ml-1" />
               </Button>

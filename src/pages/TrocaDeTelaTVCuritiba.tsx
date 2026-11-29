@@ -196,6 +196,8 @@ export default function TrocaDeTelaTVCuritiba() {
               onClick={openTriage}
               data-triage-source="servicos_troca_tela_tv_curitiba"
               data-triage-category="tv"
+              data-triage-symptom={SYMPTOM_SLUG}
+              data-triage-city="Curitiba"
             >
               Iniciar triagem <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -306,6 +308,8 @@ export default function TrocaDeTelaTVCuritiba() {
               onClick={openTriage}
               data-triage-source="servicos_troca_tela_tv_curitiba_final"
               data-triage-category="tv"
+              data-triage-symptom={SYMPTOM_SLUG}
+              data-triage-city="Curitiba"
             >
               Iniciar triagem agora <ArrowRight className="w-4 h-4 ml-2" />
             </Button>

@@ -5,8 +5,8 @@ import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { TriageWizardV2 } from "@/components/triage/v2/TriageWizardV2";
 import { TriageErrorBoundary } from "@/components/triage/v2/TriageErrorBoundary";
 import { isTriageEnabled } from "@/lib/triageFlag";
-import type { Category } from "@/components/triage/triageMachine";
 import { logWaEvent } from "@/lib/waAudit";
+import { sanitizeWaAuditHref } from "@/lib/waAuditPrivacy";
 import { pushLocalAnalyticsEvent } from "@/lib/localAnalytics";
 import { persistTriageEvent, flushTriageEventBuffer } from "@/lib/triageEventBuffer";
 import {
@@ -14,6 +14,10 @@ import {
   readDeepLinkContext,
   saveDeepLinkContext,
   applyContextToDraft,
+  normalizeTriageOpenDetail,
+  resolveTriageOpeningContext,
+  type TriageOpenDetail,
+  type TriageDeepLinkContext,
 } from "@/lib/triage/deepLinkContext";
 
 
@@ -22,37 +26,28 @@ import {
  * Global TriageWizard launcher.
  *
  * IMPORTANTE: cada abertura força REMOUNT do <TriageWizard> via `key={openCount}`
- * — resolve o bug em que o quiz reabria no passo final (state stale) e garante
- * que todo CTA principal sempre inicia do passo 1.
+ * — evita estado React obsoleto; o rascunho válido e o contexto factual
+ * são reaproveitados pelo motor V2 sem sobrescrever respostas do visitante.
  *
  * No mobile o Dialog vira full-screen (100dvh) para foco total e sem overflow.
  */
 export function GlobalTriageLauncher() {
   const [open, setOpen] = useState(false);
   const [openCount, setOpenCount] = useState(0);
-  const [detail, setDetail] = useState<{
-    source?: string;
-    category?: Category;
-    symptomSlug?: string;
-    city?: string;
-    neighborhood?: string;
-  }>({});
+  const [detail, setDetail] = useState<TriageOpenDetail>({});
+  const [openingContext, setOpeningContext] = useState<TriageDeepLinkContext>({});
   const location = useLocation();
   const enabled = isTriageEnabled();
 
   const openFresh = (
-    d: {
-      source?: string;
-      category?: Category;
-      symptomSlug?: string;
-      city?: string;
-      neighborhood?: string;
-    },
+    input: TriageOpenDetail,
     href?: string,
     kind: "whatsapp" | "tel" = "whatsapp",
     surfaceOverride?: string,
   ) => {
-    setDetail(d ?? {});
+    const d = normalizeTriageOpenDetail(input);
+    setDetail(d);
+    setOpeningContext(resolveTriageOpeningContext(d));
     setOpenCount((n) => n + 1); // força remount → estado zerado
     setOpen(true);
     logWaEvent({ source: d?.source, href: href ?? null, kind, category: d?.category ?? null, bypass: false });
@@ -72,14 +67,8 @@ export function GlobalTriageLauncher() {
   useEffect(() => {
     if (!enabled) return;
     const onOpen = (e: Event) => {
-      const ce = e as CustomEvent<{
-        source?: string;
-        category?: Category;
-        symptomSlug?: string;
-        city?: string;
-        neighborhood?: string;
-      }>;
-      openFresh(ce.detail ?? {});
+      const ce = e as CustomEvent<TriageOpenDetail & { auditDestination?: string | null; kind?: "whatsapp" | "tel" }>;
+      openFresh(ce.detail ?? {}, ce.detail?.auditDestination ?? undefined, ce.detail?.kind === "tel" ? "tel" : "whatsapp");
     };
     window.addEventListener("triage:open", onOpen);
     return () => window.removeEventListener("triage:open", onOpen);
@@ -107,10 +96,12 @@ export function GlobalTriageLauncher() {
 
       const el = (anchor ?? triageTrigger)!;
       const source = el.dataset.waSource || el.dataset.triageSource || "cta-intercept";
-      const category = (el.dataset.triageCategory as Category | undefined) ?? undefined;
-      const symptomSlug = el.dataset.triageSymptom || undefined;
-      const city = el.dataset.triageCity || undefined;
-      const neighborhood = el.dataset.triageNeighborhood || undefined;
+      const category = el.dataset.triageCategory || undefined;
+      const symptomSlug = el.dataset.triageSymptom || el.dataset.symptomSlug || undefined;
+      const city = el.dataset.triageCity || el.dataset.city || undefined;
+      const neighborhood = el.dataset.triageNeighborhood || el.dataset.neighborhood || undefined;
+      const cityLabel = el.dataset.triageCityLabel || undefined;
+      const neighborhoodLabel = el.dataset.triageNeighborhoodLabel || undefined;
       const kind: "whatsapp" | "tel" = isTel ? "tel" : "whatsapp";
 
       // data-wa-keep marca fluxos que já coletaram o contexto (rodapé,
@@ -151,10 +142,18 @@ export function GlobalTriageLauncher() {
         return;
       }
       lastClick = now;
-      openFresh({ source, category, symptomSlug, city, neighborhood }, href, kind);
+      // CTA marcado e eventos locais usam a mesma entrada do launcher.
+      // O evento nunca transporta o link completo do WhatsApp.
+      window.dispatchEvent(new CustomEvent("triage:open", {
+        detail: { source, category, symptomSlug, city, neighborhood, cityLabel, neighborhoodLabel, kind, auditDestination: sanitizeWaAuditHref(href) },
+      }));
     };
     document.addEventListener("click", handler, true);
-    return () => document.removeEventListener("click", handler, true);
+    document.body.setAttribute("data-triage-ready", "true");
+    return () => {
+      document.removeEventListener("click", handler, true);
+      document.body.removeAttribute("data-triage-ready");
+    };
   }, [enabled]);
 
   // Fecha o modal ao navegar entre rotas.
@@ -186,7 +185,7 @@ export function GlobalTriageLauncher() {
       openFresh(
         {
           source: context.source,
-          category: context.equipment as Category | undefined,
+          category: context.equipment,
           symptomSlug: context.symptom,
           city: context.city,
           neighborhood: context.neighborhood,
@@ -260,6 +259,7 @@ export function GlobalTriageLauncher() {
           <TriageWizardV2
             key={openCount}
             source={detail.source || "global-launcher"}
+            initialContext={openingContext}
             onClose={() => setOpen(false)}
           />
         </TriageErrorBoundary>

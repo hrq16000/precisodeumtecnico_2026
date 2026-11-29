@@ -175,7 +175,9 @@ export default function ServicoBairroCidadeRegiao({ cidade, service }: Props) {
               data-triage-category={symptom.category}
               data-triage-symptom={symptom.slug}
               data-triage-city={cidade}
+              data-triage-city-label={cidadeMeta.nome}
               data-triage-neighborhood={bairroData.slug}
+              data-triage-neighborhood-label={bairroData.nome}
             >
               {serviceMeta.callToAction} <ArrowRight className="w-4 h-4 ml-1" />
             </Button>

@@ -1,4 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
+
+test.beforeEach(async ({ page }) => {
+  await mockTriageOpening(page);
+});
 
 /**
  * Pré-classificação da triagem
@@ -21,6 +26,8 @@ async function captureNextTriageEvent(
   page: import("@playwright/test").Page,
   triggerSelector: string,
 ): Promise<CapturedTriageEvent> {
+  // O HTML SSR já contém o CTA antes de o listener de abertura estar instalado.
+  await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
   await page.evaluate(() => {
     (window as unknown as { __CAPTURED_TRIAGE__?: unknown }).__CAPTURED_TRIAGE__ = null;
     const handler = (e: Event) => {

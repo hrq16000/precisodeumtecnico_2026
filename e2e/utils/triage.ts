@@ -31,6 +31,15 @@ export async function mockTriageWrites(page: Page) {
   );
 }
 
+/** QA de abertura/CTA: não envia conversões nem navega para WhatsApp real. */
+export async function mockTriageOpening(page: Page) {
+  await mockTriageWrites(page);
+  await suppressLocationPrompt(page);
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ status: 200, body: "ok" }));
+  await page.context().route("https://api.whatsapp.com/**", (route) => route.fulfill({ status: 200, body: "ok" }));
+  await page.context().route(/^https:\/\/[^/]*(?:googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net)\//, (route) => route.abort());
+}
+
 /** Intercepta window.open e guarda as URLs em window.__WA_OPENED__. */
 export async function captureWindowOpen(page: Page) {
   await page.addInitScript(() => {

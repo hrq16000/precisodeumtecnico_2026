@@ -801,6 +801,8 @@ export default function AssistenciaTecnicaCuritiba() {
                     className="mt-5"
                     data-triage-source={`curitiba_lp_problema_${s.slug}`}
                     data-triage-category={s.category}
+                    data-triage-symptom={s.slug}
+                    data-triage-city="Curitiba"
                     onClick={() => {
                       window.dispatchEvent(
                         new CustomEvent("triage:open", {

@@ -241,6 +241,9 @@ export default function ServicoBairroNacional() {
                 size="lg"
                 onClick={openTriage}
                 data-triage-source={`matrix-nacional:${service.slug}:${city.slug}:${bairro.slug}`}
+                data-triage-category={service.triageCategory}
+                data-triage-city-label={city.name}
+                data-triage-neighborhood-label={bairro.name}
                 data-service={service.slug}
                 data-city={city.slug}
                 data-neighborhood={bairro.slug}
@@ -418,6 +421,9 @@ export default function ServicoBairroNacional() {
               size="lg"
               onClick={openTriage}
               data-triage-source={`matrix-nacional-footer:${service.slug}:${city.slug}:${bairro.slug}`}
+              data-triage-category={service.triageCategory}
+              data-triage-city-label={city.name}
+              data-triage-neighborhood-label={bairro.name}
               data-service={service.slug}
               data-city={city.slug}
               data-neighborhood={bairro.slug}

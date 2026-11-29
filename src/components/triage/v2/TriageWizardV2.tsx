@@ -31,6 +31,7 @@ import {
 } from "@/lib/geoPrefill";
 import { persistTriageEvent } from "@/lib/triageEventBuffer";
 import { readTriageDraft, saveTriageDraft, clearTriageDraft, mergeTriageDraft } from "@/lib/triage/draft";
+import { mergeTriageOpeningContext, type TriageDeepLinkContext } from "@/lib/triage/deepLinkContext";
 
 import { trackWhatsAppClick } from "@/lib/analytics";
 import { logWaEvent } from "@/lib/waAudit";
@@ -38,6 +39,7 @@ import { captureTriageQualification } from "@/lib/sentry";
 
 interface Props {
   source?: string;
+  initialContext?: TriageDeepLinkContext;
   onClose?: () => void;
 }
 
@@ -55,9 +57,9 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function TriageWizardV2({ source = "triagem", onClose }: Props) {
+export function TriageWizardV2({ source = "triagem", initialContext, onClose }: Props) {
   const [state, rawDispatch] = useReducer(reducerV2, undefined, () =>
-    mergeTriageDraft(makeInitialStateV2(), readTriageDraft()),
+    mergeTriageOpeningContext(mergeTriageDraft(makeInitialStateV2(), readTriageDraft()), initialContext),
   );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -145,24 +147,28 @@ export function TriageWizardV2({ source = "triagem", onClose }: Props) {
   // ---------- prefill geográfico (rota > manual persistido > GPS > IP)
   const geoPrefill = useMemo(() => readGeoPrefill(), []);
   const geoAppliedRef = useRef(false);
+  const geoAttemptedRef = useRef(false);
   useEffect(() => {
-    if (geoAppliedRef.current) return;
+    if (geoAttemptedRef.current) return;
     const nb = geoPrefill.neighborhood?.trim();
     const ct = geoPrefill.city?.trim();
     if (!nb && !ct) return;
     if (state.contact.neighborhood.trim() && (state.contact.city ?? "").trim()) return;
+    geoAttemptedRef.current = true;
+    const { contact: prefilled } = mergeTriageOpeningContext(state, { city: ct, neighborhood: nb });
+    if (prefilled.city === state.contact.city && prefilled.neighborhood === state.contact.neighborhood) return;
     geoAppliedRef.current = true;
-    if (nb && !state.contact.neighborhood.trim()) {
-      rawDispatch({ type: "SET_CONTACT", field: "neighborhood", value: nb });
+    if (prefilled.neighborhood !== state.contact.neighborhood) {
+      rawDispatch({ type: "SET_CONTACT", field: "neighborhood", value: prefilled.neighborhood });
     }
-    if (ct && !(state.contact.city ?? "").trim()) {
-      rawDispatch({ type: "SET_CONTACT", field: "city", value: ct });
+    if (prefilled.city && prefilled.city !== state.contact.city) {
+      rawDispatch({ type: "SET_CONTACT", field: "city", value: prefilled.city });
     }
     pushLocalAnalyticsEvent({
       event: "triage_geo_prefill",
       source: `${source}:geo-${geoPrefill.source}`,
-      city: geoPrefill.city,
-      neighborhood: nb,
+      city: prefilled.city,
+      neighborhood: prefilled.neighborhood || undefined,
       page_path: typeof window !== "undefined" ? window.location.pathname : undefined,
     });
   }, [geoPrefill, state.contact.neighborhood, state.contact.city, source]);
@@ -897,7 +903,7 @@ export function TriageWizardV2({ source = "triagem", onClose }: Props) {
                   </p>
                 )}
 
-                {geoPrefill.source !== "none" && (
+                {geoAppliedRef.current && geoPrefill.source !== "none" && (
                   <p
                     data-testid="triage-geo-confidence"
                     data-confidence={GEO_PREFILL_CONFIDENCE[geoPrefill.source]}
