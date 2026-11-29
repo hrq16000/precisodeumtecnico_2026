@@ -225,3 +225,11 @@ Em cada micro-rodada: registrar objetivo, problema, solução e justificativa, a
 - Correção focal: `analyzeSymptoms` resolve o módulo `.server` por import dinâmico dentro do handler da server function, seguindo o padrão já adotado pelo wrapper de notificação. O guard mantém a reprovação de imports runtime estáticos, mas exclui somente linhas `import type`, que são removidas pelo TypeScript. A inspeção do bundle cliente por `SUPABASE_SERVICE_ROLE_KEY` continua obrigatória.
 - CI #91 Lighthouse e performance-localidades falharam por scripts acima do orçamento existente (até 432.438 bytes contra 358.400 bytes); o maior contribuinte individual é `index-BsDsgMWi.js` (296.136 bytes transferidos), seguido por `Layout` e `proxy`. Não aumentar budgets nem declarar performance aprovada. Próxima investigação: grafo/manifesto e dependências presentes no chunk raiz antes de qualquer code splitting.
 - Esta rodada ainda exige CI integral nova; não declarar segurança resolvida antes do guard e bundle emitido passarem. Sem alteração de regras comerciais, dados, banco, segredos, produção ou configuração de deploy.
+
+
+## Checkpoint E360-R1.23 — correção do security guard e leitura do Lighthouse CI | 29/11/2026
+
+- CI #93 confirmou que a alteração anterior havia deixado por engano o import estático de `runSymptomAssistant` na linha superior do wrapper, embora o handler já usasse import dinâmico. Removido o import não utilizado; a execução server-only permanece dentro do handler.
+- CI #93 também revelou incompatibilidade do leitor de regressão: o Lighthouse CI salva `*.report.json`, enquanto `scripts/check-perf-regression.ts` filtrava apenas nomes `lhr*.json`. Corrigido o padrão para ler os relatórios efetivamente gerados, sem atualizar baseline nem afrouxar tolerâncias.
+- Lighthouse mobile segue bloqueado pelo limite de 358.400 bytes de scripts; medições do run #93: 432.438 bytes na rota principal, 418.965 bytes em assistência técnica e 385–386 KB em cinco outras rotas. LCP ~0,96–1,11 s, CLS 0,008–0,069 e TBT 0 ms nas amostras de localidades; gargalo dominante é o orçamento de JavaScript, não esses três Core Web Vitals.
+- Próxima rodada: CI integral; análise do manifesto/chunks para reduzir scripts transferidos sem alterar orçamento; manter merge e deploy bloqueados até gates obrigatórios verdes.
