@@ -1,5 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-testid="os-submit"]')) event.preventDefault();
+    });
+  });
+});
+
 /**
  * Contrato do CTA final da abertura de Ordem de Serviço:
  * a URL do WhatsApp precisa sair sempre pré-preenchida com o código único,
@@ -80,3 +89,23 @@ test("conclusão gera comprovante com QR code e consulta pelo código", async ({
   await expect(page.getByTestId("consultar-os-equipment")).toContainText("Notebook Dell");
   await expect(page.getByTestId("consultar-os-message")).toContainText(protocol);
 });
+
+for (const linkName of ["Consultar status da O.S.", "Consultar uma O.S."]) {
+  test(`consulta uma O.S. recém-aberta pelo link ${linkName}`, async ({ page }) => {
+    const { protocol } = await fillOrder(page, { city: "Curitiba", neighborhood: "Portão" });
+    await page.getByTestId("os-submit").click();
+    await expect(page.getByTestId("os-receipt")).toBeVisible();
+    await page.getByRole("link", { name: linkName, exact: true }).click();
+    await expect(page).toHaveURL(/\/consultar-os$/);
+    await page.getByTestId("consultar-os-input").fill(protocol);
+    await page.getByTestId("consultar-os-submit").click();
+    await expect(page.getByTestId("consultar-os-result")).toBeVisible();
+    await expect(page.getByTestId("consultar-os-protocol")).toHaveText(protocol);
+    await expect(page.getByTestId("consultar-os-equipment")).toContainText("Notebook Dell");
+    await expect(page.getByTestId("consultar-os-mode")).toContainText("Visita técnica presencial");
+    await expect(page.getByTestId("consultar-os-message")).toContainText("Portão");
+    await expect(page.getByTestId("consultar-os-notfound")).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId("consultar-os-protocol")).toHaveText(protocol);
+  });
+}

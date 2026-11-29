@@ -10,3 +10,11 @@
 
 - [x] Alinhar manifesto de sitemap, gates, preview e CI à saída atual do TanStack Start.
 - [x] Validar saída atual, compatibilidade Nitro e bloqueio de artefatos ausentes/corrompidos com testes (7/7).
+
+## Consulta das O.S. abertas no navegador
+
+- [x] Confirmar o destino incorreto dos dois links da abertura de O.S.
+- [x] Direcionar ambos à consulta local existente sem alterar o acompanhamento oficial.
+- [x] Validar abertura, consulta pelos dois links e restauração após recarregar, sem envio externo.
+- [x] Auditar entradas genéricas, PDF/QR, consulta oficial, polling e funções atuais do banco; preservar registros e permissões.
+- [x] Oferecer comprovante local após consulta oficial vazia/indisponível sem substituir status oficial (15/15 E2E).

@@ -1,4 +1,5 @@
 import { test, expect, devices } from "@playwright/test";
+import { openOsStatus } from "./support/open-os-status";
 
 /**
  * Rodada 3R — consentimento LGPD da consulta pública de OS.
@@ -25,7 +26,7 @@ for (const vp of VIEWPORTS) {
         if (/get_service_order/.test(r.url())) lookups.push(r.url());
       });
 
-      await page.goto("/status-os", { waitUntil: "domcontentloaded" });
+      await openOsStatus(page);
       await page.locator("#os-consent").waitFor({ state: "visible" });
       await expect(page.locator("#os-consent")).not.toBeChecked();
 
@@ -45,7 +46,7 @@ for (const vp of VIEWPORTS) {
         if (/get_service_order/.test(r.url())) lookups.push(r.url());
       });
 
-      await page.goto("/status-os", { waitUntil: "domcontentloaded" });
+      await openOsStatus(page);
       await page.locator("#os-consent").waitFor({ state: "visible" });
       await page.locator("#os-consent").click();
       await expect(page.locator("#os-consent")).toBeChecked();
@@ -70,7 +71,7 @@ for (const vp of VIEWPORTS) {
     });
 
     test("máscara de celular e aceite continuam válidos na aba por telefone", async ({ page }) => {
-      await page.goto("/status-os", { waitUntil: "domcontentloaded" });
+      await openOsStatus(page);
       await page.locator("#os-consent").waitFor({ state: "visible" });
       await page.getByRole("tab", { name: /celular/i }).click();
       await page.fill("#os-input", "5541999990000");

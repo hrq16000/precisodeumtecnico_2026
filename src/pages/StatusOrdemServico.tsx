@@ -40,6 +40,7 @@ import {
   type ServiceOrderStatus,
 } from "@/lib/serviceOrder";
 import { SITE_ORIGIN, buildReviewLink } from "@/lib/reviews";
+import { findOsRecord } from "@/lib/serviceOrderRecords";
 
 const faq = [
   {
@@ -96,6 +97,7 @@ export default function StatusOrdemServico() {
   const [order, setOrder] = useState<ServiceOrderStatus | null>(null);
   const [list, setList] = useState<ServiceOrderStatus[] | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [localProtocol, setLocalProtocol] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const [blocked, setBlocked] = useState<number | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -187,6 +189,7 @@ export default function StatusOrdemServico() {
   function resetFeedback() {
     setInvalid(false);
     setNotFound(false);
+    setLocalProtocol(null);
     setBlocked(null);
     setUnavailable(false);
   }
@@ -237,7 +240,11 @@ export default function StatusOrdemServico() {
       const rows = kind === "protocol" ? await fetchByProtocol(normalized) : await fetchByPhone(normalized);
       setLastSync(new Date());
       if (!rows.length) {
-        if (!silent) setNotFound(true);
+        if (!silent) {
+          const local = kind === "protocol" ? findOsRecord(normalized) : null;
+          if (local) setLocalProtocol(local.protocol);
+          else setNotFound(true);
+        }
         return;
       }
       if (kind === "phone" && rows.length > 1) {
@@ -248,7 +255,10 @@ export default function StatusOrdemServico() {
         setOrder(rows[0]);
       }
     } catch {
-      if (!silent) setUnavailable(true);
+      if (!silent) {
+        setUnavailable(true);
+        if (kind === "protocol") setLocalProtocol(findOsRecord(normalized)?.protocol ?? null);
+      }
     } finally {
       if (!silent) {
         setLoading(false);
@@ -544,6 +554,21 @@ export default function StatusOrdemServico() {
                 ou peça o status pelo WhatsApp.
               </p>
               {fallbackBlock}
+            </div>
+          )}
+
+          {localProtocol && (
+            <div role="status" data-testid="os-local-record" className="rounded-lg border border-border bg-secondary/40 p-4 mb-10">
+              <p className="text-sm font-semibold text-foreground">Registro salvo neste navegador</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                O comprovante da abertura está disponível neste dispositivo. Ele não confirma o
+                recebimento pela central nem substitui o acompanhamento oficial.
+              </p>
+              <Button variant="outline" size="sm" asChild className="mt-3">
+                <Link to={`/consultar-os?os=${encodeURIComponent(localProtocol)}`}>
+                  Consultar registro da O.S.
+                </Link>
+              </Button>
             </div>
           )}
 

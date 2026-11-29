@@ -15,6 +15,7 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 ## Build output contracts
 
 - Resolve client artifacts through `scripts/lib/build-output.ts` in postbuild gates, CI and preview; prefer `dist/client` with standalone Nitro fallbacks, and fail when no build exists so checks cannot silently inspect source assets.
+- Keep official service-order results authoritative; offer local receipts only after an empty or failed protocol lookup, without equating a local receipt with confirmed service status or altering existing records.
 
 ## Padrão universal de contato e seleção contextual (27/11/2026)
 

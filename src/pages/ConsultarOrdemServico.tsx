@@ -111,7 +111,8 @@ export default function ConsultarOrdemServico() {
               className="mt-6 rounded-md border border-border bg-muted/40 p-4 text-sm text-foreground"
             >
               Não encontramos esse código neste dispositivo. As O.S. abertas aqui ficam salvas
-              apenas neste navegador — se a abertura foi feita em outro aparelho, use o{" "}
+              apenas neste navegador. Consulte no aparelho usado na abertura; para uma O.S. já
+              registrada pela central, use o{" "}
               <Link to="/status-os" className="font-semibold text-primary underline underline-offset-4">
                 acompanhamento oficial de status
               </Link>{" "}

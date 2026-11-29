@@ -128,7 +128,7 @@ export default function AbrirOrdemServico() {
           </p>
           <p className="mt-4 text-sm text-muted-foreground">
             Já tem um código?{" "}
-            <Link to="/status-os" className="font-semibold text-primary underline underline-offset-4">
+            <Link to="/consultar-os" className="font-semibold text-primary underline underline-offset-4">
               Consultar status da O.S.
             </Link>
           </p>
@@ -153,8 +153,8 @@ export default function AbrirOrdemServico() {
               <Skeleton className="mt-2 h-8 w-48" />
             )}
             <p className="mt-2 text-sm text-muted-foreground">
-              Guarde este código: ele acompanha o atendimento do início ao fim e é usado na consulta
-              pública de status.
+              Guarde este código: após confirmar, você pode consultar o registro e os termos aceitos
+              neste mesmo navegador.
             </p>
           </div>
 
@@ -392,7 +392,7 @@ export default function AbrirOrdemServico() {
                   </button>
                 )}
                 <Link
-                  to="/status-os"
+                  to="/consultar-os"
                   className="inline-flex items-center justify-center gap-2 rounded-md border border-border px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
                   <Search className="h-4 w-4" aria-hidden="true" />
