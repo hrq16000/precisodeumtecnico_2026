@@ -50,6 +50,7 @@ export default function ServicoCidadeRegiao({ service }: Props) {
           source,
           category: symptom.category,
           symptomSlug: symptom.slug,
+          city: cidadeInfo.nome,
           preclassify: {
             category: symptom.category,
             symptomSlug: symptom.slug,
@@ -214,6 +215,7 @@ export default function ServicoCidadeRegiao({ service }: Props) {
                 data-triage-source={`${sourceKey}_price`}
                 data-triage-category={symptom.category}
                 data-triage-symptom={symptom.slug}
+                data-triage-city={cidadeInfo.slug}
               >
                 {meta.callToAction} <ArrowRight className="w-4 h-4 ml-1" />
               </Button>

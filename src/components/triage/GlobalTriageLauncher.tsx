@@ -5,7 +5,6 @@ import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { TriageWizardV2 } from "@/components/triage/v2/TriageWizardV2";
 import { TriageErrorBoundary } from "@/components/triage/v2/TriageErrorBoundary";
 import { isTriageEnabled } from "@/lib/triageFlag";
-import type { Category } from "@/components/triage/triageMachine";
 import { logWaEvent } from "@/lib/waAudit";
 import { pushLocalAnalyticsEvent } from "@/lib/localAnalytics";
 import { persistTriageEvent, flushTriageEventBuffer } from "@/lib/triageEventBuffer";
@@ -14,6 +13,7 @@ import {
   readDeepLinkContext,
   saveDeepLinkContext,
   applyContextToDraft,
+  resolveCtaContext,
 } from "@/lib/triage/deepLinkContext";
 
 
@@ -32,7 +32,7 @@ export function GlobalTriageLauncher() {
   const [openCount, setOpenCount] = useState(0);
   const [detail, setDetail] = useState<{
     source?: string;
-    category?: Category;
+    category?: string;
     symptomSlug?: string;
     city?: string;
     neighborhood?: string;
@@ -43,7 +43,7 @@ export function GlobalTriageLauncher() {
   const openFresh = (
     d: {
       source?: string;
-      category?: Category;
+      category?: string;
       symptomSlug?: string;
       city?: string;
       neighborhood?: string;
@@ -74,7 +74,7 @@ export function GlobalTriageLauncher() {
     const onOpen = (e: Event) => {
       const ce = e as CustomEvent<{
         source?: string;
-        category?: Category;
+        category?: string;
         symptomSlug?: string;
         city?: string;
         neighborhood?: string;
@@ -107,7 +107,7 @@ export function GlobalTriageLauncher() {
 
       const el = (anchor ?? triageTrigger)!;
       const source = el.dataset.waSource || el.dataset.triageSource || "cta-intercept";
-      const category = (el.dataset.triageCategory as Category | undefined) ?? undefined;
+      const category = el.dataset.triageCategory || undefined;
       const symptomSlug = el.dataset.triageSymptom || undefined;
       const city = el.dataset.triageCity || undefined;
       const neighborhood = el.dataset.triageNeighborhood || undefined;
@@ -151,7 +151,14 @@ export function GlobalTriageLauncher() {
         return;
       }
       lastClick = now;
-      openFresh({ source, category, symptomSlug, city, neighborhood }, href, kind);
+      const detail = { source, category, symptomSlug, city, neighborhood };
+      // O listener em capture cancela o onClick React do botão. Encaminhe
+      // o mesmo contrato triage:open, em vez de perder o contexto do CTA.
+      if (!anchor) {
+        window.dispatchEvent(new CustomEvent("triage:open", { detail }));
+      } else {
+        openFresh(detail, href, kind);
+      }
     };
     document.addEventListener("click", handler, true);
     return () => document.removeEventListener("click", handler, true);
@@ -186,7 +193,7 @@ export function GlobalTriageLauncher() {
       openFresh(
         {
           source: context.source,
-          category: context.equipment as Category | undefined,
+          category: context.equipment,
           symptomSlug: context.symptom,
           city: context.city,
           neighborhood: context.neighborhood,
@@ -260,6 +267,7 @@ export function GlobalTriageLauncher() {
           <TriageWizardV2
             key={openCount}
             source={detail.source || "global-launcher"}
+            initialContext={resolveCtaContext(detail)}
             onClose={() => setOpen(false)}
           />
         </TriageErrorBoundary>
