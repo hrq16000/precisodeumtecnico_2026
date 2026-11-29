@@ -240,3 +240,10 @@ Em cada micro-rodada: registrar objetivo, problema, solução e justificativa, a
 - Identificada causa estrutural de transferência de JavaScript em todas as rotas: `GlobalTriageLauncher` importava e montava `TriageWizardV2` mesmo com o Dialog fechado. O wizard inclui engine, perguntas, uploader, validação, Supabase e telemetria, mas só é necessário após intenção explícita de abrir a triagem.
 - Alteração: `TriageWizardV2` passa a usar `React.lazy` e só é montado quando `open === true`, dentro de `Suspense` com fallback acessível. Preservados contexto de origem, estado de abertura, `openCount`, reset do error boundary, handler de fechamento, deep-link e fluxo de triagem. A abertura do modal agora aguarda o carregamento do chunk, em vez de baixar o wizard para todos os visitantes.
 - Critério de aceitação: CI deve demonstrar redução real do total de scripts por rota abaixo do budget vigente (358.400 bytes), e E2E deve validar abertura por CTA, deep-link, contexto prefill, fechamento e reabertura. Não declarar otimização concluída por inferência; aguardar os artefatos Lighthouse.
+
+
+## Checkpoint E360-R1.25 — independência dos gates de segurança e performance | 29/11/2026
+
+- O workflow colocava `security`, `performance-localidades` e `lighthouse` dependentes de `[verify, e2e]`. Como a suíte E2E contém falhas históricas reproduzidas também na `main`, isso fazia os gates independentes serem pulados antes de fornecer evidência sobre segurança/performance.
+- Ajuste de observabilidade: os três jobs passam a depender somente de `verify`, que já executa build e gates estáticos. O merge/publicação continua bloqueado pelos checks obrigatórios; E2E não foi removido, rebaixado nem tornado opcional. `post-deploy-smoke` e submissão de sitemap continuam dependentes de E2E para não rodar em liberação incompleta.
+- Objetivo: obter resultados reais dos gates de segurança, peso de scripts e localidades mesmo quando E2E reprova por baseline, sem mascarar falhas nem alterar budgets.
