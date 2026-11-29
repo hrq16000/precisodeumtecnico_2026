@@ -56,17 +56,18 @@ jobs:
         env:
           BING_INDEXNOW_KEY: ${{ secrets.BING_INDEXNOW_KEY }}
         run: bun run build
-      - name: Guard — IndexNow key file publicado em .output/public/
+      - name: Guard — IndexNow key file publicado na saída client
         if: env.BING_INDEXNOW_KEY != ''
         env:
           BING_INDEXNOW_KEY: ${{ secrets.BING_INDEXNOW_KEY }}
         run: |
           set -e
-          if [ ! -f ".output/public/${BING_INDEXNOW_KEY}.txt" ]; then
-            echo "::error::Arquivo .output/public/${BING_INDEXNOW_KEY}.txt ausente — build não publicou a verificação IndexNow."
+          CLIENT_OUTPUT=$(bun -e 'import { resolveClientOutputDir } from "./scripts/lib/build-output.ts"; console.log(resolveClientOutputDir())')
+          if [ ! -f "${CLIENT_OUTPUT}/${BING_INDEXNOW_KEY}.txt" ]; then
+            echo "::error::Arquivo de verificação IndexNow ausente na saída client do build."
             exit 1
           fi
-          CONTENT=$(cat ".output/public/${BING_INDEXNOW_KEY}.txt")
+          CONTENT=$(cat "${CLIENT_OUTPUT}/${BING_INDEXNOW_KEY}.txt")
           if [ "$CONTENT" != "$BING_INDEXNOW_KEY" ]; then
             echo "::error::Conteúdo do arquivo de verificação IndexNow não bate com a chave."
             exit 1

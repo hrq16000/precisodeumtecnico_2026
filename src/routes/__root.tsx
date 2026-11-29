@@ -7,6 +7,7 @@ import {
   Outlet,
   Scripts,
   useRouter,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { HelmetProvider } from "@/lib/helmet-compat";
 
@@ -18,6 +19,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { GlobalReveal } from "@/components/GlobalReveal";
+import { RouteMotion } from "@/components/RouteMotion";
 import { GlobalTriageLauncher } from "@/components/triage/GlobalTriageLauncher";
 import { E2ETriageBridge } from "@/components/triage/E2ETriageBridge";
 import { SmartLocationPrompt } from "@/components/layout/SmartLocationPrompt";
@@ -274,6 +276,7 @@ function RootComponent() {
               <Sonner />
               <ScrollToTop />
               <GlobalReveal />
+              <RouteMotion />
               <GlobalTriageLauncher />
               <E2ETriageBridge />
               <SmartLocationPrompt />
@@ -290,12 +293,13 @@ function RootComponent() {
   );
 }
 
-function RootErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function RootErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   useEffect(() => {
-    console.error(error);
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    const normalizedError = error instanceof Error ? error : new Error(String(error));
+    console.error(normalizedError);
+    reportLovableError(normalizedError, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (

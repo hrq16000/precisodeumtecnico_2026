@@ -9,6 +9,60 @@ import { defineMcp } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z } from "npm:zod@^3.24.2";
 
+// src/data/pricingPolicy.ts
+var visitPriceLabel = "R$ 99,99";
+var visitDurationMinutes = 20;
+var visitToleranceMinutes = 30;
+var visitTimeLabel = `at\xE9 ${visitDurationMinutes} minutos de inspe\xE7\xE3o, com toler\xE2ncia at\xE9 ${visitToleranceMinutes} minutos no total`;
+var PRICING = {
+  /** Diagnóstico em bancada — cliente entrega/retira em nosso endereço */
+  benchDiagnosis: {
+    label: "Diagn\xF3stico em bancada (at\xE9 30 min)",
+    priceBRL: 99.99,
+    priceLabel: "R$ 99,99",
+    description: "Diagn\xF3stico em bancada, at\xE9 30 minutos, no nosso endere\xE7o. Valor abatido em caso de fechamento."
+  },
+  technicalVisit: {
+    label: "Visita t\xE9cnica de inspe\xE7\xE3o",
+    priceBRL: 99.99,
+    priceLabel: visitPriceLabel,
+    startingPriceLabel: `A partir de ${visitPriceLabel}`,
+    minPriceBRL: 99.99,
+    durationMinutes: visitDurationMinutes,
+    timeLabel: visitTimeLabel,
+    description: `Visita t\xE9cnica a partir de ${visitPriceLabel}: ${visitTimeLabel}. A toler\xE2ncia faz parte da mesma visita. O valor \xE9 confirmado antes do agendamento e abatido se voc\xEA aprovar o servi\xE7o. A inspe\xE7\xE3o inclui avalia\xE7\xE3o no local e ajustes simples quando couberem. Servi\xE7os adicionais exigem aprova\xE7\xE3o pr\xE9via.`
+  },
+  demandService: {
+    description: "A estimativa usual \xE9 de R$ 299,99 por demanda. Confirmamos o valor e o escopo antes de come\xE7ar ou, quando o trabalho for contratado por tempo, o limite de at\xE9 1 hora. A execu\xE7\xE3o cobre o que for tecnicamente compat\xEDvel com o combinado. Pe\xE7as, trabalho fora do escopo e tempo adicional exigem nova aprova\xE7\xE3o."
+  },
+  /** Coleta e entrega personalizada até 2h no endereço — valor mínimo pré-aprovado */
+  pickupDelivery: {
+    label: "Coleta e entrega personalizada",
+    priceBRL: 299.99,
+    minPriceBRL: 299.99,
+    priceLabel: "A partir de R$ 299,99",
+    description: "Atendimento personalizado com coleta e entrega no endere\xE7o (at\xE9 2h). Valor m\xEDnimo pr\xE9-aprovado de R$ 299,99 \u2014 pode variar conforme dist\xE2ncia, equipamento e complexidade."
+  }
+};
+var SLA = {
+  /** Prazo mínimo em horas úteis para conclusão do atendimento */
+  minBusinessHours: 72,
+  minLabel: "3 dias \xFAteis ou 72 horas \xFAteis",
+  /** Prazo mínimo quando há necessidade de encomenda de peças */
+  minWithPartsLabel: "15 dias \xFAteis",
+  /** Prazo máximo estimado (faixa) */
+  maxLabel: "3 semanas a 60 dias",
+  disclaimer: "Termos, condi\xE7\xF5es, valores e prazos s\xE3o 4 par\xE2metros que variam conforme a situa\xE7\xE3o: fila t\xE9cnica, encomenda de pe\xE7as, triagem interna do equipamento, complexidade e log\xEDstica."
+};
+var COMMERCIAL = {
+  installments: "Aceitamos em at\xE9 12x sem juros",
+  experienceYears: 25,
+  experienceLabel: "Mais de 25 anos de experi\xEAncia",
+  partnersLabel: "+5.000 parcerias no Brasil",
+  partnersDisclaimer: "Parceiros podem praticar termos, condi\xE7\xF5es, valores e prazos diferentes. N\xE3o somos respons\xE1veis pelo tratamento direto com o parceiro.",
+  triageRequirement: "Termos, condi\xE7\xF5es, valores e prazos v\xE1lidos somente com triagem completa e coleta/entrega diretamente com nossa central. Preenchimento obrigat\xF3rio do formul\xE1rio online com fotos e v\xEDdeos para iniciar o atendimento \u2014 sem cadastro, sem fotos e/ou v\xEDdeos pr\xE9vios n\xE3o \xE9 realizado o atendimento."
+};
+
 // src/data/services.ts
 var servicesData = {
   "informatica": {
@@ -56,7 +110,7 @@ var servicesData = {
       { step: 6, title: "Garantia por Escrito", description: "Receba garantia de 90 dias a 1 ano por escrito e nota fiscal" }
     ],
     pricing: [
-      { name: "Visita t\xE9cnica de inspe\xE7\xE3o", price: "R$ 99,99", description: "Inspe\xE7\xE3o no local (at\xE9 20 min)" },
+      { name: PRICING.technicalVisit.label, price: PRICING.technicalVisit.startingPriceLabel, description: PRICING.technicalVisit.timeLabel },
       { name: "Formata\xE7\xE3o Completa", price: "A partir de R$ 150,00", description: "Windows + drivers + programas essenciais" },
       { name: "Formata\xE7\xE3o + Backup", price: "A partir de R$ 200,00", description: "Backup completo + formata\xE7\xE3o + restaura\xE7\xE3o" },
       { name: "Limpeza Interna Completa", price: "A partir de R$ 80,00", description: "Limpeza + troca de pasta t\xE9rmica premium" },
@@ -270,7 +324,7 @@ var servicesData = {
       { step: 7, title: "Garantia por Escrito", description: "Garantia do servi\xE7o e nota fiscal" }
     ],
     pricing: [
-      { name: "Visita t\xE9cnica de inspe\xE7\xE3o", price: "R$ 99,99", description: "Inspe\xE7\xE3o da instala\xE7\xE3o (at\xE9 20 min)" },
+      { name: PRICING.technicalVisit.label, price: PRICING.technicalVisit.startingPriceLabel, description: PRICING.technicalVisit.timeLabel },
       { name: "Instala\xE7\xE3o de Tomada", price: "A partir de R$ 60,00", description: "Tomada + espelho + instala\xE7\xE3o" },
       { name: "Instala\xE7\xE3o de Interruptor", price: "A partir de R$ 50,00", description: "Interruptor + instala\xE7\xE3o" },
       { name: "Instala\xE7\xE3o Chuveiro El\xE9trico", price: "A partir de R$ 120,00", description: "Instala\xE7\xE3o completa + disjuntor" },
@@ -1177,54 +1231,6 @@ var get_service_default = defineTool2({
 // src/lib/mcp/tools/get-pricing-and-terms.ts
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.3";
 
-// src/data/pricingPolicy.ts
-var PRICING = {
-  /** Diagnóstico em bancada — cliente entrega/retira em nosso endereço */
-  benchDiagnosis: {
-    label: "Diagn\xF3stico em bancada (at\xE9 30 min)",
-    priceBRL: 99.99,
-    priceLabel: "R$ 99,99",
-    description: "Diagn\xF3stico em bancada, at\xE9 30 minutos, no nosso endere\xE7o. Valor abatido em caso de fechamento."
-  },
-  technicalVisit: {
-    label: "Visita t\xE9cnica de inspe\xE7\xE3o (at\xE9 20 min)",
-    priceBRL: 99.99,
-    priceLabel: "R$ 99,99",
-    minPriceBRL: 99.99,
-    durationMinutes: 20,
-    description: "Visita de inspe\xE7\xE3o de at\xE9 20 minutos por R$ 99,99. Inclui avalia\xE7\xE3o no local e ajustes simples compat\xEDveis com a inspe\xE7\xE3o. O valor \xE9 abatido se voc\xEA aprovar o servi\xE7o."
-  },
-  demandService: {
-    description: "A estimativa usual \xE9 de R$ 299,99 por demanda. Confirmamos o valor e o escopo antes de come\xE7ar ou, quando o trabalho for contratado por tempo, o limite de at\xE9 1 hora. A execu\xE7\xE3o cobre o que for tecnicamente compat\xEDvel com o combinado. Pe\xE7as, trabalho fora do escopo e tempo adicional exigem nova aprova\xE7\xE3o."
-  },
-  /** Coleta e entrega personalizada até 2h no endereço — valor mínimo pré-aprovado */
-  pickupDelivery: {
-    label: "Coleta e entrega personalizada",
-    priceBRL: 299.99,
-    minPriceBRL: 299.99,
-    priceLabel: "A partir de R$ 299,99",
-    description: "Atendimento personalizado com coleta e entrega no endere\xE7o (at\xE9 2h). Valor m\xEDnimo pr\xE9-aprovado de R$ 299,99 \u2014 pode variar conforme dist\xE2ncia, equipamento e complexidade."
-  }
-};
-var SLA = {
-  /** Prazo mínimo em horas úteis para conclusão do atendimento */
-  minBusinessHours: 72,
-  minLabel: "3 dias \xFAteis ou 72 horas \xFAteis",
-  /** Prazo mínimo quando há necessidade de encomenda de peças */
-  minWithPartsLabel: "15 dias \xFAteis",
-  /** Prazo máximo estimado (faixa) */
-  maxLabel: "3 semanas a 60 dias",
-  disclaimer: "Termos, condi\xE7\xF5es, valores e prazos s\xE3o 4 par\xE2metros que variam conforme a situa\xE7\xE3o: fila t\xE9cnica, encomenda de pe\xE7as, triagem interna do equipamento, complexidade e log\xEDstica."
-};
-var COMMERCIAL = {
-  installments: "Aceitamos em at\xE9 12x sem juros",
-  experienceYears: 25,
-  experienceLabel: "Mais de 25 anos de experi\xEAncia",
-  partnersLabel: "+5.000 parcerias no Brasil",
-  partnersDisclaimer: "Parceiros podem praticar termos, condi\xE7\xF5es, valores e prazos diferentes. N\xE3o somos respons\xE1veis pelo tratamento direto com o parceiro.",
-  triageRequirement: "Termos, condi\xE7\xF5es, valores e prazos v\xE1lidos somente com triagem completa e coleta/entrega diretamente com nossa central. Preenchimento obrigat\xF3rio do formul\xE1rio online com fotos e v\xEDdeos para iniciar o atendimento \u2014 sem cadastro, sem fotos e/ou v\xEDdeos pr\xE9vios n\xE3o \xE9 realizado o atendimento."
-};
-
 // src/data/commercialTerms.ts
 var COMMERCIAL_TERMS = {
   /** Taxa cobrada em caso de cancelamento/desistência após diagnóstico. */
@@ -2066,7 +2072,7 @@ import { z as z4 } from "npm:zod@^3.24.2";
 var homeFaqs = [
   {
     question: "Qual o valor da visita t\xE9cnica?",
-    answer: `A visita t\xE9cnica para diagn\xF3stico custa a partir de ${COMMERCIAL_TERMS.diagnosisFee.priceLabel} (at\xE9 30 minutos). Esse valor pode ser abatido do servi\xE7o caso voc\xEA aprove o or\xE7amento. O diagn\xF3stico inclui an\xE1lise completa do problema e or\xE7amento sem compromisso.`
+    answer: PRICING.technicalVisit.description
   },
   {
     question: "Voc\xEAs atendem em domic\xEDlio?",

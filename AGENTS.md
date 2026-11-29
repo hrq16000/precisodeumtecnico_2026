@@ -12,6 +12,10 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Implementar mudanças funcionais só em PRs pequenas com gates existentes, QA em 390/1440 quando houver UI e fallback sem animação. Preservar SEO, privacidade, dados, integrações e produção.
 - Não instalar CLIs, skills, pacotes externos ou serviços pagos de forma automática. Regras existentes do projeto têm precedência.
 
+## Build output contracts
+
+- Resolve client artifacts through `scripts/lib/build-output.ts` in postbuild gates, CI and preview; prefer `dist/client` with standalone Nitro fallbacks, and fail when no build exists so checks cannot silently inspect source assets.
+
 ## Padrão universal de contato e seleção contextual (27/11/2026)
 
 - **Privacidade e identidade:** não publicar faixas decorativas de “Informações de contato” com e-mail operacional, cidade/endereço da operação, nome institucional antigo (Ping Soluções) ou cartões redundantes. Usar a marca própria do projeto e o canal/funil oficial existente. Não substituir a razão social por um nome inventado: aguardar a nova identidade confirmada. Distinguir informação promocional de identificação legal obrigatória, requisitos do comércio, privacidade/LGPD, endereço de cliente/loja autorizado e área geográfica de atendimento/SEO; preservar contratos e dados privados, sem alterar CNPJ, termos, integrações ou dados de terceiros por inferência.

@@ -1,7 +1,7 @@
 // Gera artefatos determinísticos de sitemap:
-//   - .output/public/sitemaps.manifest.json      → sha256 + tamanho de cada shard
-//   - .output/public/sitemap-diagnostics.json    → esperados (do sitemap-index) x
-//                                        encontrados em .output/public/, com missing/extra
+//   - <client-output>/sitemaps.manifest.json   → sha256 + tamanho de cada shard
+//   - <client-output>/sitemap-diagnostics.json → esperados (do sitemap-index) x
+//                                        encontrados no build, com missing/extra
 //
 // Roda no postbuild. Nunca falha o build sozinho — apenas escreve o
 // diagnóstico. O guard `check-sitemap-presence.ts` faz o hard-fail
@@ -11,16 +11,13 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { resolveClientOutputDir } from "./lib/build-output";
 
-const DIST = ".output/public";
-if (!existsSync(DIST)) {
-  console.error(`✗ ${DIST}/ não existe — rode 'bun run build' primeiro.`);
-  process.exit(1);
-}
+const DIST = resolveClientOutputDir();
 
 const files = readdirSync(DIST).filter((f) => /^sitemap.*\.xml$/.test(f)).sort();
 if (!files.length) {
-  console.error("✗ nenhum sitemap*.xml em .output/public/");
+  console.error(`✗ nenhum sitemap*.xml em ${DIST}/`);
   process.exit(1);
 }
 
@@ -46,7 +43,7 @@ console.log(`✓ sitemaps.manifest.json com ${entries.length} shards → ${outPa
 for (const e of entries) console.log(`  • ${e.file}  ${e.bytes}B  ${e.sha256.slice(0, 12)}…`);
 
 // ---------------------------------------------------------------------------
-// Diagnóstico: esperado (sitemap-index) x encontrado (.output/public/)
+// Diagnóstico: esperado (sitemap-index) x encontrado no build
 // ---------------------------------------------------------------------------
 const INDEX = join(DIST, "sitemap.xml");
 const expectedShards: string[] = [];
@@ -55,8 +52,8 @@ const indexLastmod: Record<string, string | null> = {};
 if (existsSync(INDEX)) {
   const idx = readFileSync(INDEX, "utf8");
   for (const block of idx.matchAll(/<sitemap>([\s\S]*?)<\/sitemap>/g)) {
-    const loc = block[1].match(/<loc>([^<]+)<\/loc>/)?.[1]?.trim();
-    const lm = block[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]?.trim() ?? null;
+    const loc = block[1]?.match(/<loc>([^<]+)<\/loc>/)?.[1]?.trim();
+    const lm = block[1]?.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]?.trim() ?? null;
     const fname = loc?.split("/").pop();
     if (fname) {
       expectedShards.push(fname);
@@ -66,7 +63,7 @@ if (existsSync(INDEX)) {
   if (!expectedShards.length) {
     // index sem wrapper <sitemap> (formato legado) — cai no parse simples
     for (const m of idx.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-      const fname = m[1].trim().split("/").pop();
+      const fname = m[1]?.trim().split("/").pop();
       if (fname) {
         expectedShards.push(fname);
         indexLastmod[fname] = null;
@@ -86,8 +83,9 @@ const shards = files.map((file) => {
   const xml = readFileSync(join(DIST, file), "utf8");
   const urlCount = [...xml.matchAll(/<url>/g)].length;
   const nestedCount = [...xml.matchAll(/<sitemap>/g)].length;
-  const lastmods = [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1].trim()).sort();
-  const meta = byFile.get(file)!;
+  const lastmods = [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]?.trim() ?? "").sort();
+  const meta = byFile.get(file);
+  if (!meta) throw new Error(`Metadados ausentes: ${file}`);
   return {
     file,
     bytes: meta.bytes,
@@ -124,17 +122,17 @@ console.log(`✓ sitemap-diagnostics.json → ${diagPath}`);
 
 if (missing.length || extra.length) {
   console.warn("");
-  console.warn("⚠ Inconsistência detectada entre sitemap-index e .output/public/:");
+  console.warn(`⚠ Inconsistência detectada entre sitemap-index e ${DIST}/:`);
   console.warn(`  esperados: ${expectedShards.length}  |  encontrados: ${files.length}`);
   if (missing.length) {
-    console.warn(`  ✗ ausentes em .output/public/ (${missing.length}):`);
+    console.warn(`  ✗ ausentes em ${DIST}/ (${missing.length}):`);
     for (const m of missing) console.warn(`      - ${m}`);
   }
   if (extra.length) {
-    console.warn(`  ⚠ presentes em .output/public/ mas fora do index (${extra.length}):`);
+    console.warn(`  ⚠ presentes em ${DIST}/ mas fora do index (${extra.length}):`);
     for (const x of extra) console.warn(`      - ${x}`);
   }
-  console.warn("  → detalhes completos em .output/public/sitemap-diagnostics.json");
+  console.warn(`  → detalhes completos em ${DIST}/sitemap-diagnostics.json`);
 } else {
   console.log(`✓ diagnóstico OK: ${expectedShards.length} shards esperados, todos presentes.`);
 }
