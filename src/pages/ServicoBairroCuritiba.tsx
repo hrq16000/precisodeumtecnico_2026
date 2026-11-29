@@ -80,6 +80,7 @@ export default function ServicoBairroCuritiba({ service }: Props) {
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
+    serviceType: meta.label,
     name: `${meta.label} no ${bairroData.nome}`,
     description: meta.description,
     provider: {
@@ -87,6 +88,8 @@ export default function ServicoBairroCuritiba({ service }: Props) {
       name: "Preciso de um Técnico",
       areaServed: { "@type": "Place", name: `${bairroData.nome}, Curitiba, PR` },
     },
+    areaServed: { "@type": "Place", name: `${bairroData.nome}, Curitiba, PR` },
+    url: canonical,
     offers: {
       "@type": "Offer",
       priceCurrency: "BRL",
@@ -122,10 +125,11 @@ export default function ServicoBairroCuritiba({ service }: Props) {
         <meta property="og:description" content={clampDescription(description)} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonical} />
-        <script type="application/ld+json">{JSON.stringify(breadcrumb)}</script>
-        <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
+      {/* JSON-LD da rota deve existir no HTML inicial, sem depender da hidratação. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c") }} />
 
       {/* Breadcrumb */}
       <nav aria-label="Trilha de navegação" className="container-custom max-w-5xl pt-6 text-sm text-muted-foreground">
