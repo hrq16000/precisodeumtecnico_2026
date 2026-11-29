@@ -62,10 +62,14 @@ test("comprovante local não contorna consentimento nem consulta por celular", a
   await expect(page.getByRole("alert")).toContainText("Marque a autorização");
   expect(calls).toBe(0);
   await expect(page.getByTestId("os-local-record")).toHaveCount(0);
-  await page.getByRole("tab", { name: "Meu celular", exact: true }).click();
-  await page.locator("#os-input").fill("41999990000");
+  await page.goto("/status-os?tel=41999990000");
+  await expect.poll(() => new URL(page.url()).searchParams.has("tel")).toBe(false);
+  await expect(page.locator("#os-input")).toHaveValue("");
+  await expect(page.getByRole("tab", { name: "Meu celular", exact: true })).toHaveCount(0);
   await page.locator("#os-consent").click();
   await page.getByRole("button", { name: "Consultar", exact: true }).click();
-  await expect(page.getByText("Não encontramos Ordens de Serviço para esse celular.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("Número de OS inválido");
+  expect(calls).toBe(0);
+  await expect(page.locator("[data-os-result]")).toHaveCount(0);
   await expect(page.getByTestId("os-local-record")).toHaveCount(0);
 });

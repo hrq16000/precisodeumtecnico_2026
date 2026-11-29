@@ -1,83 +1,109 @@
-import { test, expect, devices } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { openOsStatus } from "./support/open-os-status";
 
-/**
- * Rodada 3R — consentimento LGPD da consulta pública de OS.
- *
- * Contrato:
- *  - sem aceite, nenhuma requisição de consulta sai e nada da OS é exibido;
- *  - com aceite, a consulta é disparada;
- *  - o descarte limpa campos, query string e a autorização persistida;
- *  - vale em mobile (390px) e desktop.
+/** Consulta pública apenas por protocolo; nenhum RPC sem consentimento.
+ * Há cobertura de mobile, tablet e desktop. Todos os RPCs são simulados.
  */
-
 const VIEWPORTS = [
-  { name: "mobile", size: devices["Pixel 5"].viewport },
-  { name: "desktop", size: { width: 1280, height: 900 } },
+  { name: "mobile", size: { width: 390, height: 844 } },
+  { name: "tablet", size: { width: 768, height: 900 } },
+  { name: "desktop", size: { width: 1440, height: 900 } },
 ];
+const protocol = "OS-2026-0001";
+const result = {
+  protocol, service: "Informática", equipment: "Notebook QA",
+  city: "Curitiba", neighborhood: "Portão", status: "concluido",
+  public_note: "Serviço concluído QA", eta_date: null,
+  created_at: "2026-11-20T00:00:00Z", updated_at: "2026-11-29T00:00:00Z",
+};
+
+async function mockLookups(page: Page) {
+  const calls: string[] = [];
+  await page.route("**/rest/v1/rpc/get_service_order*", (route) => {
+    calls.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ json: [result] });
+  });
+  return calls;
+}
 
 for (const vp of VIEWPORTS) {
   test.describe(`status-os consent — ${vp.name}`, () => {
     test.use({ viewport: vp.size });
 
     test("bloqueia consulta sem aceite e não emite requisição", async ({ page }) => {
-      const lookups: string[] = [];
-      page.on("request", (r) => {
-        if (/get_service_order/.test(r.url())) lookups.push(r.url());
-      });
-
+      const calls = await mockLookups(page);
       await openOsStatus(page);
-      await page.locator("#os-consent").waitFor({ state: "visible" });
       await expect(page.locator("#os-consent")).not.toBeChecked();
-
-      await page.fill("#os-input", "OS-2026-0001");
+      await page.fill("#os-input", protocol);
       await page.getByRole("button", { name: /consultar/i }).click();
-
       await expect(page.getByRole("alert")).toContainText(/autoriza/i);
-      await page.waitForTimeout(800);
-      expect(lookups, "consulta não pode sair sem consentimento").toEqual([]);
-      // Nenhum dado da OS na tela
+      expect(calls).toEqual([]);
       await expect(page.locator("[data-os-result]")).toHaveCount(0);
+      await expect(page.getByTestId("os-local-record")).toHaveCount(0);
     });
 
-    test("libera consulta após aceite e permite descartar os dados", async ({ page }) => {
-      const lookups: string[] = [];
-      page.on("request", (r) => {
-        if (/get_service_order/.test(r.url())) lookups.push(r.url());
-      });
-
+    test("libera consulta por protocolo após aceite e permite descartar", async ({ page }) => {
+      const calls = await mockLookups(page);
       await openOsStatus(page);
-      await page.locator("#os-consent").waitFor({ state: "visible" });
       await page.locator("#os-consent").click();
       await expect(page.locator("#os-consent")).toBeChecked();
-
-      await page.fill("#os-input", "OS-2026-0001");
+      await page.fill("#os-input", protocol);
       await page.getByRole("button", { name: /consultar/i }).click();
-      await page.waitForTimeout(2500);
-      expect(lookups.length, "consulta deve ser disparada após o aceite").toBeGreaterThan(0);
-      expect(page.url()).toContain("os=OS-2026-0001");
+      await expect(page.locator("[data-os-result]")).toContainText("Serviço concluído QA");
+      expect(calls).toEqual(["/rest/v1/rpc/get_service_order_status"]);
+      await expect(page).toHaveURL(/os=OS-2026-0001/);
+      expect(await page.evaluate(() => localStorage.getItem("pdt_os_lookup_consent_v1"))).toBe("granted");
 
-      // Persistência da autorização
-      const stored = await page.evaluate(() => localStorage.getItem("pdt_os_lookup_consent_v1"));
-      expect(stored).toBe("granted");
-
-      // Descarte
       await page.getByRole("button", { name: /descartar consulta/i }).click();
       await expect(page.locator("#os-consent")).not.toBeChecked();
       await expect(page.locator("#os-input")).toHaveValue("");
-      expect(page.url()).not.toContain("os=");
-      const cleared = await page.evaluate(() => localStorage.getItem("pdt_os_lookup_consent_v1"));
-      expect(cleared).toBeNull();
+      await expect(page.locator("[data-os-result]")).toHaveCount(0);
+      await expect.poll(() => new URL(page.url()).searchParams.has("os")).toBe(false);
+      expect(await page.evaluate(() => localStorage.getItem("pdt_os_lookup_consent_v1"))).toBeNull();
     });
 
-    test("máscara de celular e aceite continuam válidos na aba por telefone", async ({ page }) => {
-      await openOsStatus(page);
-      await page.locator("#os-consent").waitFor({ state: "visible" });
-      await page.getByRole("tab", { name: /celular/i }).click();
-      await page.fill("#os-input", "5541999990000");
-      await expect(page.locator("#os-input")).toHaveValue("(41) 99999-0000");
-      await page.getByRole("button", { name: /consultar/i }).click();
-      await expect(page.getByRole("alert")).toContainText(/autoriza/i);
+    test("link legado por telefone não consulta, mesmo com aceite anterior", async ({ page }) => {
+      const calls = await mockLookups(page);
+      await page.addInitScript(() => localStorage.setItem("pdt_os_lookup_consent_v1", "granted"));
+      await openOsStatus(page, "/status-os?tel=41999990000&utm_source=qa");
+      await expect.poll(() => new URL(page.url()).searchParams.has("tel")).toBe(false);
+      expect(new URL(page.url()).searchParams.get("utm_source")).toBe("qa");
+      await expect(page.getByRole("tab", { name: /celular/i })).toHaveCount(0);
+      await expect(page.locator("#os-input")).toHaveValue("");
+      await expect(page.locator("#os-consent")).toBeChecked();
+      await page.getByRole("button", { name: "Consultar", exact: true }).click();
+      await expect(page.getByRole("alert")).toContainText("Número de OS inválido");
+      expect(calls).toEqual([]);
+      await expect(page.locator("[data-os-result]")).toHaveCount(0);
+      await expect(page.getByTestId("os-local-record")).toHaveCount(0);
     });
   });
 }
+
+test("revogação durante consulta impede reaparecimento do resultado", async ({ page }) => {
+  let release!: () => void;
+  let started!: () => void;
+  const waitForRelease = new Promise<void>((resolve) => { release = resolve; });
+  const waitForRequest = new Promise<void>((resolve) => { started = resolve; });
+  await page.route("**/rest/v1/rpc/get_service_order_status", async (route) => {
+    started();
+    await waitForRelease;
+    await route.fulfill({ json: [result] });
+  });
+  await openOsStatus(page);
+  await page.locator("#os-consent").click();
+  await page.fill("#os-input", protocol);
+  await page.getByRole("button", { name: "Consultar", exact: true }).click();
+  await waitForRequest;
+  await page.locator("#os-consent").click();
+  await expect(page.locator("#os-consent")).not.toBeChecked();
+  const response = page.waitForResponse((r) => r.url().includes("/rpc/get_service_order_status"));
+  release();
+  await (await response).finished();
+  // Aguarde a entrega da resposta e a renderização, não apenas o início HTTP.
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expect(page.getByRole("button", { name: "Consultar", exact: true })).toBeEnabled();
+  await expect(page.locator("[data-os-result]")).toHaveCount(0);
+  await expect(page.getByTestId("os-local-record")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("pdt_os_lookup_consent_v1"))).toBe("denied");
+});
