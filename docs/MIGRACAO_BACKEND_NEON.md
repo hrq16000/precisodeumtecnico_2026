@@ -149,3 +149,10 @@ A migração precisa cobrir mais do que trocar uma variável:
 - Corrigido o contrato SSR: `__root.tsx` agora fornece metadados sociais de fallback para rotas sem head próprio; `src/routes/index.tsx` define title/description/canonical/OG/Twitter específicos da home; `Index.tsx` evita duplicar imagem durante hidratação.
 - `/status-os` também recebe canonical SSR. Adicionado E2E da home com JavaScript desativado e ativado, incluindo contagem de tags e resposta JPEG.
 - O fallback do root não substitui a necessidade de head específico em rotas prioritárias; a auditoria SSR das demais rotas permanece como pendência documentada.
+
+
+## Checkpoint de validação SSR — canonical e testes | 29/11/2026
+
+- A rota `/status-os` agora emite canonical SSR para `https://precisodeumtecnico.com/status-os`, alinhado à rota alias `/status-da-ordem-de-servico`.
+- Os testes E2E sociais das rotas de OS também verificam canonical tanto sem JavaScript quanto após hidratação.
+- Ajustado o teste de metadados da home para manter template literals válidos no TypeScript. A confirmação final será feita pela nova execução da CI.

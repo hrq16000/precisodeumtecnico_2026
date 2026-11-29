@@ -18,6 +18,7 @@ for (const route of ROUTES) {
     try {
       const staticPage = await crawler.newPage();
       await staticPage.goto(route, { waitUntil: "domcontentloaded" });
+      await expect(staticPage.locator('head link[rel="canonical"]')).toHaveAttribute("href", "https://precisodeumtecnico.com/status-os");
       for (const [selector, content] of tags) {
         const meta = staticPage.locator(`head ${selector}`);
         await expect(meta).toHaveCount(1);
@@ -27,6 +28,7 @@ for (const route of ROUTES) {
       await crawler.close();
     }
     await page.goto(route, { waitUntil: "networkidle" });
+    await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute("href", "https://precisodeumtecnico.com/status-os");
     for (const [selector, content] of tags) {
       const meta = page.locator(`head ${selector}`);
       await expect(meta).toHaveCount(1);

@@ -19,7 +19,7 @@ test("home entrega metadados sociais no SSR e sem duplicidade após hidratação
     const staticPage = await crawler.newPage();
     await staticPage.goto("/", { waitUntil: "domcontentloaded" });
     for (const [selector, content] of tags) {
-      const meta = staticPage.locator(\`head \${selector}\`);
+      const meta = staticPage.locator(`head ${selector}`);
       await expect(meta).toHaveCount(1);
       await expect(meta).toHaveAttribute("content", content);
     }
@@ -30,7 +30,7 @@ test("home entrega metadados sociais no SSR e sem duplicidade após hidratação
 
   await page.goto("/", { waitUntil: "networkidle" });
   for (const [selector, content] of tags) {
-    const meta = page.locator(\`head \${selector}\`);
+    const meta = page.locator(`head ${selector}`);
     await expect(meta).toHaveCount(1);
     await expect(meta).toHaveAttribute("content", content);
   }
