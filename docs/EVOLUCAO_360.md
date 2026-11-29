@@ -206,3 +206,5 @@ Em cada micro-rodada: registrar objetivo, problema, solução e justificativa, a
 - **Validação pendente:** commit candidato e CI integral nova. A correção não está homologada até Verify, quatro shards, guard de segurança, compressão, Lighthouse desktop/localidades e checks pós-build passarem. Sem merge/deploy, alteração de banco, segredos, preços, telemetria ou regras comerciais; Lovable/fila/Max não acionados. Rollback: revert focal deste commit. 20 micro-rodadas implementadas; 0/8 macro-rodadas homologadas; R1 permanece aberta.
 
 - Errata de implementação R1.20.1: normalizada a quoting das expressões shell dos gates de isolamento server-only e Brotli; os testes continuam obrigatórios e os critérios não foram alterados.
+
+- R1.20.1: a primeira execução confirmou Brotli no HTML SSR, mas identificou que `Response(Bun.file)` usa o caminho otimizado de arquivo e não expõe o body ao wrapper de compressão no preview. O preview passou a criar a resposta estática a partir do `arrayBuffer()` do arquivo antes de negociar a codificação; gate segue exigindo Brotli tanto para HTML quanto para JavaScript, sem alterar o build de produção.

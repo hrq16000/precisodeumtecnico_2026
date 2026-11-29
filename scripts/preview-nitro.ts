@@ -75,7 +75,7 @@ Bun.serve({
         if (await file.exists()) {
           const response = request.method === "HEAD"
             ? new Response(null, { headers: { "Content-Type": file.type } })
-            : new Response(file);
+            : new Response(await file.arrayBuffer(), { headers: { "Content-Type": file.type } });
           return compressResponse(request, response);
         }
       }
