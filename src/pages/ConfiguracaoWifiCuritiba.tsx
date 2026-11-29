@@ -99,6 +99,7 @@ function openTriage() {
         source: "servicos_configuracao_wifi_curitiba",
         category: "pc",
         symptomSlug: SYMPTOM_SLUG,
+        city: "Curitiba",
       },
     }),
   );
@@ -227,6 +228,8 @@ export default function ConfiguracaoWifiCuritiba() {
               onClick={openTriage}
               data-triage-source="servicos_configuracao_wifi_curitiba"
               data-triage-category="pc"
+              data-triage-symptom={SYMPTOM_SLUG}
+              data-triage-city="Curitiba"
             >
               Iniciar triagem <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -372,6 +375,8 @@ export default function ConfiguracaoWifiCuritiba() {
               onClick={openTriage}
               data-triage-source="servicos_configuracao_wifi_curitiba_impressora"
               data-triage-category="pc"
+              data-triage-symptom={SYMPTOM_SLUG}
+              data-triage-city="Curitiba"
             >
               Descrever o problema na triagem <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -434,6 +439,8 @@ export default function ConfiguracaoWifiCuritiba() {
               onClick={openTriage}
               data-triage-source="servicos_configuracao_wifi_curitiba_final"
               data-triage-category="pc"
+              data-triage-symptom={SYMPTOM_SLUG}
+              data-triage-city="Curitiba"
             >
               Iniciar triagem agora <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
