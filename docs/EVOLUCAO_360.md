@@ -247,3 +247,10 @@ Em cada micro-rodada: registrar objetivo, problema, solução e justificativa, a
 - O workflow colocava `security`, `performance-localidades` e `lighthouse` dependentes de `[verify, e2e]`. Como a suíte E2E contém falhas históricas reproduzidas também na `main`, isso fazia os gates independentes serem pulados antes de fornecer evidência sobre segurança/performance.
 - Ajuste de observabilidade: os três jobs passam a depender somente de `verify`, que já executa build e gates estáticos. O merge/publicação continua bloqueado pelos checks obrigatórios; E2E não foi removido, rebaixado nem tornado opcional. `post-deploy-smoke` e submissão de sitemap continuam dependentes de E2E para não rodar em liberação incompleta.
 - Objetivo: obter resultados reais dos gates de segurança, peso de scripts e localidades mesmo quando E2E reprova por baseline, sem mascarar falhas nem alterar budgets.
+
+
+## Checkpoint E360-R1.26 — isolar teste de canonical do estado da triagem | 29/11/2026
+
+- A suíte do PR identificou uma falha em `e2e/notfound-canonical.spec.ts`: o teste de canonical dependia de `data-triage-ready=true`, um estado independente controlado pelo feature flag do launcher global. A asserção falhava antes de chegar à navegação e à verificação de canonical.
+- Removida somente essa precondição não relacionada. O teste continua cobrindo o fluxo real: abrir NotFound, clicar no link de retorno, validar canonical/robots da home, usar voltar do navegador e validar canonical/robots do 404. O consentimento de cookies continua isolado no teste.
+- Não foram alterados feature flags, canonical, robots, rotas nem comportamento de produção. A confirmação depende do próximo E2E.

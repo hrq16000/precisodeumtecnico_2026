@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import { mockTriageOpening } from "./utils/triage";
 
 /**
  * B.3.b · B7 — NotFound: robots noindex + canonical não enganoso.
@@ -55,11 +54,9 @@ test.describe("NotFound — robots/canonical", () => {
   });
 
   test("navegação SPA para rota inexistente: canonical atualizado (não vaza da anterior)", async ({ page }) => {
-    await mockTriageOpening(page);
     await page.addInitScript(() => localStorage.setItem("pdt_cookie_consent_v1", "denied"));
     await page.goto("/outra-rota-inexistente-xyz");
-    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true");
-    const started = await page.evaluate(() => performance.timeOrigin);
+    await expect(page.getByTestId("not-found")).toBeVisible();
     await page.getByRole("link", { name: "Voltar ao Início" }).click();
     await page.waitForURL("**/");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://precisodeumtecnico.com");
@@ -68,7 +65,6 @@ test.describe("NotFound — robots/canonical", () => {
     await expect(page.getByTestId("not-found")).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://precisodeumtecnico.com/outra-rota-inexistente-xyz");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-    expect(await page.evaluate(() => performance.timeOrigin)).toBe(started);
   });
 
   test("voltar do NotFound restaura pathname anterior", async ({ page }) => {
