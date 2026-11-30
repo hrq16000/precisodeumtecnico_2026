@@ -30,3 +30,10 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [x] Verificar recusa anônima em todos os caminhos, consentimento aprovado/negado, falhas recuperáveis e manifesto (16 testes).
 - [x] Publicar e verificar a revisão protegida: sete caminhos recusam acesso anônimo, descoberta funciona e consentimento retorna ao login com autorização preservada.
 - [x] Retirar o endpoint antigo sem proteção e encerrar o alerta: a função legada `mcp` foi excluída do backend e passou a responder 404 (`Requested function was not found`); a fonte dela já não existia no repositório.
+
+
+## Evolução visual solicitada — 30/11/2026
+
+- [x] Ler os anexos e conciliar a solicitação com a estabilização R1 e a frente visual R7/#19 existente.
+- [ ] Aprimorar animações da Home sem duplicar a #19; depende da homologação R1 e conciliação da frente visual reservada.
+- [ ] Publicar no Lovable e confirmar produção somente após os gates vigentes e a revisão elegível na main.
