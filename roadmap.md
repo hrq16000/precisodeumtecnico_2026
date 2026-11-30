@@ -175,3 +175,15 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Obter o erro completo em **Detalhes** do build Lovable e corrigir somente pelo Git. Vercel/Neon permanecem proibidos.
 
 **Estado:** R1 integrada e homologada no Git/CI; publicação do HEAD atual ainda não confirmada. Evolução visual R7 seletivamente presente na main; seguir a execução R1–R5 sem reimportar a PR #19.
+
+## Continuidade executiva — 30/11/2026 (pós-PR #26)
+
+- [x] Integrar PR #26 (launcher da triagem) em `c5d2b35bd8c886403580fd1912bc4d22bf3037b8`; CI #278 passou Verify, E2E 4/4, Lighthouse, Security e Performance localidades.
+- [ ] CI #284 para o HEAD atual da main `c5d2b35` em execução; aguardar conclusão sem iniciar outra suíte.
+- [x] Fechar PR #25 sem merge devido a conflito documental; preservar a branch e reaplicar seu delta funcional na PR #27, agora baseada na main atual.
+- [ ] PR #27: CI #285 em execução; integrar apenas após aprovação dos gates.
+- [ ] PR #23: CI #283 em execução; branch ficou documentalmente divergente após o merge #26. Não mesclar bruto; reaplicar seletivamente runtime/testes sobre a main atual após CI.
+- [ ] Lovable original: conector indisponível nesta rodada; última observação segue build malsucedido/preview desatualizado e 37 mensagens pausadas. Obter log em **Detalhes**, corrigir pelo Git, confirmar SHA/preview e publicar.
+- [ ] Não usar Vercel/Neon; checks externos de rate limit não autorizam mudar hospedagem.
+
+**Estado:** PR #26 integrada; PR #27 e PR #23 pendentes de CI/conciliação. R1 não está concluída como release enquanto a publicação do HEAD atual no Lovable não for comprovada.
