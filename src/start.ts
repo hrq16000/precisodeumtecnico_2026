@@ -1,7 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+import { getSupabaseAuthHeaders } from "@/lib/supabaseAuthHeaders";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -25,7 +25,13 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// Preserve the generated attacher's bearer contract, but do not load the
+// browser Supabase SDK until a server function is actually invoked.
+const attachDeferredSupabaseAuth = createMiddleware({ type: "function" }).client(
+  async ({ next }) => next({ headers: await getSupabaseAuthHeaders() }),
+);
+
 export const startInstance = createStart(() => ({
   requestMiddleware: [errorMiddleware, csrfMiddleware],
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachDeferredSupabaseAuth],
 }));
