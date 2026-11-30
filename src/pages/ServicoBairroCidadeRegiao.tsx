@@ -96,6 +96,7 @@ export default function ServicoBairroCidadeRegiao({ cidade, service }: Props) {
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
+    serviceType: serviceMeta.label,
     name: `${serviceMeta.label} no ${bairroData.nome}`,
     description: serviceMeta.descricaoCurta,
     provider: {
@@ -140,10 +141,11 @@ export default function ServicoBairroCidadeRegiao({ cidade, service }: Props) {
         <meta property="og:description" content={clampDescription(description)} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonical} />
-        <script type="application/ld+json">{JSON.stringify(breadcrumb)}</script>
-        <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
+      {/* JSON-LD da rota deve existir no HTML inicial, sem depender da hidratação. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c") }} />
 
       <nav aria-label="Trilha de navegação" className="container-custom max-w-5xl pt-6 text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-1">
@@ -175,7 +177,9 @@ export default function ServicoBairroCidadeRegiao({ cidade, service }: Props) {
               data-triage-category={symptom.category}
               data-triage-symptom={symptom.slug}
               data-triage-city={cidade}
+              data-triage-city-label={cidadeMeta.nome}
               data-triage-neighborhood={bairroData.slug}
+              data-triage-neighborhood-label={bairroData.nome}
             >
               {serviceMeta.callToAction} <ArrowRight className="w-4 h-4 ml-1" />
             </Button>

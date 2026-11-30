@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import StatusOrdemServico from "@/pages/StatusOrdemServico";
-import { buildSocialImageMeta } from "@/lib/seo/ogImage";
+import { staticRouteHead, STATUS_OS_SEO } from "@/lib/seo/routeSeo";
 
 export const Route = createFileRoute("/status-da-ordem-de-servico")({
-  head: () => ({
-    meta: buildSocialImageMeta("/status-os", "Status da Ordem de Serviço | Preciso de Um Técnico"),
-  }),
+  head: () => staticRouteHead(STATUS_OS_SEO),
   component: StatusOrdemServico,
 });

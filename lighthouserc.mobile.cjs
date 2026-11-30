@@ -15,7 +15,7 @@ module.exports = {
       startServerCommand: "bun run preview --port 4173",
       startServerReadyPattern: "Local:",
       numberOfRuns: 1,
-      settings: { preset: "mobile", budgets },
+      settings: { formFactor: "mobile", budgets },
     },
     assert: {
       assertions: {

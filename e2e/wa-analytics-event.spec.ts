@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import {
   completeConsoleTriage,
   mockTriageWrites,
+  mockTriageOpening,
   captureWindowOpen,
   suppressLocationPrompt,
   readOpenedWaUrl,
@@ -51,15 +52,18 @@ test.describe("WhatsApp CTA — evento analytics + utm_source", () => {
 
   test("Header CTA emite whatsapp_click com source/service e href com utm_source=whatsapp_cta", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await mockTriageOpening(page);
+    await page.goto("/?triage=1");
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 20_000 });
 
-    const cta = page.locator('a[data-wa-source="header"]').first();
+    const cta = page.locator('a[data-wa-source="header"]:visible').first();
     await expect(cta).toBeVisible();
     const href = await cta.getAttribute("href");
     expect(href).toContain("wa.me/");
     expect(decodeURIComponent(new URL(href!).searchParams.get("text") || "")).toContain("utm_source=whatsapp_cta");
 
-    await cta.click({ force: true });
+    await cta.click();
+    await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible();
 
     const evt = await page.waitForFunction(() => {
       const dl = (window as unknown as { dataLayer?: Evt[] }).dataLayer || [];
@@ -72,6 +76,7 @@ test.describe("WhatsApp CTA — evento analytics + utm_source", () => {
     assertLegacyClean(payload);
 
     // Contexto de rota vive apenas na fila local isolada.
+    await expect.poll(async () => (await page.evaluate(() => (window as unknown as { __PDT_ANALYTICS_QUEUE__?: Evt[] }).__PDT_ANALYTICS_QUEUE__ ?? [])).filter(e => e.event === "whatsapp_click").length).toBe(1);
     const local = (await page.evaluate(
       () => (window as unknown as { __PDT_ANALYTICS_QUEUE__?: Evt[] }).__PDT_ANALYTICS_QUEUE__ ?? [],
     )) as Evt[];

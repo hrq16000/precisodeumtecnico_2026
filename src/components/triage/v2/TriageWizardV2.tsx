@@ -31,6 +31,7 @@ import {
 } from "@/lib/geoPrefill";
 import { persistTriageEvent } from "@/lib/triageEventBuffer";
 import { readTriageDraft, saveTriageDraft, clearTriageDraft, mergeTriageDraft } from "@/lib/triage/draft";
+import { mergeTriageOpeningContext, type TriageDeepLinkContext } from "@/lib/triage/deepLinkContext";
 
 import { trackWhatsAppClick } from "@/lib/analytics";
 import { logWaEvent } from "@/lib/waAudit";
@@ -38,6 +39,7 @@ import { captureTriageQualification } from "@/lib/sentry";
 
 interface Props {
   source?: string;
+  initialContext?: TriageDeepLinkContext;
   onClose?: () => void;
 }
 
@@ -55,10 +57,12 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function TriageWizardV2({ source = "triagem", onClose }: Props) {
+export function TriageWizardV2({ source = "triagem", initialContext, onClose }: Props) {
   const [state, rawDispatch] = useReducer(reducerV2, undefined, () =>
-    mergeTriageDraft(makeInitialStateV2(), readTriageDraft()),
+    mergeTriageOpeningContext(mergeTriageDraft(makeInitialStateV2(), readTriageDraft()), initialContext),
   );
+  // Origem da abertura, imutável durante a revisão e o handoff.
+  const originPathRef = useRef(typeof window !== "undefined" ? window.location.pathname : "");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
@@ -145,24 +149,28 @@ export function TriageWizardV2({ source = "triagem", onClose }: Props) {
   // ---------- prefill geográfico (rota > manual persistido > GPS > IP)
   const geoPrefill = useMemo(() => readGeoPrefill(), []);
   const geoAppliedRef = useRef(false);
+  const geoAttemptedRef = useRef(false);
   useEffect(() => {
-    if (geoAppliedRef.current) return;
+    if (geoAttemptedRef.current) return;
     const nb = geoPrefill.neighborhood?.trim();
     const ct = geoPrefill.city?.trim();
     if (!nb && !ct) return;
     if (state.contact.neighborhood.trim() && (state.contact.city ?? "").trim()) return;
+    geoAttemptedRef.current = true;
+    const { contact: prefilled } = mergeTriageOpeningContext(state, { city: ct, neighborhood: nb });
+    if (prefilled.city === state.contact.city && prefilled.neighborhood === state.contact.neighborhood) return;
     geoAppliedRef.current = true;
-    if (nb && !state.contact.neighborhood.trim()) {
-      rawDispatch({ type: "SET_CONTACT", field: "neighborhood", value: nb });
+    if (prefilled.neighborhood !== state.contact.neighborhood) {
+      rawDispatch({ type: "SET_CONTACT", field: "neighborhood", value: prefilled.neighborhood });
     }
-    if (ct && !(state.contact.city ?? "").trim()) {
-      rawDispatch({ type: "SET_CONTACT", field: "city", value: ct });
+    if (prefilled.city && prefilled.city !== state.contact.city) {
+      rawDispatch({ type: "SET_CONTACT", field: "city", value: prefilled.city });
     }
     pushLocalAnalyticsEvent({
       event: "triage_geo_prefill",
       source: `${source}:geo-${geoPrefill.source}`,
-      city: geoPrefill.city,
-      neighborhood: nb,
+      city: prefilled.city,
+      neighborhood: prefilled.neighborhood || undefined,
       page_path: typeof window !== "undefined" ? window.location.pathname : undefined,
     });
   }, [geoPrefill, state.contact.neighborhood, state.contact.city, source]);
@@ -294,7 +302,7 @@ export function TriageWizardV2({ source = "triagem", onClose }: Props) {
 
     const pricing = getPricingRules(state);
     const summary = buildTriageSummary(state);
-    const message = buildWhatsAppTriageMessage(state);
+    const message = buildWhatsAppTriageMessage(state, originPathRef.current);
     const modeMap: Record<string, string> = { remoto: "bancada", visita: "visita", coleta: "coleta" };
 
     try {
@@ -359,44 +367,27 @@ export function TriageWizardV2({ source = "triagem", onClose }: Props) {
         });
       } catch { /* não bloqueia */ }
 
-      // Analytics — qualificação curta (nome, bairro, urgência, sintoma)
+      // Qualificação de analytics: apenas origem, rota e IDs de catálogo.
+      // Contato, localização digitada, respostas e mensagem ficam no atendimento.
       completedRef.current = true;
       // Funil concluído: descarta o rascunho para não reabrir com dados antigos.
       clearTriageDraft();
-      const pageUrl = typeof window !== "undefined" ? window.location.href : undefined;
-      const qualification = {
-        lead_name: state.contact.name.trim().split(" ")[0],
-        neighborhood: state.contact.neighborhood.trim(),
-        city: state.contact.city?.trim() || undefined,
-        urgency: state.urgency,
-        priority: summary.priority ? "1" : "0",
-        scheduling_preference: schedulingPreference,
-        symptom_slug: state.symptom,
-        symptom_label: summary.symptom,
-        category: state.equipment,
-        service_route: pricing?.route,
-        page_url: pageUrl,
-      };
       pushLocalAnalyticsEvent({
         event: "triage_qualification",
         source,
-        page_path: typeof window !== "undefined" ? window.location.pathname : undefined,
-        ...qualification,
+        page_path: originPathRef.current,
+        service: state.equipment,
+        completion_status: "completed",
       });
       persistTriageEvent({
         event: "triage_qualification",
         source,
-        page_path: typeof window !== "undefined" ? window.location.pathname : undefined,
-        ...qualification,
+        page_path: originPathRef.current,
       });
       captureTriageQualification({
-        firstName: qualification.lead_name,
-        neighborhood: qualification.neighborhood,
         urgency: state.urgency,
-        symptom: state.symptom,
         category: state.equipment,
         route: pricing?.route,
-        pageUrl,
       });
       pushLocalAnalyticsEvent({
         event: "triage_complete",
@@ -897,7 +888,7 @@ export function TriageWizardV2({ source = "triagem", onClose }: Props) {
                   </p>
                 )}
 
-                {geoPrefill.source !== "none" && (
+                {geoAppliedRef.current && geoPrefill.source !== "none" && (
                   <p
                     data-testid="triage-geo-confidence"
                     data-confidence={GEO_PREFILL_CONFIDENCE[geoPrefill.source]}
@@ -972,7 +963,7 @@ export function TriageWizardV2({ source = "triagem", onClose }: Props) {
               <pre
                 data-testid="triage-wa-preview-message"
                 className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-sm bg-card p-2 text-xs text-muted-foreground"
-              >{buildWhatsAppTriageMessage(state)}</pre>
+              >{buildWhatsAppTriageMessage(state, originPathRef.current)}</pre>
             </details>
 
             {schedulingPreference && (

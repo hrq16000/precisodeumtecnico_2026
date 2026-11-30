@@ -63,6 +63,8 @@ export function Logo({
         <img
           src={logoFallback}
           alt="Preciso de um Técnico"
+          width={899}
+          height={278}
           className={cn(
             "w-auto object-contain transition-[height] duration-500 ease-out motion-reduce:transition-none",
             "h-[var(--logo-h-base)] sm:h-[var(--logo-h-sm)] md:h-[var(--logo-h-md)] lg:h-[var(--logo-h-lg)]",

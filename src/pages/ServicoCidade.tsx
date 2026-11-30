@@ -37,8 +37,8 @@ export default function ServicoCidade() {
 
   // Rodada 25.1 — Bloco 0: as 3 perguntas templatizadas por cidade foram
   // removidas (só trocavam o nome). Mantemos apenas as FAQs curadas do
-  // serviço (fonte: servicesData) via SEOHead.faq — sem faqSchema manual
-  // paralelo, sem duplicidade contra o Helmet.
+  // serviço (fonte: servicesData). A rota emite o FAQPage no head nativo
+  // via cityServiceFaqHead; não duplicar o schema via SEOHead.faq.
   const serviceFaqs = serviceData.faqs;
 
 
@@ -106,7 +106,6 @@ export default function ServicoCidade() {
           areaServed: `${cityData.name}, ${cityData.state}`,
         }}
         structuredData={[localServiceSchema, offerSchema, reviewsSchema].filter(Boolean) as object[]}
-        faq={serviceFaqs}
       />
 
 

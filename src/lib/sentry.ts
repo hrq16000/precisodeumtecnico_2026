@@ -6,6 +6,7 @@
  * - Sem PII: query string removida, breadcrumbs de console filtradas.
  */
 import * as Sentry from "@sentry/react";
+import { triageQualificationTags } from "./triageTelemetry";
 
 const DSN = (import.meta.env.VITE_SENTRY_DSN as string | undefined)?.trim();
 const ENV = import.meta.env.MODE ?? "development";
@@ -92,40 +93,25 @@ export function captureHandledError(err: unknown, context?: Record<string, unkno
 
 export const SentryErrorBoundary = Sentry.ErrorBoundary;
 
-/**
- * Registra a qualificação curta da triagem (nome, bairro, urgência, sintoma)
- * como breadcrumb + tags. Sem PII sensível: o nome é reduzido ao primeiro nome
- * e nenhum telefone/e-mail é enviado.
- */
+/** Registra somente IDs categóricos conhecidos; dados do contato não pertencem ao Sentry. */
 export function captureTriageQualification(q: {
-  firstName?: string;
-  neighborhood?: string;
   urgency?: string;
-  symptom?: string;
   category?: string;
   route?: string;
-  pageUrl?: string;
 }): void {
   if (!initialized) return;
   try {
+    const safe = triageQualificationTags(q);
     Sentry.setTags({
-      triage_category: q.category ?? "unknown",
-      triage_urgency: q.urgency ?? "unknown",
-      triage_route: q.route ?? "unknown",
+      triage_category: safe.category ?? "unknown",
+      triage_urgency: safe.urgency ?? "unknown",
+      triage_route: safe.route ?? "unknown",
     });
     Sentry.addBreadcrumb({
       category: "triage",
       level: "info",
       message: "triage_qualification",
-      data: {
-        first_name: q.firstName,
-        neighborhood: q.neighborhood,
-        urgency: q.urgency,
-        symptom: q.symptom,
-        category: q.category,
-        route: q.route,
-        page_url: q.pageUrl,
-      },
+      data: safe,
     });
   } catch {
     /* noop */

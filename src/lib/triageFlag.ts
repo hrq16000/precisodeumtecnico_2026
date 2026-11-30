@@ -10,9 +10,9 @@
  * O link direto do WhatsApp sobrevive APENAS no rodapé (data-wa-keep="footer")
  * para a regra "já sou cliente / orçamento aprovado".
  */
-export function isTriageEnabled(): boolean {
+export function isTriageEnabled(readRuntime = true): boolean {
   // 1) querystring (kill-switch manual)
-  if (typeof window !== "undefined") {
+  if (readRuntime && typeof window !== "undefined") {
     const params = new URLSearchParams(window.location.search);
     const qs = params.get("triage");
     if (qs === "1") return true;

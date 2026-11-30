@@ -1,6 +1,6 @@
+import { servicosFaqs } from "@/data/servicosFaqs";
 import { Link } from "@/lib/router-compat";
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
 import { Button } from "@/components/ui/button";
 import { CTASection } from "@/components/home/CTASection";
 import { AuthoritySince } from "@/components/marketing/AuthoritySince";
@@ -17,43 +17,9 @@ import {
   ArrowRight, CheckCircle, MessageCircle, Building2, Headset
 } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { COMMERCIAL_TERMS } from "@/data/commercialTerms";
-import { PRICING, SLA } from "@/data/pricingPolicy";
-import { servicesData } from "@/data/services";
-import { buildLocalBusinessSchema } from "@/lib/schema/localBusiness";
 import { PublicPhotoBand } from "@/components/media/PublicPhotoBand";
 import { pickServicePhotos } from "@/data/publicPhotos";
 
-/**
- * FAQ de /servicos — fonte única: COMMERCIAL_TERMS + PRICING.
- * Não incluir alegações sem comprovação (guard: check-commercial-claims.ts).
- */
-const servicosFaqs = [
-  {
-    question: "Como funciona o orçamento antes do serviço?",
-    answer: COMMERCIAL_TERMS.preApprovedPolicyText,
-  },
-  {
-    question: "Quanto custa o diagnóstico?",
-    answer: `${PRICING.benchDiagnosis.description} ${PRICING.technicalVisit.description}`,
-  },
-  {
-    question: "Como funciona a coleta e entrega?",
-    answer: PRICING.pickupDelivery.description,
-  },
-  {
-    question: "Qual é o prazo de atendimento?",
-    answer: `${COMMERCIAL_TERMS.minimumQueueText} ${SLA.disclaimer}`,
-  },
-  {
-    question: "E se eu desistir depois do diagnóstico?",
-    answer: COMMERCIAL_TERMS.cancellationText,
-  },
-  {
-    question: "O valor mínimo inclui peças?",
-    answer: `Não. ${COMMERCIAL_TERMS.preApprovedBudget.minLabel} é o mínimo pré-aprovado e cobre ${COMMERCIAL_TERMS.preApprovedBudget.includes.join(", ").toLowerCase()}. Peças, componentes, materiais ou itens adicionais são informados separadamente e só seguem com sua aprovação.`,
-  },
-];
 
 /**
  * Rodada 4I-P.1 / 4I-P.1R — hub sem 404.
@@ -238,40 +204,6 @@ const whatsappLink = buildWhatsAppUrl({ service: "assistência técnica", source
 const Servicos = () => {
   return (
     <Layout>
-      <SEOHead
-        title="Assistência Técnica em Curitiba e Região"
-        description="Escolha o serviço técnico que você precisa: informática, notebooks, CFTV, elétrica, redes, ar-condicionado e mais. Orçamento informado antes da execução."
-        canonical="https://precisodeumtecnico.com/servicos"
-        breadcrumbs={[
-          { name: "Início", url: "https://precisodeumtecnico.com/" },
-          { name: "Serviços", url: "https://precisodeumtecnico.com/servicos" },
-        ]}
-        faq={servicosFaqs}
-        structuredData={[
-          buildLocalBusinessSchema({ url: "https://precisodeumtecnico.com/servicos" }),
-          {
-            "@context": "https://schema.org",
-            "@type": "OfferCatalog",
-            name: "Catálogo de serviços técnicos — Curitiba e Região",
-            url: "https://precisodeumtecnico.com/servicos",
-            itemListElement: Object.entries(servicesData)
-              .slice(0, 24)
-              .map(([slug, s], i) => ({
-                "@type": "Offer",
-                position: i + 1,
-                itemOffered: {
-                  "@type": "Service",
-                  name: s.title,
-                  description: s.description,
-                  url: `https://precisodeumtecnico.com/servicos/${slug}`,
-                  areaServed: "Curitiba e Região Metropolitana",
-                  provider: { "@type": "LocalBusiness", name: "Preciso de Um Técnico" },
-                },
-              })),
-          },
-        ]}
-      />
-
       {/* Hero */}
       <section className="relative py-16 md:py-24 hero-gradient overflow-hidden">
         <div className="absolute inset-0 hero-overlay" />

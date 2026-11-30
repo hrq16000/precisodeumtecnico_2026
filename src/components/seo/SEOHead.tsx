@@ -1,5 +1,7 @@
 import { Helmet } from "@/lib/helmet-compat";
 import { resolveOgImage } from "@/lib/seo/ogImage";
+import { resolveSeoText } from "@/lib/seo/seoText";
+export { clampTitle, clampDescription } from "@/lib/seo/seoText";
 
 /**
  * Validate and stringify a structured-data object. Catches the most common
@@ -41,33 +43,6 @@ function absoluteUrl(u: string): string {
   return `https://precisodeumtecnico.com${u.startsWith("/") ? "" : "/"}${u}`;
 }
 
-/** Limites práticos de SERP (Google trunca acima disso). */
-const TITLE_MAX = 65;
-const DESC_MAX = 160;
-
-/** Corta na última palavra inteira antes do limite, sem cortar no meio. */
-function clampAtWord(text: string, max: number): string {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (clean.length <= max) return clean;
-  const slice = clean.slice(0, max - 1);
-  const cut = slice.lastIndexOf(" ");
-  return `${(cut > max * 0.6 ? slice.slice(0, cut) : slice).replace(/[\s,;:·—-]+$/, "")}…`;
-}
-
-export function clampTitle(title: string): string {
-  return clampAtWord(title, TITLE_MAX);
-}
-
-/** Prefere terminar em fim de frase; se não houver, corta na palavra. */
-export function clampDescription(description: string): string {
-  const clean = description.replace(/\s+/g, " ").trim();
-  if (clean.length <= DESC_MAX) return clean;
-  const head = clean.slice(0, DESC_MAX);
-  const stop = Math.max(head.lastIndexOf(". "), head.lastIndexOf("! "), head.lastIndexOf("? "));
-  if (stop > DESC_MAX * 0.6) return head.slice(0, stop + 1).trim();
-  return clampAtWord(clean, DESC_MAX);
-}
-
 interface Breadcrumb { name: string; url: string; }
 interface ServiceInfo {
   name: string;
@@ -93,8 +68,6 @@ interface SEOHeadProps {
   description: string;
   canonical?: string;
   ogImage?: string;
-  /** O head da rota TanStack já emite imagem social e cartão Twitter. */
-  socialImageFromRoute?: boolean;
   type?: "website" | "article" | "service";
   schema?: object;
   /** Optional list of additional structured-data objects (FAQ, Breadcrumb, etc.) */
@@ -118,6 +91,8 @@ interface SEOHeadProps {
   };
   /** Se true, emite `<meta name="robots" content="noindex, nofollow">`. */
   noindex?: boolean;
+  /** A rota TanStack já emite metadados no SSR; Helmet mantém apenas schemas. */
+  metadataFromRoute?: boolean;
 }
 
 
@@ -126,7 +101,6 @@ export function SEOHead({
   description,
   canonical = "https://precisodeumtecnico.com",
   ogImage,
-  socialImageFromRoute = false,
   type = "website",
   schema,
   structuredData,
@@ -137,16 +111,14 @@ export function SEOHead({
   images,
   article,
   noindex = false,
+  metadataFromRoute = false,
 }: SEOHeadProps) {
 
   // Limites de SERP: título ≤ 65 e descrição ≤ 160 caracteres. As páginas
   // programáticas (serviço × cidade × bairro) geram textos longos; aqui o
   // corte é feito na fronteira de palavra/frase, preservando a unicidade —
   // o gate scripts/check-meta-uniqueness.ts falha o build se algo escapar.
-  const withBrand =
-    title.includes("Preciso de Um Técnico") ? title : `${title} | Preciso de Um Técnico`;
-  const fullTitle = withBrand.length <= TITLE_MAX ? withBrand : clampTitle(title);
-  const metaDescription = clampDescription(description);
+  const { fullTitle, metaDescription } = resolveSeoText(title, description);
   const socialImage = resolveOgImage(canonical, ogImage);
 
 
@@ -275,7 +247,14 @@ export function SEOHead({
   };
 
   const schemas = hasWebPage ? merged : [...merged, webPageSchema];
+  const schemaTags = schemas.map((s, i) => {
+    const json = safeStringify(s, i);
+    return json ? <script key={i} type="application/ld+json">{json}</script> : null;
+  });
 
+  // Rotas migradas para head() nativo não devem duplicar tags no cliente.
+  // Os schemas mantêm o contrato existente enquanto a migração é incremental.
+  if (metadataFromRoute) return <Helmet>{schemaTags}</Helmet>;
 
   return (
     <Helmet>
@@ -289,18 +268,18 @@ export function SEOHead({
       <meta property="og:type" content={type} />
       <meta property="og:url" content={canonical} />
       {/* og:image / twitter:image por rota (fonte única — ver lib/seo/ogImage). */}
-      {!socialImageFromRoute && <meta property="og:image" content={socialImage} />}
-      {!socialImageFromRoute && <meta property="og:image:width" content="1200" />}
-      {!socialImageFromRoute && <meta property="og:image:height" content="630" />}
-      {!socialImageFromRoute && <meta property="og:image:alt" content={fullTitle} />}
+      <meta property="og:image" content={socialImage} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={fullTitle} />
       <meta property="og:locale" content="pt_BR" />
       <meta property="og:site_name" content="Preciso de Um Técnico" />
 
-      {!socialImageFromRoute && <meta name="twitter:card" content="summary_large_image" />}
+      <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDescription} />
-      {!socialImageFromRoute && <meta name="twitter:image" content={socialImage} />}
-      {!socialImageFromRoute && <meta name="twitter:image:alt" content={fullTitle} />}
+      <meta name="twitter:image" content={socialImage} />
+      <meta name="twitter:image:alt" content={fullTitle} />
 
 
 
@@ -317,15 +296,7 @@ export function SEOHead({
       <meta name="geo.region" content="BR-PR" />
       <meta name="geo.placename" content="Curitiba" />
 
-      {schemas.map((s, i) => {
-        const json = safeStringify(s, i);
-        if (!json) return null;
-        return (
-          <script key={i} type="application/ld+json">
-            {json}
-          </script>
-        );
-      })}
+      {schemaTags}
     </Helmet>
   );
 }

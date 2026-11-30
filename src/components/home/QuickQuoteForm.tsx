@@ -1,5 +1,5 @@
 import { PRICING } from "@/data/pricingPolicy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TermsDialog } from "@/components/TermsDialog";
 import { TERMS_SOURCE } from "@/lib/termsSource";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,12 @@ const services = [
 
 export function QuickQuoteForm() {
   const [isLoading, setIsLoading] = useState(false);
-  const [acceptedTerms, setAcceptedTerms] = useState(() => getStoredTermsAcceptance());
+  // Keep the server and the first hydrated render identical. Restore an
+  // existing session acceptance only after hydration.
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  useEffect(() => {
+    setAcceptedTerms(getStoredTermsAcceptance());
+  }, []);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -181,15 +186,15 @@ export function QuickQuoteForm() {
                   aria-labelledby="terms-quick-label"
                 />
                 <span id="terms-quick-label" className="sr-only">Aceito os Termos de Orçamento Pré-Aprovado</span>
-                <label htmlFor="terms-quick" className="text-sm text-muted-foreground leading-tight cursor-pointer">
-                  Li e concordo com os{" "}
+                <div className="text-sm text-muted-foreground leading-tight">
+                  <label htmlFor="terms-quick" className="cursor-pointer">Li e concordo com os</label>{" "}
                   <TermsDialog
                     source={TERMS_SOURCE.quickForm}
                     onAccept={() => setAcceptedTerms(true)}
                     triggerLabel="Termos de Orçamento Pré-Aprovado"
                     triggerClassName="text-primary font-semibold hover:underline cursor-pointer"
                   />
-                </label>
+                </div>
               </div>
 
               {/* Submit Button */}

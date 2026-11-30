@@ -2,7 +2,7 @@
  * Alerta de regressão de performance por página de bairro/cidade.
  *
  * Lê os relatórios do Lighthouse CI gerados por `bun run lhci:locality`
- * (./lighthouse-reports/locality/*.json), compara com a linha de base
+ * (./lighthouse-reports/locality/*.report.json), compara com a linha de base
  * versionada em perf-baseline.json e falha (ou avisa) quando uma métrica
  * piora além da tolerância — o cenário típico após trocar imagens ou layout.
  *
@@ -36,7 +36,7 @@ function collect(): Record<string, Metrics> {
     process.exit(1);
   }
   const out: Record<string, Metrics> = {};
-  for (const file of readdirSync(DIR).filter((f) => f.endsWith(".json") && f.startsWith("lhr"))) {
+  for (const file of readdirSync(DIR).filter((f) => f.endsWith(".report.json"))) {
     const lhr = JSON.parse(readFileSync(`${DIR}/${file}`, "utf8"));
     const a = lhr.audits ?? {};
     const url = new URL(lhr.finalDisplayedUrl ?? lhr.finalUrl ?? lhr.requestedUrl).pathname;
@@ -56,7 +56,7 @@ function collect(): Record<string, Metrics> {
 const current = collect();
 const count = Object.keys(current).length;
 if (count === 0) {
-  console.error(`✗ nenhum relatório lhr*.json em ${DIR}`);
+  console.error(`✗ nenhum relatório *.report.json em ${DIR}`);
   process.exit(1);
 }
 

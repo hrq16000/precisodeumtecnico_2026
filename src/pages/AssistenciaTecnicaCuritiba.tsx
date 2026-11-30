@@ -1,7 +1,6 @@
 import { resolveOgImage } from "@/lib/seo/ogImage";
 import { Helmet } from "@/lib/helmet-compat";
 import { buildWebPageSchema } from "@/lib/seo/webPageSchema";
-import { motion } from "framer-motion";
 import { useEffect } from "react";
 import { Link } from "@/lib/router-compat";
 import {
@@ -44,7 +43,6 @@ import { AuthoritySince } from "@/components/marketing/AuthoritySince";
 import { OfferHighlight } from "@/components/marketing/OfferHighlight";
 import { buildOfferSchema } from "@/components/seo/OfferSchema";
 import { buildReviewsSchema } from "@/data/testimonials";
-import { trackWhatsAppClick } from "@/lib/analytics";
 import { buildWhatsAppUrl, buildWhatsAppUrlFromText } from "@/lib/whatsapp";
 import { SYMPTOMS } from "@/data/symptoms";
 import { sanitizeServiceSchemas } from "@/lib/schema/serviceCatalog";
@@ -58,25 +56,6 @@ const waLink = (text?: string) =>
   text
     ? buildWhatsAppUrlFromText(text)
     : buildWhatsAppUrl({ service: "assistência técnica", city: "Curitiba", sourcePage: "/assistencia-tecnica-curitiba" });
-const waClick = (source: string, service?: string) => () =>
-  trackWhatsAppClick({
-    source: `curitiba_lp_${source}`,
-    service,
-    city: "Curitiba",
-  });
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.55,
-      delay: i * 0.08,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  }),
-};
 
 const services = [
   {
@@ -403,48 +382,32 @@ export default function AssistenciaTecnicaCuritiba() {
               <span className="text-foreground">Assistência técnica em informática em Curitiba</span>
             </nav>
 
-            <motion.span
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
+            <span data-reveal
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary"
             >
               <Sparkles className="w-3.5 h-3.5" /> Atendimento em toda Curitiba
-            </motion.span>
+            </span>
 
-            <motion.h1
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              custom={1}
+            <h1 data-reveal
               className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-foreground"
             >
               Assistência Técnica em Informática{" "}
               <span className="text-primary">em Curitiba</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              custom={2}
+            <p data-reveal
               className="mt-5 text-lg text-muted-foreground max-w-2xl leading-relaxed"
             >
               Manutenção de <strong className="text-foreground">computadores e notebooks</strong>: diagnóstico, limpeza, upgrade, redes e suporte a consoles e demais eletrônicos.
               Diagnóstico rápido, peças de qualidade e serviço com garantia — atendimento direto com o técnico via WhatsApp.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              custom={3}
+            <div data-reveal
               className="mt-8 flex flex-wrap gap-3"
             >
               <Button variant="whatsapp" size="lg" asChild>
                 <a
                   href={waLink()}
-                  onClick={waClick("hero")}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-wa-source="landing-curitiba"
@@ -460,13 +423,9 @@ export default function AssistenciaTecnicaCuritiba() {
               <Button variant="outline" size="lg" asChild>
                 <a href="#servicos">Ver Serviços</a>
               </Button>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              custom={4}
+            <div data-reveal
               className="mt-8 flex flex-wrap gap-2.5 text-xs"
             >
               {["Orçamento Grátis", "Garantia de 90 dias", "Peças de Qualidade", "Atendimento Rápido"].map((b) => (
@@ -478,13 +437,10 @@ export default function AssistenciaTecnicaCuritiba() {
                   {b}
                 </span>
               ))}
-            </motion.div>
+            </div>
           </div>
 
-          <motion.aside
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          <aside data-reveal
             className="relative mx-auto w-full max-w-sm"
           >
             <div className="absolute -inset-1 bg-gradient-to-tr from-primary/30 via-accent/30 to-primary/20 blur-2xl rounded-3xl" />
@@ -511,7 +467,7 @@ export default function AssistenciaTecnicaCuritiba() {
                 ))}
               </div>
             </div>
-          </motion.aside>
+          </aside>
         </div>
       </section>
 
@@ -527,11 +483,7 @@ export default function AssistenciaTecnicaCuritiba() {
       {/* SERVICES */}
       <section id="servicos" className="py-16 md:py-24">
         <div className="container-custom">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={fadeUp}
+          <div data-reveal
             className="max-w-2xl"
           >
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
@@ -540,19 +492,14 @@ export default function AssistenciaTecnicaCuritiba() {
             <p className="mt-3 text-muted-foreground">
               Soluções completas para todos os seus dispositivos eletrônicos em Curitiba — foco em consoles e games.
             </p>
-          </motion.div>
+          </div>
 
           <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((s, i) => {
+            {services.map((s) => {
               const Icon = s.icon;
               return (
-                <motion.article
+                <article data-reveal
                   key={s.title}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-60px" }}
-                  variants={fadeUp}
-                  custom={i}
                   className="group relative rounded-2xl bg-card border border-border p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl"
                 >
                   <div className="inline-grid place-items-center w-12 h-12 rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:rotate-3">
@@ -570,7 +517,6 @@ export default function AssistenciaTecnicaCuritiba() {
                   </ul>
                   <a
                     href={waLink(`Olá! Quero um orçamento para: ${s.title}.`)}
-                    onClick={waClick("service_card", s.title)}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-wa-source="curitiba-lp-service-card"
@@ -581,7 +527,7 @@ export default function AssistenciaTecnicaCuritiba() {
                   >
                     Solicitar Orçamento <ArrowRight className="w-4 h-4" />
                   </a>
-                </motion.article>
+                </article>
               );
             })}
           </div>
@@ -591,11 +537,7 @@ export default function AssistenciaTecnicaCuritiba() {
       {/* CONSOLES SPECIALISTS */}
       <section className="py-16 md:py-24 bg-muted/30 border-y border-border">
         <div className="container-custom">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={fadeUp}
+          <div data-reveal
             className="text-center max-w-3xl mx-auto"
           >
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
@@ -605,19 +547,14 @@ export default function AssistenciaTecnicaCuritiba() {
             <p className="mt-3 text-muted-foreground">
               Mais de 5 anos de experiência com os principais consoles e placas de vídeo em Curitiba.
             </p>
-          </motion.div>
+          </div>
 
           <div className="mt-14 grid md:grid-cols-2 gap-6">
-            {consoleBrands.map((b, i) => {
+            {consoleBrands.map((b) => {
               const Icon = b.icon;
               return (
-                <motion.div
+                <div data-reveal
                   key={b.title}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-60px" }}
-                  variants={fadeUp}
-                  custom={i}
                   className="group rounded-2xl bg-card border border-border p-7 hover:border-primary/40 hover:shadow-lg transition"
                 >
                   <div className="flex items-center gap-4">
@@ -630,20 +567,16 @@ export default function AssistenciaTecnicaCuritiba() {
                   </div>
 
                   <ul className="mt-6 grid grid-cols-2 gap-2.5">
-                    {b.problems.map((p, idx) => {
+                    {b.problems.map((p) => {
                       const PI = p.icon;
                       return (
-                        <motion.li
+                        <li data-reveal
                           key={p.label}
-                          initial={{ opacity: 0, y: 10 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 0.35, delay: idx * 0.05 }}
                           className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border text-sm text-foreground/90 hover:bg-primary/10 hover:border-primary/40 transition"
                         >
                           <PI className="w-4 h-4 text-primary shrink-0" />
                           <span className="truncate">{p.label}</span>
-                        </motion.li>
+                        </li>
                       );
                     })}
                   </ul>
@@ -652,7 +585,6 @@ export default function AssistenciaTecnicaCuritiba() {
                     <Button variant="whatsapp" size="sm" asChild>
                       <a
                         href={waLink(`Olá! Quero agendar reparo de ${b.title} em Curitiba.`)}
-                        onClick={waClick("brand_card", b.title)}
                         target="_blank"
                         rel="noopener noreferrer"
                         data-wa-source="landing-curitiba"
@@ -664,7 +596,7 @@ export default function AssistenciaTecnicaCuritiba() {
                       </a>
                     </Button>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -674,11 +606,7 @@ export default function AssistenciaTecnicaCuritiba() {
       {/* DIFFERENTIALS */}
       <section className="py-16 md:py-24">
         <div className="container-custom">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
+          <div data-reveal
             className="max-w-2xl"
           >
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
@@ -687,19 +615,14 @@ export default function AssistenciaTecnicaCuritiba() {
             <p className="mt-3 text-muted-foreground">
               Atendimento profissional, transparente e direto com o técnico — sem intermediários.
             </p>
-          </motion.div>
+          </div>
 
           <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {differentials.map((d, i) => {
+            {differentials.map((d) => {
               const Icon = d.icon;
               return (
-                <motion.div
+                <div data-reveal
                   key={d.title}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-60px" }}
-                  variants={fadeUp}
-                  custom={i}
                   className="rounded-2xl p-6 bg-card border border-border hover:border-primary/40 hover:-translate-y-1 hover:shadow-lg transition"
                 >
                   <div className="grid place-items-center w-12 h-12 rounded-xl bg-primary/10 text-primary">
@@ -707,7 +630,7 @@ export default function AssistenciaTecnicaCuritiba() {
                   </div>
                   <h3 className="mt-5 font-bold text-foreground text-lg">{d.title}</h3>
                   <p className="mt-1.5 text-sm text-muted-foreground">{d.desc}</p>
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -721,11 +644,7 @@ export default function AssistenciaTecnicaCuritiba() {
         className="py-16 md:py-24 border-t border-border"
       >
         <div className="container-custom max-w-5xl">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={fadeUp}
+          <div data-reveal
             className="text-center"
           >
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary">
@@ -742,10 +661,10 @@ export default function AssistenciaTecnicaCuritiba() {
               Boqueirão, Cajuru e Portão. Toque no problema mais parecido com o seu para
               iniciar a triagem guiada.
             </p>
-          </motion.div>
+          </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SYMPTOMS.map((s, i) => {
+            {SYMPTOMS.map((s) => {
               const modeLabel =
                 s.triage.mode === "bancada"
                   ? "Reparo em bancada"
@@ -753,13 +672,8 @@ export default function AssistenciaTecnicaCuritiba() {
                     ? "Visita técnica"
                     : "Coleta e devolução";
               return (
-                <motion.article
+                <article data-reveal
                   key={s.slug}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-40px" }}
-                  variants={fadeUp}
-                  custom={i}
                   className="rounded-2xl p-6 bg-card border border-border hover:border-primary/40 hover:-translate-y-1 hover:shadow-lg transition flex flex-col"
                 >
                   <h3 className="font-bold text-foreground text-lg leading-snug">
@@ -801,6 +715,8 @@ export default function AssistenciaTecnicaCuritiba() {
                     className="mt-5"
                     data-triage-source={`curitiba_lp_problema_${s.slug}`}
                     data-triage-category={s.category}
+                    data-triage-symptom={s.slug}
+                    data-triage-city="Curitiba"
                     onClick={() => {
                       window.dispatchEvent(
                         new CustomEvent("triage:open", {
@@ -815,7 +731,7 @@ export default function AssistenciaTecnicaCuritiba() {
                   >
                     Iniciar triagem <ArrowRight className="w-4 h-4 ml-1" />
                   </Button>
-                </motion.article>
+                </article>
               );
             })}
           </div>
@@ -825,11 +741,7 @@ export default function AssistenciaTecnicaCuritiba() {
       {/* FAQ */}
       <section id="faq" className="py-16 md:py-24 bg-muted/30 border-t border-border">
         <div className="container-custom max-w-3xl">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={fadeUp}
+          <div data-reveal
             className="text-center"
           >
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary">
@@ -841,13 +753,9 @@ export default function AssistenciaTecnicaCuritiba() {
             <p className="mt-3 text-muted-foreground">
               Respostas rápidas sobre orçamento, garantia, prazos e formas de atendimento.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={fadeUp}
+          <div data-reveal
             className="mt-10"
           >
             <Accordion type="single" collapsible className="w-full">
@@ -862,18 +770,14 @@ export default function AssistenciaTecnicaCuritiba() {
                 </AccordionItem>
               ))}
             </Accordion>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* RELATED INTERNAL LINKS */}
       <section className="py-14 border-t border-border">
         <div className="container-custom">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
+          <div data-reveal
             className="max-w-2xl"
           >
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
@@ -882,7 +786,7 @@ export default function AssistenciaTecnicaCuritiba() {
             <p className="mt-2 text-muted-foreground">
               Serviços relacionados e atendimento em cidades próximas de Curitiba.
             </p>
-          </motion.div>
+          </div>
 
           <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {relatedServices.map((r) => (
@@ -923,11 +827,7 @@ export default function AssistenciaTecnicaCuritiba() {
 
       <section className="py-16 md:py-24 bg-muted/30 border-t border-border">
         <div className="container-custom max-w-4xl">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
+          <div data-reveal
             className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-accent/10 p-10 sm:p-14 text-center"
           >
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
@@ -940,7 +840,6 @@ export default function AssistenciaTecnicaCuritiba() {
               <Button variant="whatsapp" size="lg" asChild>
                 <a
                   href={waLink()}
-                  onClick={waClick("final_cta")}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-wa-source="landing-curitiba"
@@ -953,7 +852,7 @@ export default function AssistenciaTecnicaCuritiba() {
                 </a>
               </Button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </Layout>

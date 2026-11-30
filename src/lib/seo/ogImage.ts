@@ -76,17 +76,3 @@ export function resolveOgImage(canonicalOrPath: string, explicit?: string): stri
 
   return DEFAULT_OG_IMAGE;
 }
-
-/** Metadados sociais do head TanStack, disponíveis sem hidratação. */
-export function buildSocialImageMeta(path: string, alt: string) {
-  const image = resolveOgImage(path);
-  return [
-    { property: "og:image", content: image },
-    { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" },
-    { property: "og:image:alt", content: alt },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:image", content: image },
-    { name: "twitter:image:alt", content: alt },
-  ];
-}

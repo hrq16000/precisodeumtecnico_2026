@@ -19,6 +19,10 @@
 - [x] Auditar entradas genéricas, PDF/QR, consulta oficial, polling e funções atuais do banco; preservar registros e permissões.
 - [x] Oferecer comprovante local após consulta oficial vazia/indisponível sem substituir status oficial (15/15 E2E).
 
+## Ciclo Evolução 360° (29/11/2026)
+O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, sem reiniciar as rodadas históricas. E360-R1 em andamento; demais etapas planejadas. Consultar os checkpoints e os contratos antes de implementar ou publicar.
+
+
 ## Proteção da integração MCP
 
 - [x] Ativar autorização OAuth e exigir tokens verificados, preservando as ferramentas.

@@ -81,7 +81,7 @@ export function GlobalReveal() {
       animation.addEventListener("cancel", () => animations.delete(animation), { once: true });
     };
 
-    const prepare = (root: ParentNode) => {
+    const prepare = (root: ParentNode, existingContent = false) => {
       collectTargets(root).forEach((element) => {
         if (animated.has(element) || element.closest("[data-no-motion]")) return;
         if (!canAnimate || !revealObserver) {
@@ -90,7 +90,11 @@ export function GlobalReveal() {
         }
 
         const rect = element.getBoundingClientRect();
-        if (rect.top < window.innerHeight + 48 && rect.bottom > 0) {
+        if (rect.top < window.innerHeight && rect.bottom > 0 && existingContent) {
+          // Content already visible at route readiness must not flash out or
+          // postpone LCP. Newly inserted content and scroll reveals still animate.
+          animated.add(element);
+        } else if (rect.top < window.innerHeight + 48 && rect.bottom > 0) {
           animate(element);
         } else {
           revealObserver.observe(element);
@@ -111,7 +115,7 @@ export function GlobalReveal() {
       );
     }
 
-    prepare(document);
+    prepare(document, true);
 
     const mutationObserver = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
