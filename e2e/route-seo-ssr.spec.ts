@@ -26,5 +26,32 @@ for (const { path, canonicalPath, title, heading } of cases) {
     await expect(page.locator('head meta[name="description"]')).toHaveCount(1);
     await expect(page.locator('head meta[property="og:image"]')).toHaveCount(1);
     await expect(page.locator('head meta[name="twitter:image"]')).toHaveCount(1);
+    if (canonicalPath === "/status-os") {
+      // Preserve the focused #10 contract without a second metadata owner.
+      const image = "https://precisodeumtecnico.com/og/default.jpg";
+      const alt = "Status da Ordem de Serviço | Consulta pelo número da OS";
+      const social = [
+        ["property", "og:image", image],
+        ["property", "og:image:width", "1200"],
+        ["property", "og:image:height", "630"],
+        ["property", "og:image:alt", alt],
+        ["name", "twitter:card", "summary_large_image"],
+        ["name", "twitter:image", image],
+        ["name", "twitter:image:alt", alt],
+      ];
+      const rawMeta = head.match(/<meta\b[^>]*>/gi) ?? [];
+      for (const [attribute, name, value] of social) {
+        const matches = rawMeta.filter((tag) => tag.includes(`${attribute}="${name}"`));
+        expect(matches, `SSR ${name}`).toHaveLength(1);
+        expect(matches[0]).toContain(`content="${value}"`);
+        const hydrated = page.locator(`head meta[${attribute}="${name}"]`);
+        await expect(hydrated).toHaveCount(1);
+        await expect(hydrated).toHaveAttribute("content", value);
+      }
+      const asset = await request.get(new URL(image).pathname);
+      expect(asset.ok()).toBeTruthy();
+      expect(asset.headers()["content-type"]).toMatch(/^image\/jpeg/);
+      expect((await asset.body()).subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
+    }
   });
 }
