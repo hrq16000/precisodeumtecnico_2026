@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Link } from "@/lib/router-compat";
 import { Reveal } from "@/components/Reveal";
 import { MessageCircle, CheckCircle, Clock, Shield, MapPin, Users, CalendarCheck } from "lucide-react";
 import { OfferHighlight } from "@/components/marketing/OfferHighlight";
@@ -58,6 +59,15 @@ export function HeroSection() {
                 Solicitar Atendimento
               </a>
             </Button>
+          </div>
+
+          <div className="mb-4">
+            <Link
+              to="/precos-e-politicas"
+              className="inline-flex min-h-10 items-center justify-center text-sm font-medium text-primary-foreground/80 underline underline-offset-4 transition-colors hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+            >
+              Ver preços e condições
+            </Link>
           </div>
 
           {/* Oferta e condições continuam completas, sem competir com o primeiro CTA. */}

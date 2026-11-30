@@ -1,3 +1,5 @@
+import type { TriageOpenDetail } from "@/lib/triage/openDetail";
+
 /**
  * Feature flag central do TriageWizard.
  *
@@ -35,7 +37,7 @@ export function isTriageEnabled(readRuntime = true): boolean {
 }
 
 /** Dispara o TriageWizard global. Use em CTAs que antes abriam o WhatsApp. */
-export function openTriage(detail?: { source?: string; category?: string; symptomSlug?: string }) {
+export function openTriage(detail?: TriageOpenDetail) {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent("triage:open", { detail: detail ?? {} }));
 }

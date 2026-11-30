@@ -37,6 +37,8 @@ jobs:
         run: bun run check:cta-attrs
       - name: Gate — claims comerciais comprovados
         run: bun run check:claims
+      - name: Gate — preços da política comercial
+        run: bun run check:prices
       - name: Gate — preço legado (bancada R$ 90) e marcadores proibidos
         run: bun run check:legacy-price
       - name: Gate — fonte única R$ 99,99 / R$ 299,99 presente
@@ -358,7 +360,7 @@ jobs:
       - name: Gate — alt text descritivo em todas as imagens
         run: bunx tsx scripts/check-alt-text.ts
       - name: Gate — integridade de layout (sem overflow/texto cortado)
-        run: bunx playwright test e2e/layout-integrity.spec.ts --reporter=list
+        run: bun run check:layout
       - name: Gate — WhatsApp pré-preenchido (serviço, tracking e fallback de geo)
         run: bunx playwright test e2e/wa-prefill-universal.spec.ts --reporter=list
 
