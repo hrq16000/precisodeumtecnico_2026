@@ -104,3 +104,16 @@ Este registro substitui os estados antigos das PRs #9/#10/#19/#22 descritos acim
 
 ### Impedimento objetivo e próxima ação
 Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 merge and Lovable publication checkpoint” e obter o erro completo do build. Corrigir a causa pelo Git, em branch pequena, integrar na main após CI e aguardar o Lovable gerar prévia atualizada. Só então executar publicação pelo Lovable.
+
+
+## Estado conciliado após R1 — 30/11/2026
+
+- Main checkpoint anterior a esta atualização documental: `3c8d36ca3eb34d282d0e04f552d22414386463c3`.
+- PR #10 integrada em `fd6401dd24963ef5f567da9b697e4c0912e9d75d`; CI #246 passou todos os gates obrigatórios no HEAD da PR. Nenhum runtime foi alterado.
+- PR #19 encerrada sem merge como supersedida pela implementação mais atual da main. Preservar a branch antiga para histórico; não reabrir nem mesclar os 17 commits em bloco.
+- PR #13 encerrada sem merge como supersedida pela PR #21 já integrada. PR #5 encerrada sem merge; seu plano R1–R5 foi portado para `docs/EVOLUCAO_VIVA_360.md`, e o documento Emil já estava na main.
+- O editor Lovable lido nesta sessão continua mostrando pushes anteriores com **Build malsucedido** e **A prévia está desatualizada**; o conector API falha internamente e não foi possível abrir os detalhes do erro. A fila de 37 mensagens segue pausada e não foi tocada.
+- Há registro histórico de publicação anterior no projeto original, mas não há confirmação de que o HEAD atual da main esteja sincronizado/publicado. Não executar deploy com preview desatualizado. Não usar Vercel/Neon.
+
+### Próximo passo
+Obter o erro completo em **Detalhes** do último build malsucedido no editor Lovable original; corrigir a causa por micro-rodada Git; aguardar preview atualizado; confirmar o SHA; publicar no Lovable e executar smoke no domínio.
