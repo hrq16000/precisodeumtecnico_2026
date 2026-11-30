@@ -813,3 +813,16 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Nenhum deploy foi iniciado. O commit `aa0d4c9` foi recebido pelo histórico do editor e está associado a build falho/preview stale; não há SHA publicado confirmado nem smoke de produção.
 
 **Próxima ação necessária:** abrir **Detalhes** no último build malsucedido do projeto Lovable original e fornecer o log integral. Corrigir somente a causa comprovada pelo Git; não tentar contornar via Vercel nem pela fila pausada.
+
+## MICRO-RODADA — localização voluntária na Home | 30/11/2026
+
+**Base:** main `d4d4b281de066322c0bd52fb2d426aa252b88d1c`; extração seletiva da antiga PR #3, sem trazer o Hero/Index antigos.
+
+- [x] `SmartLocationPrompt` não abre automaticamente na Home; o comportamento de 5 s permanece nas demais rotas elegíveis e o blocklist atual (admin/auth/diagnostics/pricing/OS) foi preservado.
+- [x] `GeoStatusChip` virou botão acessível com foco visível, área mínima de toque e rótulo “Alterar”; dispara `home-location:open`.
+- [x] `SmartLocationPrompt` escuta o evento, preenche com localização salva ou detecção aproximada e abre o diálogo; `data-location-prompt-ready` comprova que o listener está instalado.
+- [x] E2E verifica ausência do popup automático após 5,5 s, abertura voluntária pelo chip e os fluxos GPS/manual existentes com acionamento explícito.
+- [ ] Aguardar CI integral desta PR; sem merge enquanto houver gate vermelho/pendente.
+- [ ] Depois do merge, o Lovable precisa receber o SHA e gerar preview atualizado; publicação permanece condicionada ao build saudável no projeto original.
+
+**Escopo:** somente localização na Home; não altera triagem, preços, SEO, dados, banco, infra, Vercel ou fila Lovable.
