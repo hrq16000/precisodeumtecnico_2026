@@ -249,3 +249,33 @@ Antes de cada intervenção, ler AGENTS.md, roadmap e este checkpoint mais recen
 - **Fila:** 30 mensagens pausadas. Não retomar, limpar, cancelar, reordenar ou executar em lote. Nenhuma mensagem nova foi enviada e nenhum Max Mode foi usado.
 - **Limitação operacional desta sessão:** a API Lovable `get_project` e `list_messages` falhou internamente mesmo com o projeto correto aberto. O Browser disponível permite leitura do contexto da aba, não interação/click. Por isso não foi possível acionar `Atualizar prévia` nem abrir `Detalhes`; não publicar enquanto o build estiver malsucedido.
 - **Estado de publicação:** não houve deploy. Git sync está confirmado; preview/build continua falho/desatualizado; publicação e smoke continuam não confirmados. Próxima ação necessária no editor correto: acionar somente `Atualizar prévia` (sem retomar a fila), abrir `Detalhes` do primeiro erro e então corrigir uma causa por vez. Depois CI #175, ACL runtime e merge da PR #9 permanecem obrigatórios.
+
+
+## Micro-rodada — reconciliação de ancestralidade e gate de publicação R1
+
+- **Feito:** conciliados os checkpoints paralelos: main `eb826e68df073823193bc34edafa5399f246315c`, candidata #9 `28c481ed1e2cb0aa78caf37d245969725f45d820`, 61 commits exclusivos da candidata e 5 da main; a comparação candidata→main mostrou apenas `docs/STATUS_EXECUCAO.md`, com blob idêntico nas duas pontas (`1ed0a6480bcb6db84612868ef22f225d2f175cfa`). PR aberta, mergeable=true, mergeable_state=unstable. A reconciliação desta rodada une os dois históricos na branch existente da R1, preservando todos os blobs funcionais; somente este checkpoint documental é acrescentado. Sem nova PR, sem force push.
+- **Validação:** CI [#177](https://github.com/hrq16000/precisodeumtecnico_2026/actions/runs/46335237839) no HEAD anterior estava enfileirada, assim como #175, #173, #170, #168, #166, #165, #162, #160 e #156. Nenhum resultado novo apto a liberar merge; não reexecutar em lote nem assumir causa da fila. Verificar o run do SHA resultante e conservar evidência de testes anteriores apenas para código idêntico. Verify, 4 shards E2E, security, performance-localidades, Lighthouse desktop/mobile com teto JS 358.400 B e demais gates continuam obrigatórios. Status externos Vercel reportaram falha por limite; não operar o host, nem contornar proteções de branch.
+- **ACL runtime:** consulta de estado do Lovable Cloud retornou erro interno. A verificação somente leitura está preparada abaixo; executar exclusivamente no SQL editor/banco autorizado do projeto correto, quando disponível. A ausência da função ou a negativa de EXECUTE efetivo para anon e authenticated, inclusive concessões herdadas de PUBLIC, deve ser comprovada. Se houver EXECUTE, manter HOLD e tratar em rodada específica, sem DDL por suposição. Não consultar telefones ou registros de clientes. A consulta pública por protocolo permanece como o contrato.
+- **Lovable:** get_project, list_messages e get_database_status retornaram erro interno. A abertura do editor correto por browser foi bloqueada por política de acesso; não tentar contornar. Última evidência visual documentada permanece histórica (Git conectado/em sincronia, preview desatualizado/build falho, 30 mensagens pausadas). Nenhuma tentativa de retomar fila, disparar agente/Max, alterar dados ou publicar. O primeiro erro real de build e a ACL continuam sem acesso.
+- **R7:** #19 HEAD `ec6484d59625cd483c4d65f8c0b5d63aad30f978` preservada, empilhada na R1; mergeable=false no retorno consultado. Não integrar automaticamente. Reconciliar depois da homologação R1.
+- **Pendente:** nova CI agregada, confirmação de ACL runtime, merge #9 na main, atualização isolada do preview (sem fila), prova de build verde e SHA, publicação pelo Lovable e smoke público. R1 aberta; 0/8 macro-rodadas integralmente homologadas. R2–R8 permanecem no roadmap existente, sem reconstrução. A documentação desta micro-rodada é alteração candidata; não equivale à publicação do produto.
+
+### SQL de inspeção (não executado)
+
+```sql
+WITH alvo AS (
+  SELECT to_regprocedure('public.get_service_orders_by_phone(text)') AS oid
+)
+SELECT alvo.oid IS NOT NULL AS existe,
+       p.prosecdef AS security_definer,
+       CASE WHEN p.oid IS NULL THEN NULL
+            ELSE has_function_privilege('anon', p.oid, 'EXECUTE') END AS anon_execute,
+       CASE WHEN p.oid IS NULL THEN NULL
+            ELSE has_function_privilege('authenticated', p.oid, 'EXECUTE') END AS authenticated_execute,
+       CASE WHEN p.oid IS NULL THEN NULL ELSE EXISTS (
+         SELECT 1
+         FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
+         WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'
+       ) END AS public_execute
+FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
+```
