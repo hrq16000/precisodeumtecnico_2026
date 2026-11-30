@@ -813,3 +813,31 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Nenhum deploy foi iniciado. O commit `aa0d4c9` foi recebido pelo histórico do editor e está associado a build falho/preview stale; não há SHA publicado confirmado nem smoke de produção.
 
 **Próxima ação necessária:** abrir **Detalhes** no último build malsucedido do projeto Lovable original e fornecer o log integral. Corrigir somente a causa comprovada pelo Git; não tentar contornar via Vercel nem pela fila pausada.
+
+## Micro-rodada — robustez de abertura da triagem — 30/11/2026
+
+### Evidência e diagnóstico
+- Main de referência: `d4d4b281de066322c0bd52fb2d426aa252b88d1c`.
+- O CI #250 / run `46490731920` registrou falhas E2E no shard 4: `triage-portal-button`, `triage-events-lifecycle` e `triage-qualification-analytics` não encontraram o diálogo após os cliques.
+- A mesma suíte havia passado no run `46488362224` (shard 4), incluindo os três cenários.
+- O blob de `src/components/triage/GlobalTriageLauncher.tsx` era idêntico nas duas execuções (`76ac739e0af2465633b6b788935bc24a8be934fe`). Portanto, não foi atribuída uma regressão de runtime ao R1 ou ao merge #10.
+- O trace do run `46490731920` confirma que o botão marcado recebeu o clique, mas o estado do diálogo não abriu. A causa exata do comportamento intermitente ainda não foi isolada.
+
+### Correção proposta em branch
+- Branch: `fix/triage-launcher-direct-open-20261130`.
+- Commit de código: `86b5646bb6d2379cdb80074d63b4539a6452dbc6`.
+- O launcher agora usa `openFresh` diretamente no caminho de clique delegado, evitando o round-trip interno por `CustomEvent` nesse caminho.
+- O contrato público `triage:open` permanece ativo para eventos disparados por outros componentes.
+- Nenhuma regra comercial, rota, dado, integração, feature flag, schema ou dependência foi alterada.
+- A alteração ainda não está na `main`; aguarda revisão do diff e CI próprio da PR.
+
+### Gates e publicação
+- Não declarar a correção aprovada antes do CI da branch/PR.
+- Não alterar nem limpar a fila antiga de 37 mensagens do Lovable.
+- O projeto Lovable original continua com builds malsucedidos e prévia desatualizada; o conector API segue falhando internamente e o detalhe do erro ainda não está acessível nesta sessão.
+- Nenhuma publicação foi iniciada. Não usar Vercel/Neon.
+
+### Próximo passo
+1. Abrir PR da branch e acompanhar o CI.
+2. Se o CI passar, integrar a micro-rodada e confirmar a recepção do SHA no Lovable.
+3. Obter o log do build Lovable pelo botão **Detalhes**, corrigir apenas a causa comprovada e só então atualizar preview/publicar.
