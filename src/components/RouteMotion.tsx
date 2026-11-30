@@ -17,7 +17,7 @@ export function RouteMotion() {
       !main ||
       reduced.matches ||
       !("animate" in HTMLElement.prototype) ||
-      main.querySelector("[data-cinema-hero]")
+      location.pathname === "/"
     ) {
       return;
     }
