@@ -7,14 +7,17 @@ if (!["localhost", "127.0.0.1"].includes(base.hostname) || base.protocol !== "ht
   throw new Error("Mobile LCP diagnostic accepts only the local HTTP preview.");
 }
 const paths = ["/assistencia-tecnica-curitiba", "/servicos/reparo-smart-tv-curitiba"];
-const network = { latency: 150, downloadThroughput: 1_600_000 / 8, uploadThroughput: 750_000 / 8 };
+// DevTools mobile throttle aligned to Lighthouse mobile RTT/throughput (not Lantern simulation).
+const network = { latency: 150, downloadThroughput: 1_474_560 / 8, uploadThroughput: 675_000 / 8 };
+const viewport = { width: 412, height: 823, deviceScaleFactor: 1.75 };
+const observationWindowMs = 6_000;
 const browser = await chromium.launch({ headless: true });
 let failures = 0;
 try {
   for (const path of paths) {
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 2,
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: viewport.deviceScaleFactor,
       isMobile: true,
       hasTouch: true,
     });
@@ -51,6 +54,9 @@ try {
               loadTime: Math.round(entry.loadTime ?? 0),
               size: entry.size ?? 0,
               tag: el?.tagName ?? null,
+              classes: el ? Array.from(el.classList).slice(0, 8) : [],
+              parentTag: el?.parentElement?.tagName ?? null,
+              parentClasses: el?.parentElement ? Array.from(el.parentElement.classList).slice(0, 6) : [],
               insideMain: !!el?.closest("main"),
               // No textContent, HTML, query strings, IDs or private details.
               resource: url?.origin === location.origin ? url.pathname : null,
@@ -62,12 +68,10 @@ try {
         waitUntil: "domcontentloaded", timeout: 30_000,
       });
       if (!response?.ok()) throw new Error("Preview returned non-success status.");
-      await page.waitForFunction(() =>
-        ((window as Window & { __pdtLocalLcp?: unknown[] }).__pdtLocalLcp?.length ?? 0) > 0,
-        undefined, { timeout: 15_000 },
-      );
-      // Fixed observation window; no clicks or scroll that end LCP collection.
-      await page.waitForTimeout(2500);
+      // Observe a fixed window from navigation completion. The previous
+      // 2.5s-after-first-LCP window could stop before a later, larger candidate.
+      // No clicks or scroll: keep the browser eligible for final LCP entries.
+      await page.waitForTimeout(observationWindowMs);
       const report = await page.evaluate(() => {
         const lcp = (window as Window & { __pdtLocalLcp?: unknown[] }).__pdtLocalLcp ?? [];
         const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
@@ -84,12 +88,15 @@ try {
           }));
         return {
           lcp,
+          observationWindowMs,
+          viewport: { width: window.innerWidth, height: window.innerHeight },
           fcp: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0),
           ttfb: Math.round(navigation?.responseStart ?? 0),
           documentBytes: navigation?.transferSize ?? 0,
           resources,
         };
       });
+      if (!report.lcp.length) throw new Error("No LCP entries observed in fixed window");
       console.log("[pdt-mobile-profile] " + JSON.stringify({ path, network, cpuRate: 4, ...report }));
     } catch (error) {
       failures += 1;
