@@ -1000,7 +1000,7 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 
 ### Reconciliação da MICRO-RODADA 2 com a main atual — 30/11/2026
 
-- A branch da PR #23 será reconciliada com a main `c5d2b35bd8c886403580fd1912bc4d22bf3037b8` por commit de merge com duas linhas parentais; o HEAD original `f0e191a397c3895f1efcb1169bbe6044d35bcc94` será preservado como segundo parent.
+- A branch da PR #23 foi reconciliada com a main `c5d2b35bd8c886403580fd1912bc4d22bf3037b8` pelo commit `bb75cc75d1186e4809fdae7799a5e8984906ce77`, com duas linhas parentais; o HEAD original `f0e191a397c3895f1efcb1169bbe6044d35bcc94` foi preservado como segundo parent.
 - As alterações funcionais/testes da PR serão reaplicadas sobre a árvore atual da main. As correções posteriores do `GlobalTriageLauncher` e os registros main-only serão preservados; sem force-push ou sobrescrita de commits.
 - CI pré-reconciliação #283 (`46502821976`) no SHA original: Verify, E2E shards 1/3/4, Lighthouse, Security e Performance localidades aprovados; shard 2 ainda em execução na consulta. A CI do HEAD reconciliado deverá concluir integralmente antes de qualquer merge.
 - `bun run lint` permanece sem aprovação: o histórico registra falha global na baseline preexistente de formatação do repositório. O gate não foi mascarado nem substituído por formatação global; não declarar esse item aprovado.
@@ -1008,3 +1008,12 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Medição: não há export atual de eventos nem `FUNNEL_EVENTS_URL` acessível. O relatório histórico zerado não é baseline válida; nenhuma variação de conversão foi inventada. `bySource` fica pronto para dados reais por superfície.
 - Lovable: o projeto original continua sem confirmação de sincronização/preview do novo SHA; as chamadas de leitura do conector retornaram erro interno. Nenhum deploy foi iniciado. Não usar Vercel/Neon nem tocar a fila pausada.
 - Próximo passo: aguardar CI integral do HEAD reconciliado, corrigir apenas falhas introduzidas, confirmar SHA e preview no Lovable original; publicar somente após os gates e a confirmação visual.
+
+### Resultado da CI pré-reconciliação e revalidação necessária — 30/11/2026
+
+- CI #283 (`46502821976`) concluiu SUCCESS no SHA original `f0e191a397c3895f1efcb1169bbe6044d35bcc94`: Verify, quatro shards E2E, Lighthouse, Security e Performance localidades aprovados. Esse resultado valida o SHA original, não o commit de merge `bb75cc75`.
+- A atualização da ref por API não iniciou novo workflow para o SHA reconciliado. Abrir uma PR sucessora a partir do commit `bb75cc75` para disparar a CI de `pull_request`; manter a PR #23 como histórico supersedido, sem perder a branch/commits.
+- Não mesclar nem publicar até a CI do SHA reconciliado concluir integralmente. `bun run lint` global continua sem aprovação por falhas de formatação preexistentes documentadas; não foi mascarado.
+- A chamada `buildReviewLink()` existente cria um link `/avaliar` exibido ao cliente em `/status-os`; não há envio outbound WhatsApp empresa → cliente nem handler de conclusão da O.S. identificado. Manter como pendência explícita.
+- A fonte real de eventos de conversão continua indisponível; não produzir comparação pré/pós com o JSON histórico zerado.
+- Lovable original ainda sem SHA/preview confirmado; sem deploy.
