@@ -83,7 +83,7 @@ test("mantém a entrada de movimento na navegação SPA e o retorno seguro à Ho
   expect(await page.evaluate(() => (window as typeof window & { __routeAnimations?: number }).__routeAnimations ?? 0)).toBe(0);
   await page.getByRole("link", { name: "Preços", exact: true }).first().click();
 
-  await expect(page).toHaveURL(/\\/precos$/);
+  await expect(page).toHaveURL(/\/precos$/);
   await expect.poll(() => page.evaluate(() =>
     (window as typeof window & { __routeAnimations?: number }).__routeAnimations ?? 0,
   )).toBe(1);
