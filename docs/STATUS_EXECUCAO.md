@@ -629,3 +629,33 @@ FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 - **Pendência imediata:** recuperar leitura do projeto Lovable correto; verificar se a main `a416b59f` sincronizou; se ainda não, reconciliar sem duplicar commits; validar preview; publicar via Lovable apenas após confirmação do estado e gate; depois smoke no domínio oficial e atualizar evidências.
 - **Feito nesta retomada:** conferência da PR #9 fechada/merged; conferência do merge SHA e main; atualização do checkpoint compartilhado.
 - **Próximo marco:** sincronização Lovable → preview → publicação → smoke. Estimativa: 1–2 micro-rodadas, condicionada à disponibilidade do conector e ao estado do editor.
+
+
+## Continuidade Git → Lovable — checkpoint 30/11/2026 15:33 BRT
+
+### Estado consolidado
+- Repositório oficial: `hrq16000/precisodeumtecnico_2026`; projeto pioneiro Preciso de um Técnico; domínio `https://precisodeumtecnico.com`.
+- PR #9 está **MERGED** em 30/11/2026 18:13 UTC. Merge commit de código: `a416b59f3ed06deacf9b642a80b1c47664b72f0d`.
+- HEAD da candidata integrada: `57bc65f9047b61f2937bca3c53446f0da66f2a39`.
+- CI #240 / run `46479607026` concluiu **success**, com 8/8 jobs obrigatórios: Verify, E2E shards 1–4, Lighthouse, Security e Performance localidades. O run foi executado no HEAD da PR antes do merge.
+- Main foi atualizada depois por commits documentais; HEAD observado no início deste checkpoint: `d99bd65cfc32c7f13806723bf87dd7a52d2fe3cc`. Não confundir o merge SHA de código com o HEAD atual que contém os registros documentais.
+- Nenhum gate foi relaxado. Vercel/Neon permanecem fora do escopo e não foram usados.
+
+### Lovable — sincronização/publicação ainda pendentes
+- Projeto original: `2b500118-071b-4717-8af5-0a679643d5ee`; branch conectada documentada: `main`.
+- Repetidas chamadas a `get_project`, `get_me` e `list_workspaces` retornaram erro interno do conector Lovable nesta sessão.
+- Não foi possível ler `latest_commit_sha`, `preview_url`, `is_published` nem `published_url`. Portanto, **não declarar sincronização, preview ou publicação confirmadas**.
+- Não foi disparado `deploy_project`: sem confirmar que o projeto original recebeu o HEAD atual, publicar poderia promover uma versão desatualizada.
+- Próxima ação assim que o conector responder: ler o projeto original; confirmar SHA da main (ou SHA posterior legítimo) e preview; então publicar pelo próprio Lovable e verificar URL/estado final.
+
+### Frentes paralelas após R1
+- PR #19 / R7: branch `feat/r7-cinematic-motion-20261129`, HEAD `fb47d55d929fb6b5e6bc09370698f57b7ad29738`. Comparação com main: **17 commits à frente, 59 atrás, divergida**, 23 caminhos afetados. Não fazer merge bruto. Reconciliar por deltas exclusivos, preservando a Home já integrada e a R1.
+- PR #10: branch `fix/status-os-social-r20-20261129`, 3 commits à frente e 52 atrás; delta de teste em `e2e/route-seo-ssr.spec.ts`. Reavaliar e reaplicar somente se o teste ainda agregar cobertura ausente na main.
+- PR #22: correção `:hover:not(:focus-within)` já está no HEAD R1 integrado; PR não deve ser mesclada novamente.
+- R1 encerrada no Git; publicação ainda não encerrada.
+
+### Próximo checkpoint
+1. Confirmar SHA recebido pelo projeto Lovable original.
+2. Atualizar preview e publicar no Lovable; confirmar `is_published` e domínio.
+3. Registrar smoke pós-publicação.
+4. Retomar R7 com integração seletiva a partir da main atual, sem duplicidade nem regressão.

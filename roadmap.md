@@ -95,3 +95,18 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Confirmar sincronização do SHA da main no projeto Lovable original.
 - [ ] Confirmar preview atualizado, publicar pelo Lovable e executar smoke no domínio oficial.
 - [ ] Medir LCP real móvel após visitas suficientes.
+
+
+## Atualização conciliada — R1 Git concluída / Lovable pendente — 30/11/2026
+
+- [x] PR #9 integrada à main em `a416b59f3ed06deacf9b642a80b1c47664b72f0d`.
+- [x] CI #240 verde no HEAD integrado: Verify, E2E 4/4, Lighthouse, Security e Performance localidades (8/8).
+- [x] Correções de auth SSR, foco/hover acessível, navegação E2E e entrega responsiva da logo incluídas.
+- [ ] Confirmar no projeto Lovable original `2b500118-071b-4717-8af5-0a679643d5ee` o SHA recebido da branch `main`.
+- [ ] Confirmar preview, publicar pelo Lovable e confirmar o domínio `precisodeumtecnico.com`.
+- [ ] Smoke pós-publicação e registro de evidências.
+- [ ] R7/#19: reconciliar 17 commits exclusivos contra 59 commits de divergência; não mesclar branch integralmente.
+- [ ] PR #10: avaliar teste SSR/social residual e reaplicar somente se ausente.
+- [x] PR #22: correção de foco já absorvida pela R1; não duplicar.
+
+**Regra:** merge Git não é publicação. A etapa Lovable só fecha após SHA confirmado, preview atualizado, publicação concluída e domínio verificado.

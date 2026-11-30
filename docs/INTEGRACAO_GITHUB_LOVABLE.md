@@ -56,3 +56,38 @@ Esta reconciliação não altera banco de dados, secrets, domínio ou publicaç�
 7. Publicar somente após homologação e autorização, confirmando a URL e o resultado real.
 
 **Regra de encerramento:** a sincronização só está confirmada quando o SHA da `main` coincide com o SHA mostrado pelo projeto Lovable. A publicação só está confirmada após a verificação real do site publicado.
+
+
+---
+
+## Atualização de estado — 30/11/2026 (posterior ao fechamento R1)
+
+Este registro substitui os estados antigos das PRs #9/#10/#19/#22 descritos acima quando houver conflito.
+
+### Fonte de verdade Git
+- PR #9: **MERGED** em 30/11/2026 18:13 UTC.
+- Merge commit de código: `a416b59f3ed06deacf9b642a80b1c47664b72f0d`.
+- HEAD da PR #9: `57bc65f9047b61f2937bca3c53446f0da66f2a39`.
+- CI #240 (`46479607026`) no HEAD da PR: 8/8 gates aprovados — Verify, quatro shards E2E, Lighthouse, Security e Performance localidades.
+- HEAD documental posterior observado na main: `d99bd65cfc32c7f13806723bf87dd7a52d2fe3cc`.
+- O merge não prova que o Lovable recebeu o commit nem que a publicação ocorreu.
+
+### Projeto Lovable original
+- ID: `2b500118-071b-4717-8af5-0a679643d5ee`.
+- Branch: `main`.
+- URL de produção esperada: `https://precisodeumtecnico.com`.
+- As chamadas de leitura do projeto e workspaces retornaram erro interno do conector durante esta sessão. SHA sincronizado, preview e estado publicado não puderam ser observados.
+- Não chamar publicação enquanto o SHA do projeto não puder ser confirmado; não criar projeto alternativo, não alterar o código pelo agente Lovable e não usar Vercel/Neon.
+- Ao recuperar o conector: confirmar SHA igual ao HEAD atual da main (ou posterior commit legítimo do Lovable), conferir preview, publicar no projeto original e confirmar estado/URL.
+
+### PRs paralelas
+- PR #19/R7: branch divergida, 17 commits à frente e 59 atrás da main, com 23 caminhos afetados. Requer conciliação seletiva; não merge bruto nem force-push. Preservar a Home já integrada na R1.
+- PR #10: 3 commits à frente e 52 atrás; único arquivo divergente é `e2e/route-seo-ssr.spec.ts`. Verificar se o teste residual ainda agrega antes de reaplicar sobre main.
+- PR #22: sua correção de foco foi incorporada à candidata R1 e já está na main. Não duplicar.
+- PR #9: encerrada por merge; não reabrir.
+
+### Sequência
+1. Confirmar SHA e preview no projeto Lovable original.
+2. Publicar pelo Lovable e verificar domínio.
+3. Smoke pós-publicação e documentação.
+4. Retomar a conciliação seletiva R7/#19.
