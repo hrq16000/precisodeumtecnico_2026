@@ -190,3 +190,15 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Medir variação de cliques por data-wa-source usando export real e mesma janela temporal.
 
 **PODE — próxima rodada:** sintomas de outras verticais; combobox no QuickQuoteForm; unificação de queries Supabase; foto no Hero; marquee de marcas; timing do modal de localização; remodelação completa.
+
+
+## MICRO-RODADA 2 — validação e correções CI | 30/11/2026
+
+- [x] Corrigir handoff dos cards da Home: contexto validado e persistido com import lazy; emitir o contrato público `triage:open` sem trocar a rota.
+- [x] Remover aliases `servico`/`service` antigos quando um card define o próprio problema; cobrir o caso no E2E.
+- [x] Corrigir semântica de taxa: sem views = `n/d`, não 0%.
+- [x] Remover da PR o gate global de lint recém-introduzido, pois `eslint .` falha na baseline preexistente em centenas de arquivos; preservar os gates existentes e os gates `check:prices`/`check:layout`.
+- [x] Fechar PR #24 sem merge: chamada direta `openFresh` não emite `triage:open` e quebrou 16 testes de contrato; branch preservada.
+- [ ] Aguardar CI `46499448362` no HEAD `fc593350`; não mergear com gate vermelho/pendente.
+- [ ] Decidir política de draft existente ao escolher novo sintoma na Home; alinhar os emissores de `source` com `data-wa-source` antes de declarar breakdown plenamente fiel.
+- [ ] Resolver build/preview/publicação Lovable no projeto original; sem Vercel/Neon e sem retomar a fila de 37 mensagens.
