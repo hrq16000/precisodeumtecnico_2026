@@ -95,6 +95,7 @@ export default function StatusOrdemServico() {
   const [copied, setCopied] = useState(false);
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [consent, setConsentState] = useState(false);
+  const [lookupReady, setLookupReady] = useState(false);
   const [consentMissing, setConsentMissing] = useState(false);
   const slowTimer = useRef<number | null>(null);
   // Revogar/descartar invalida consultas em voo e polling anterior.
@@ -136,6 +137,9 @@ export default function StatusOrdemServico() {
       setConsentState(granted);
     } catch {
       /* storage indisponível — decisão vale só nesta sessão */
+    } finally {
+      // Evita interações com o HTML SSR antes dos handlers e do consentimento.
+      setLookupReady(true);
     }
   }, [lookupGuard]);
 
@@ -396,6 +400,7 @@ export default function StatusOrdemServico() {
               </label>
               <Input
                 id="os-input"
+                disabled={!lookupReady}
                 value={protocol}
                 onChange={(e) => setProtocol(e.target.value)}
                 inputMode="text"
@@ -404,7 +409,7 @@ export default function StatusOrdemServico() {
                 autoComplete="off"
                 className="h-12 text-base"
               />
-              <Button type="submit" size="lg" className="h-12 min-w-[10rem]" disabled={loading}>
+              <Button type="submit" size="lg" className="h-12 min-w-[10rem]" disabled={!lookupReady || loading}>
                 <Search className="w-4 h-4 mr-2" />
                 {loading ? "Consultando..." : "Consultar"}
               </Button>
@@ -416,6 +421,7 @@ export default function StatusOrdemServico() {
               <div className="flex items-start gap-3">
                 <Checkbox
                   id="os-consent"
+                  disabled={!lookupReady}
                   checked={consent}
                   onCheckedChange={(v) => setConsent(v === true)}
                   aria-describedby="os-consent-text"
