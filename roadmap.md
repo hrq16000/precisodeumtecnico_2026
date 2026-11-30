@@ -163,3 +163,15 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] R1 só encerra após publicação Lovable e smoke do domínio; R1 Git/CI já aprovada.
 
 **Contagem:** 1/8 com gates Git/CI completos; 0/8 ciclos completos com publicação confirmada.
+
+
+## Conciliação seletiva — 30/11/2026
+
+- [x] PR #10 integrada em `fd6401dd24963ef5f567da9b697e4c0912e9d75d`; CI #246 aprovou Verify, E2E 4/4, Lighthouse, Security e Performance localidades. O delta é teste SSR/social de `/status-os`, sem runtime.
+- [x] PR #19 fechada como supersedida, sem merge bruto. A main já contém versões mais atuais de CSS cinematográfico, GlobalReveal, RouteMotion, Home, busca inteligente, reduced-motion e testes; a branch/commits originais foram preservados.
+- [x] PR #13 fechada como supersedida pela PR #21 integrada (`328f32baf46d9285be18c5275d1ded785aee6498`); `SLA.shortLabel` e a micro-rodada atual da Home já estão na main.
+- [x] PR #5 fechada como supersedida; o documento Emil já tinha blob idêntico na main e o plano R1–R5 foi preservado em `docs/EVOLUCAO_VIVA_360.md`.
+- [ ] Confirmar build/preview do Lovable original, SHA sincronizado, publicação da main atual e smoke do domínio. A última evidência disponível mostra build malsucedido e preview desatualizado; fila antiga de 37 mensagens permanece pausada e intocada.
+- [ ] Obter o erro completo em **Detalhes** do build Lovable e corrigir somente pelo Git. Vercel/Neon permanecem proibidos.
+
+**Estado:** R1 integrada e homologada no Git/CI; publicação do HEAD atual ainda não confirmada. Evolução visual R7 seletivamente presente na main; seguir a execução R1–R5 sem reimportar a PR #19.
