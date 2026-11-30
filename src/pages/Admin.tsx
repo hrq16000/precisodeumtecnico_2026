@@ -57,6 +57,7 @@ import { WABypassLog } from "@/components/admin/WABypassLog";
 import { AdminBypassSummary } from "@/components/admin/AdminBypassSummary";
 import { WAClicksDashboard } from "@/components/admin/WAClicksDashboard";
 import { ReviewsModeration } from "@/components/admin/ReviewsModeration";
+import { usePrivateTriageMedia } from "@/hooks/usePrivateTriageMedia";
 
 interface Lead {
   id: string;
@@ -86,8 +87,6 @@ interface Lead {
   terms_accepted_at: string | null;
   source: string | null;
 }
-
-const BUCKET = "triage-media";
 
 function formatTicket(min: number | null, max: number | null) {
   if (!min && !max) return null;
@@ -145,7 +144,8 @@ export default function Admin() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [selected, setSelected] = useState<Lead | null>(null);
-  const [signedMedia, setSignedMedia] = useState<{ url: string; path: string; isVideo: boolean }[]>([]);
+  const mediaPaths = useMemo(() => (selected?.media_urls ?? []).filter(Boolean), [selected]);
+  const { media: privateMedia, loading: mediaLoading, error: mediaError } = usePrivateTriageMedia(mediaPaths);
   const { user, isAdmin, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -242,23 +242,8 @@ export default function Admin() {
     else { toast({ title: "Lead excluído" }); fetchLeads(); }
   };
 
-  const openLead = async (lead: Lead) => {
+  const openLead = (lead: Lead) => {
     setSelected(lead);
-    setSignedMedia([]);
-    const paths = (lead.media_urls || []).filter(Boolean);
-    if (!paths.length) return;
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 60);
-    if (error) {
-      toast({ variant: "destructive", title: "Erro ao gerar mídias", description: error.message });
-      return;
-    }
-    setSignedMedia(
-      (data || []).map((d, i) => ({
-        url: d.signedUrl ?? "",
-        path: paths[i],
-        isVideo: /\.(mp4|mov|webm|m4v)$/i.test(paths[i]),
-      }))
-    );
   };
 
   const getStatusBadge = (status: string) => {
@@ -525,12 +510,16 @@ export default function Admin() {
                 </section>
 
                 <section className="border-t pt-4">
-                  <h3 className="font-semibold mb-2">Mídias ({signedMedia.length})</h3>
-                  {signedMedia.length === 0 ? (
+                  <h3 className="font-semibold mb-2">Mídias ({privateMedia.length})</h3>
+                  {mediaLoading ? (
+                    <Loader2 aria-label="Carregando mídias" className="h-5 w-5 animate-spin text-primary" />
+                  ) : mediaError ? (
+                    <p role="alert" className="text-sm text-destructive">{mediaError}</p>
+                  ) : privateMedia.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Sem mídias anexadas.</p>
                   ) : (
                     <div className="grid grid-cols-2 gap-3">
-                      {signedMedia.map((m) => (
+                      {privateMedia.map((m) => (
                         <a key={m.path} href={m.url} target="_blank" rel="noopener noreferrer" className="block rounded-md overflow-hidden border bg-muted">
                           {m.isVideo ? (
                             <video src={m.url} controls className="w-full h-40 object-cover" />

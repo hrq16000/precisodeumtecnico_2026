@@ -1,5 +1,10 @@
 # Roadmap
 
+## Segurança das mídias administrativas — dois achados selecionados
+
+- [x] Substituir links assinados de leads e auditoria por busca autenticada com verificação administrativa no servidor a cada pedido e sem cache.
+- [x] Validar revogação, limpeza das prévias e ambos os caminhos (9 testes + navegador com conta temporária); atualizar somente os dois achados selecionados.
+
 - [x] Ampliar o sistema global de animações para todas as rotas, inclusive conteúdo dinâmico.
 - [x] Intensificar entradas de seções, cartões, navegação, rodapé e transições de rota com estilo marcante.
 - [x] Preservar `prefers-reduced-motion`, foco, leitura, LCP/CLS e fluxos existentes.
@@ -35,5 +40,6 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 ## Evolução visual solicitada — 30/11/2026
 
 - [x] Ler os anexos e conciliar a solicitação com a estabilização R1 e a frente visual R7/#19 existente.
+- [x] Reconciliar o novo anexo de 06:09 UTC: main/local `dd0ddd5`, R1 `9942737` com CI enfileirada e R7 com 23 arquivos reservados; registrar a correção de segurança exclusiva da main antes de qualquer integração.
 - [ ] Aprimorar animações da Home sem duplicar a #19; depende da homologação R1 e conciliação da frente visual reservada.
 - [ ] Publicar no Lovable e confirmar produção somente após os gates vigentes e a revisão elegível na main.
