@@ -100,3 +100,10 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - O portal deve ser vivo, dinâmico e interativo nas superfícies aplicáveis, com estados úteis e movimento proporcional ao contexto, sem loops gratuitos nem atraso na tarefa.
 - Consultar [docs/skills/EMIL_DESIGN_ENGINEERING.md](docs/skills/EMIL_DESIGN_ENGINEERING.md) antes de refinar interações. Reanimate complementa timing/easing/stagger; não instalar CLI/binários nem copiar UI, ativos ou código de terceiros.
 - Reutilizar componentes canônicos e conciliar a main atual antes de qualquer expansão. Preservar reduced-motion, acessibilidade, performance, contratos comerciais e gates vigentes.
+
+
+## Execução operacional — Evolução Viva 360° (30/11/2026)
+
+- Plano de superfícies Home-first R1–R5: [docs/EVOLUCAO_VIVA_360.md](docs/EVOLUCAO_VIVA_360.md). Aplicar a todas as páginas e superfícies pertinentes, não somente à Home.
+- O plano R1–R5 complementa o ciclo de oito macro-rodadas de [docs/EVOLUCAO_360.md](docs/EVOLUCAO_360.md); não reiniciar nem substituir o histórico.
+- Em cada página, classificar capacidades como REQUIRED, OPTIONAL ou NOT_APPLICABLE e registrar evidência. Explorar Emil, Reanimate, React Bits, GSAP, Transitions.dev e recursos existentes conforme licença, arquitetura, SSR, acessibilidade e performance; não instalar dependências/CLIs/binários automaticamente.
