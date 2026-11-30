@@ -499,3 +499,37 @@ FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 - **Validação focal:** 7 asserções isoladas em Node (import não executado no início, sessão atual, troca de token, logout, erro, chamadas); cobertura Vitest com mock do cliente adicionada. A CI da nova revisão verificará import/bundle, contratos de triagem, autenticação e Lighthouse. Confirmar novamente acesso administrativo real por meio autorizado; não expor ou registrar tokens. O ganho do novo candidato não foi medido. A CI #213 em andamento deve terminar normalmente; não cancelar nem substituir evidências do SHA anterior por presunção.
 - **Pendente/publicação:** validar a candidata integral e ACL runtime do RPC legado por acesso autorizado; Lovable get_project voltou com erro -32603, e consulta anterior retornou OAuth 403. O navegador já teve negativa por política de URL; não contornar. Sem merge em main ou deploy nesta intervenção; #19 reservada para conciliação após R1. 0/8 macro-rodadas integralmente homologadas. Manter workflow original sem relaxar budgets; sem Vercel/Neon, Max Mode, fila Lovable ou créditos de geração.
 - **Rollback:** revert focal deste commit, preservando a proteção administrativa já conciliada e a triagem lazy. **Padrão reutilizável:** middleware global no cliente pode puxar dependência pesada para todas as rotas; mover o carregamento para a primeira operação real, preservando autorização server-side e sem cache de credenciais.
+
+
+## Checkpoint PDT-R1-61FE64E-CI213 — conciliação main, CI e Home | 30/11/2026 BRT
+
+**Referência:** `PDT-R1-61FE64E-CI213-LOVABLE-HOME-20261130`
+
+### Fonte compartilhada e conciliação
+- `main` avançou para `be25728c990d94241c73c0892849730727c94a35` (`Aplica evolução visual conciliada e otimiza Home móvel preservando acesso às fotos`). O commit adiciona/atualiza 42 arquivos, incluindo sistema de motion, Home, busca, galerias, fontes locais, documentação e E2E. A implementação visual está no GitHub `main`; não significa deploy ou sincronização Lovable.
+- PR #9 R1 permanece aberta em `921ae68377563b0a66ae547aff230dbebaf9a7b6`; comparação atual: 84 commits exclusivos da candidata e 1 commit da main ainda não incorporado, ancestral comum `0b65490d11221c99b08cbf9170a1b87dbd1ea51c`. Há 25 caminhos tocados por ambos os deltas. Estado `mergeable=false`; não forçar atualização, não substituir árvores nem integrar até conciliação real dos arquivos sobrepostos.
+- O commit `921ae683` foi contribuição paralela na PR #9: corrige o falso positivo do guard de segurança excluindo somente testes (`*.test`, `*.spec`, `__tests__`) do scan de módulos client-capable. O scan de imports de servidor e o scan dos artefatos emitidos permanecem ativos. Não duplicar essa correção.
+- PR #19 continua aberta (`44d7da7e`), com 13 commits exclusivos em relação à main e arquivos ainda relevantes de mídia/admin; a main já recebeu parte substancial do pacote visual. Reavaliar o delta restante contra `be25728c`; não fechar nem reaplicar o pacote inteiro.
+- PR #10 continua aberta (`96a09053`), com `e2e/route-seo-ssr.spec.ts` como alteração direta; a base está três commits atrás da candidata R1 atual. Reconciliar depois da R1, sem PR concorrente.
+
+### CI — resultados observados, por SHA
+- CI #213, run `46364704862`, HEAD `61fe64e`: Verify PASS, 4/4 shards E2E PASS e performance-localidades PASS; security FAIL pelo import esperado de `privateTriageMedia.server.test.ts`; Lighthouse desktop FAIL no insight de entrega de imagem (score 0,5 em 7/7 rotas).
+- CI #214, run `46366205276`, HEAD `0e6696b`: Verify PASS, 4/4 shards E2E PASS e performance-localidades PASS; security FAIL pelo mesmo falso positivo; Lighthouse desktop FAIL pelo mesmo insight. O gate mobile não foi homologado nesse run. Pós-deploy/sitemaps ficaram skipped, portanto nenhuma publicação é inferida.
+- A correção do guard foi commitada depois, em `921ae683`; ainda não há CI integral observada nesse SHA. Os únicos status checks reportados para ele são integrações Vercel com rate-limit, fora do escopo/proibidas pelas regras deste projeto; não usar Vercel nem interpretar esses status como aprovação de release.
+
+### Diagnóstico de imagens — bloqueio real, sem relaxar budgets
+- Relatórios Lighthouse do run #214 apontam a logo comum `logo-CVvAwc7K.webp`: 450×139 entregue para renderização de 142×44, economia estimada de ~19 KiB por página.
+- Na página Smart TV, `smart-tv-apps.webp` e `smart-tv-bench.webp` são 1280×720 e aparecem em 466×262; economias estimadas adicionais de ~18,6 KiB e ~17,3 KiB. Corrigir com variantes responsivas `srcset/sizes` e compressão adequada; não baixar o limite Lighthouse nem remover imagens.
+- O ativo da logo já foi reduzido anteriormente de 899×278 para 450×139 na evolução visual da main, mas o relatório confirma que ainda há desperdício. O script `scripts/optimize-gallery.ts` documenta uso opcional de `sharp`, ausente das dependências. Nenhuma dependência foi instalada nesta rodada; para gerar variantes locais com esse script, pedir autorização antes de adicionar pacote externo.
+
+### Lovable, publicação e ACL
+- `get_project` e `list_edits` falharam internamente nesta sessão. SHA visível no editor, estado “In sync with GitHub”, preview e publicação não foram confirmados. Não enviar prompt de geração nem consumir créditos.
+- O checkpoint visual na main registra QA local proporcional 390/768/1440, reduced-motion, SSR sem JS e 15/15 testes focais; isso é evidência da implementação, não homologação de produção. A main também documenta ACL runtime do RPC legado como `anon=false`, `authenticated=false`, `service_role=true`, sem mudança no banco.
+- Nenhum deploy iniciado nesta rodada. A publicação permanece pendente de conciliação R1/main, correção das imagens, CI integral verde no SHA final, sincronização comprovada no Lovable e smoke na URL oficial.
+
+### Quadro executivo
+- **Feito:** evolução visual da Home integrada à main (`be25728c`); falso positivo do guard corrigido na candidata (`921ae683`); CI #213/#214 analisadas; causa concreta do Lighthouse image-delivery identificada.
+- **Em andamento:** conciliação dos 25 arquivos sobrepostos entre main e PR #9; reavaliação do delta exclusivo da #19 e da PR #10.
+- **Pendente:** variantes responsivas da logo/galeria; CI integral após conciliação; confirmação Lovable; publicação e smoke. R1 não homologada.
+- **Próximo checkpoint:** resolver a integração main→R1 sem perda dos deltas; depois otimizar os três ativos identificados e executar apenas a CI exigida para o SHA resultante. Estimativa mínima de duas micro-rodadas, sujeita aos resultados dos gates; não prometer quantidade fixa.
+- **Rollback:** manter main `be25728c` intacta; reverter somente o commit focal da candidata se necessário. Nunca restaurar arquivos administrativos/mídia para versões anteriores à correção de segurança.
