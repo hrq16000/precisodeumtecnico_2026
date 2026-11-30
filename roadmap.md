@@ -175,3 +175,18 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Obter o erro completo em **Detalhes** do build Lovable e corrigir somente pelo Git. Vercel/Neon permanecem proibidos.
 
 **Estado:** R1 integrada e homologada no Git/CI; publicação do HEAD atual ainda não confirmada. Evolução visual R7 seletivamente presente na main; seguir a execução R1–R5 sem reimportar a PR #19.
+
+## MICRO-RODADA 2 — conversão da Home (30/11/2026)
+
+- [x] Reordenar a jornada mantendo CatalogShowcase, RelatedLinksSection e conteúdo interno.
+- [x] Retirar AuthoritySince somente da Home.
+- [x] Adicionar link discreto de preços no Hero e faixa de preços derivados da fonte única logo após ServicesSection.
+- [x] Atualizar somente os dois diferenciais especificados, mantendo seis cards e “Maior Rede do Brasil”.
+- [x] Pré-preencher triagem dos seis cards de sintomas pelo deep-link canônico, com fallback de rota sem JS.
+- [x] Verificar buildReviewLink() e link de avaliação já exibido em /status-os; [ ] mensagem outbound WhatsApp empresa → cliente pendente porque o repositório não contém handler de conclusão/sender da O.S.
+- [x] Adicionar breakdown de conversão por superfície/source no relatório.
+- [ ] CI integral da branch/PR verde.
+- [ ] Preview Lovable atualizado, SHA confirmado, publicação e smoke do domínio.
+- [ ] Medir variação de cliques por data-wa-source usando export real e mesma janela temporal.
+
+**PODE — próxima rodada:** sintomas de outras verticais; combobox no QuickQuoteForm; unificação de queries Supabase; foto no Hero; marquee de marcas; timing do modal de localização; remodelação completa.

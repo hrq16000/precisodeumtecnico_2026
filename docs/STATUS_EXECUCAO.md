@@ -813,3 +813,55 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Nenhum deploy foi iniciado. O commit `aa0d4c9` foi recebido pelo histórico do editor e está associado a build falho/preview stale; não há SHA publicado confirmado nem smoke de produção.
 
 **Próxima ação necessária:** abrir **Detalhes** no último build malsucedido do projeto Lovable original e fornecer o log integral. Corrigir somente a causa comprovada pelo Git; não tentar contornar via Vercel nem pela fila pausada.
+
+---
+
+## MICRO-RODADA 2 — conversão da Home e triagem contextual | 30/11/2026
+
+**Branch:** `feat/home-conversion-micro-round-2-20261130`  
+**Base conciliada:** `d4d4b281de066322c0bd52fb2d426aa252b88d1c`  
+**Projeto:** Preciso de um Técnico — somente `hrq16000/precisodeumtecnico_2026`.
+
+### Implementado nesta branch (aguardando CI/merge)
+- [x] Jornada reordenada em `src/pages/Index.tsx`: Hero → prova social → sintomas → quiz → serviços → preços → vitrine dinâmica preservada → SmartSearch → orçamento → benefícios → marcas → regiões → avaliações → FAQ → links relacionados → CTA.
+- [x] `AuthoritySince` removido apenas da Home; componente e demais consumidores preservados.
+- [x] Faixa compacta de preços logo após `ServicesSection`, usando exclusivamente `PRICING.technicalVisit.startingPriceLabel`, `PRICING.pickupDelivery.priceLabel` e `COMMERCIAL.installments`.
+- [x] Link discreto `Ver preços e condições` no Hero, sem segundo botão de WhatsApp e sem alterar atributos do CTA principal.
+- [x] Benefícios continuam com seis cards; “Maior Rede do Brasil” foi mantido sem contagem, e “Satisfação Garantida” virou “O.S. rastreável” com link para `/consultar-os`.
+- [x] Cards de sintomas abrem o `GlobalTriageLauncher` via deep-link canônico existente; equipamento/sintoma são validados por `deepLinkContext`. O card ambíguo de liga/desliga pré-preenche somente PC/Notebook. UTMs/localidade explícita são preservadas; sem JS ou com triagem desativada, o href original da página de serviço permanece como fallback.
+- [x] Ciclo de avaliação verificado parcialmente: `StatusOrdemServico` já usa `buildReviewLink()` e expõe “Reenviar link de avaliação”; E2E agora confirma `/avaliar`, protocolo e UTMs.
+- [ ] Mensagem de pedido de avaliação enviada pela empresa via WhatsApp ainda não está conectada. No repositório não existe handler de conclusão/admin de O.S. nem sender outbound: `/status-os` apenas consulta `get_service_order_status` e apresenta um link para o cliente abrir. Adicionar um CTA WhatsApp nessa página inverteria a direção da mensagem (cliente → empresa), não implementaria o pedido empresa → cliente. Não criar contrato ou fluxo paralelo; pendente localizar o emissor real da conclusão da O.S. e conectar `buildReviewLink()` nele. Moderação/publicação continua manual.
+- [x] Relatório de funil passa a incluir `bySource`/superfície WhatsApp, normalizando underscores para kebab-case e agrupando por `data-wa-source`.
+- [x] Gates explícitos adicionados à CI: `bun run lint`, `bun run check:prices` e `bun run check:layout`; os demais gates solicitados já estavam cobertos na pipeline.
+
+### Preservações verificadas no diff
+- Nenhuma dependência nova.
+- Nenhum asset/imagem foi removido, substituído ou ocultado; `ServicesSection` mantém os oito imports WebP, atributos, dimensões, lazy loading, decoding, onError e data-cinema existentes.
+- Rotas, SEO/meta/canonical/JSON-LD, funil, atribuição, prova social fail-closed e atributos do CTA principal do Hero não foram alterados.
+- `CatalogShowcase` e `RelatedLinksSection` foram mantidos; `AuthoritySince` permanece disponível para outras páginas.
+
+### QA e medição
+- [x] Adicionados E2E para a ordem da Home, valores derivados, responsividade 390/768/1440, CTA acima da dobra, seis cards de benefícios e carregamento das oito fotos WebP.
+- [x] Adicionados E2E para deep-link/contexto dos seis cards de sintomas e fallback sem JavaScript.
+- [x] Adicionado E2E para o link de avaliação existente gerado por `buildReviewLink()`, sem simular envio de WhatsApp que o projeto não implementa.
+- [ ] CI integral desta branch: lint, testes Vitest, CTA attrs, prices, claims, JSON-LD, layout, E2E 4 shards, Lighthouse, Security e Performance. Não declarar verde até o run terminar.
+- [ ] QA manual final no preview Lovable original (390/768/1440, teclado e reduced-motion).
+- **Baseline de funil não disponível:** o artefato persistido em `public/relatorios/funil-conversao.json` é de 14/08/2026 e contém zero eventos; não há export recente nem `FUNNEL_EVENTS_URL` acessível nesta sessão. Esse zero histórico não representa conversão real. Não inventar variação pré/pós; a nova dimensão por superfície permitirá medi-la quando a fonte de eventos atual for fornecida.
+- [ ] Gerar relatório pré/pós com a mesma janela e fonte real; comparar cliques por `data-wa-source`.
+
+### Em andamento / bloqueios
+- PR da MICRO-RODADA 2 será criada a partir desta branch; merge condicionado a todos os gates verdes.
+- Lovable original: projeto `2b500118-071b-4717-8af5-0a679643d5ee`; publicação continua bloqueada por builds malsucedidos/preview desatualizado observados anteriormente. A fila de 37 mensagens permanece pausada; não executar, limpar ou reordenar. Não publicar até preview atualizado e SHA confirmado no editor.
+- PR #19 e PR #13 foram encerradas sem merge como supersedidas; branches/HEADs preservados. PR #10 integrada.
+
+### Próxima rodada — itens “PODE melhorar” fora do escopo atual
+- Sintomas de outras verticais.
+- Combobox pesquisável no `QuickQuoteForm`.
+- Unificação de queries Supabase.
+- Foto no Hero.
+- Marquee de marcas.
+- Timing do modal de localização.
+- Remodelação completa.
+- Qualquer alteração de preços, claims, rotas ou SEO não autorizada.
+
+**Próximo checkpoint:** aguardar CI da PR desta rodada; corrigir somente falhas reais sem relaxar gates; integrar após aprovação; depois confirmar SHA/preview/publicação no Lovable original.

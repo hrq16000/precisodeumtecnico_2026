@@ -50,6 +50,14 @@ for (const vp of VIEWPORTS) {
       await page.fill("#os-input", protocol);
       await page.getByRole("button", { name: /consultar/i }).click();
       await expect(page.locator("[data-os-result]")).toContainText("Serviço concluído QA");
+      const reviewLink = page.getByRole("link", { name: "Reenviar link de avaliação" });
+      await expect(reviewLink).toBeVisible();
+      const reviewHref = await reviewLink.getAttribute("href");
+      const reviewUrl = new URL(reviewHref!);
+      expect(reviewUrl.pathname).toBe("/avaliar");
+      expect(reviewUrl.searchParams.get("os")).toBe(protocol);
+      expect(reviewUrl.searchParams.get("utm_medium")).toBe("review_request");
+      expect(reviewUrl.searchParams.get("utm_campaign")).toBe("status_os");
       expect(calls).toEqual(["/rest/v1/rpc/get_service_order_status"]);
       await expect(page).toHaveURL(/os=OS-2026-0001/);
       expect(await page.evaluate(() => localStorage.getItem("pdt_os_lookup_consent_v1"))).toBe("granted");

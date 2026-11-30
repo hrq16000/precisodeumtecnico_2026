@@ -56,3 +56,50 @@ test("abertura por deep-link registra analytics com superfície própria", async
   expect(open, "triage_open com surface deeplink_hash não registrado").toBeTruthy();
   expect(open!.page_path).toBe("/precos");
 });
+
+
+const HOME_SYMPTOM_CASES = [
+  { label: "Computador lento ou travando", to: "/upgrade-ssd-curitiba", equipment: "pc_notebook", symptom: "virus_slow" },
+  { label: "Notebook não liga ou desliga sozinho", to: "/conserto-de-notebook-curitiba", equipment: "pc_notebook" },
+  { label: "Vírus ou programas indesejados", to: "/remocao-de-virus-curitiba", equipment: "pc_notebook", symptom: "virus_slow" },
+  { label: "Sistema instável após atualização", to: "/formatacao-de-computador-curitiba", equipment: "pc_notebook", symptom: "windows_system" },
+  { label: "Internet ou Wi-Fi instável", to: "/servicos/configuracao-wifi-curitiba", equipment: "pc_notebook", symptom: "install_config" },
+  { label: "Trava com muitos programas abertos", to: "/upgrade-memoria-ram-curitiba", equipment: "pc_notebook", symptom: "virus_slow" },
+] as const;
+
+for (const item of HOME_SYMPTOM_CASES) {
+  test(`card de sintoma "${item.label}" abre a triagem com contexto validado`, async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.locator("[data-cinema-symptom-card]").filter({ hasText: item.label });
+    await expect(trigger).toHaveAttribute("href", item.to);
+    await trigger.click();
+
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+    const readContext = () =>
+      page.evaluate(() => {
+        const raw = sessionStorage.getItem("pdt_triage_deeplink_v1");
+        return raw ? JSON.parse(raw).context : null;
+      });
+    await expect.poll(readContext).toMatchObject({
+      equipment: item.equipment,
+      ...(item.symptom ? { symptom: item.symptom } : {}),
+    });
+    const context = await readContext();
+    expect(context.city).toBeUndefined();
+    expect(context.neighborhood).toBeUndefined();
+    if (!item.symptom) expect(context.symptom).toBeUndefined();
+    await expect.poll(() => new URL(page.url()).hash).toBe("");
+  });
+}
+
+test.describe("fallback dos cards de sintomas sem JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("mantém a rota canônica navegável sem hidratação", async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.locator("[data-cinema-symptom-card]").first();
+    await expect(trigger).toHaveAttribute("href", "/upgrade-ssd-curitiba");
+    await trigger.click();
+    await expect(page).toHaveURL(/\/upgrade-ssd-curitiba$/);
+  });
+});

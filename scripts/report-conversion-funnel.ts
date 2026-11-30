@@ -1,5 +1,5 @@
 /**
- * Relatório semanal de conversão do funil — por serviço e por UTM/campanha.
+ * Relatório semanal de conversão do funil — por serviço, UTM/campanha e superfície (data-wa-source).
  *
  * Consolida eventos exportados do analytics local (virtual_page_view,
  * cta_click, whatsapp_click, triage_open, triage_complete) e produz:
@@ -105,6 +105,10 @@ const byCampaign = bucketize(
       ? `${e.utm_source ?? "(sem-source)"} / ${e.utm_medium ?? "(sem-medium)"} / ${e.utm_campaign ?? "(sem-campanha)"}`
       : undefined,
 );
+const bySource = bucketize(
+  events.filter((e) => e.event === "whatsapp_click"),
+  (e) => e.source?.replace(/_/g, "-"),
+);
 const byCity = bucketize(events, (e) => e.city ?? undefined);
 
 const totals = {
@@ -121,6 +125,7 @@ const report = {
   totals,
   byService,
   byCampaign,
+  bySource,
   byCity,
   byPage: byPage.slice(0, 50),
 };
@@ -133,6 +138,7 @@ const csv = [
   ...[
     ...byService.map((b) => ["servico", b] as const),
     ...byCampaign.map((b) => ["campanha", b] as const),
+    ...bySource.map((b) => ["superficie", b] as const),
     ...byCity.map((b) => ["cidade", b] as const),
   ].map(
     ([dim, b]) =>
@@ -167,10 +173,11 @@ writeFileSync(
     "",
     table("Por serviço", byService),
     table("Por UTM / campanha", byCampaign),
+    table("Por superfície (data-wa-source)", bySource),
     table("Por cidade", byCity),
   ].join("\n"),
 );
 
 console.log(
-  `[funil] ${totals.events} eventos · ${byService.length} serviços · ${byCampaign.length} campanhas · relatórios em public/relatorios/funil-conversao.{json,csv,md}`,
+  `[funil] ${totals.events} eventos · ${byService.length} serviços · ${byCampaign.length} campanhas · ${bySource.length} superfícies · relatórios em public/relatorios/funil-conversao.{json,csv,md}`,
 );
