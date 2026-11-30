@@ -9,6 +9,9 @@ export function RouteMotion() {
     const main = document.querySelector<HTMLElement>("main");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!main || reduced.matches || !("animate" in HTMLElement.prototype)) return;
+    // The home has its own CSS entrance. Avoid hiding its H1 or moving the
+    // primary CTA during hydration, including when navigating back to it.
+    if (main.querySelector("[data-cinema-hero]")) return;
 
     const animation = main.animate(
       [

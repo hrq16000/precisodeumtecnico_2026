@@ -5,6 +5,7 @@ const REVEAL_SELECTOR = [
   "main section",
   "main article",
   "main [data-reveal]",
+  "main [data-motion-stagger] > *",
   "main [data-cinema-card]",
   "main .service-card",
   "main .region-card",
@@ -50,7 +51,8 @@ export function GlobalReveal() {
     let observer: IntersectionObserver | null = null;
 
     const excluded = (element: HTMLElement) =>
-      !element.isConnected || !!element.closest("[data-no-motion]") || isSectionWrapper(element);
+      !element.isConnected || !!element.closest("[data-no-motion]") ||
+      element.hasAttribute("data-cinema-hero") || element.hasAttribute("data-motion-stagger") || isSectionWrapper(element);
 
     const animate = (element: HTMLElement, initiallyVisible: boolean) => {
       if (reduced.matches || animated.has(element) || excluded(element)) return;
@@ -58,16 +60,23 @@ export function GlobalReveal() {
       if (element.contains(document.activeElement)) return;
 
       const isCard = element.matches(CARD_SELECTOR);
+      const parent = element.parentElement;
+      const group = parent?.hasAttribute("data-motion-stagger") ? parent : null;
       const marker = element.hasAttribute("data-reveal")
-        ? element
-        : element.parentElement?.hasAttribute("data-reveal") ? element.parentElement : null;
-      const variant = marker?.dataset.motionVariant;
-      const requestedDelay = Number(marker?.dataset.motionDelay ?? 0);
-      const siblingIndex = isCard && element.parentElement
-        ? Array.prototype.indexOf.call(element.parentElement.children, element)
+        ? element : parent?.hasAttribute("data-reveal") ? parent : null;
+      const variant = marker?.dataset.motionVariant ?? group?.dataset.motionVariant;
+      const baseDelay = (value?: string) => {
+        const parsed = Number(value ?? 0);
+        return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+      };
+      const requestedDelay = baseDelay(marker?.dataset.motionDelay);
+      const groupDelay = group && marker !== group ? baseDelay(group.dataset.motionDelay) : 0;
+      const siblingIndex = (isCard || group) && parent
+        ? Array.prototype.indexOf.call(parent.children, element)
         : 0;
-      const stagger = Math.min(Math.max(0, siblingIndex) * 55, 220);
-      const delay = initiallyVisible ? 0 : Math.min(240, stagger + (Number.isFinite(requestedDelay) ? Math.max(0, requestedDelay) : 0));
+      const step = group ? Math.min(80, baseDelay(group.dataset.motionStagger)) : 55;
+      const stagger = Math.min(Math.max(0, siblingIndex) * step, 220);
+      const delay = initiallyVisible ? 0 : Math.min(240, stagger + requestedDelay + groupDelay);
       const transform = variant === "fade" ? "none"
         : isCard || variant === "scale"
           ? "perspective(1200px) translate3d(0, 10px, 0) rotateX(2deg) scale(.985)"
@@ -75,7 +84,8 @@ export function GlobalReveal() {
 
       const animation = element.animate(
         [
-          { opacity: 0, transform },
+          // Hydration never blanks an already visible child of a cinematic group.
+          { opacity: initiallyVisible && group ? .86 : 0, transform },
           { opacity: 1, transform: "none" },
         ],
         { duration: 680, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" },

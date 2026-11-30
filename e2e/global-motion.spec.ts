@@ -41,9 +41,14 @@ test("revela seções e cartões ao entrar na viewport", async ({ page }) => {
   await page.goto("/");
 
   const main = page.locator("main");
-  await expectReveal(main, 460);
-  const firstSection = main.locator("section").first();
-  await expectReveal(firstSection, 680);
+  const hero = main.locator("[data-cinema-hero]");
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
+  await expect(hero.locator("h1")).toHaveCSS("opacity", "1");
+  // Home uses a CSS stagger that doesn't fade or translate its main/hero.
+  for (const target of [main, hero]) {
+    expect(await target.evaluate(e => (window as MotionWindow).__motionHistory?.get(e) ?? [])).toHaveLength(0);
+    await expect(target).toHaveCSS("opacity", "1");
+  }
 
   const laterSection = main.locator("section").nth(5);
   await laterSection.scrollIntoViewIfNeeded();
@@ -63,16 +68,19 @@ test("mantém a entrada de movimento na navegação SPA", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await expect
-    .poll(() => page.evaluate(() => (window as typeof window & { __routeAnimations?: number }).__routeAnimations ?? 0))
-    .toBe(1);
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
+  expect(await page.evaluate(() => (window as typeof window & { __routeAnimations?: number }).__routeAnimations)).toBe(0);
   await page.getByRole("link", { name: "Preços", exact: true }).first().click();
 
   await expect(page).toHaveURL(/\/precos$/);
   await expect
     .poll(() => page.evaluate(() => (window as typeof window & { __routeAnimations?: number }).__routeAnimations ?? 0))
-    .toBeGreaterThanOrEqual(2);
+    .toBe(1);
   await expect(page.locator("main section").first()).toHaveCSS("opacity", "1");
+  await page.goBack();
+  await expect(page.locator("[data-cinema-hero] h1")).toBeVisible();
+  await expect(page.locator("main")).toHaveCSS("opacity", "1");
+  expect(await page.evaluate(() => (window as typeof window & { __routeAnimations?: number }).__routeAnimations)).toBe(1);
 });
 
 test("observa seções adicionadas depois da hidratação", async ({ page }) => {

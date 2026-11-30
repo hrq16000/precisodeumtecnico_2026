@@ -110,6 +110,9 @@ test.describe("SEO essentials", () => {
 
   test("região /regioes/curitiba: FAQPage corresponde ao conteúdo visível", async ({ page }) => {
     await page.goto("/regioes/curitiba");
+    // The route and FAQ schema are SSR; wait for the root's client effect before
+    // testing Radix interaction, otherwise a pre-hydration click only focuses the button.
+    await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true", { timeout: 15_000 });
     const questions = page.getByTestId("faq-question");
     await expect(questions).toHaveCount(5);
     await expect.poll(async () => (await collectFaqPageSchemas(page)).length).toBe(1);
@@ -123,6 +126,7 @@ test.describe("SEO essentials", () => {
     for (let i = 0; i < entities.length; i++) {
       const question = questions.nth(i);
       await question.click();
+      await expect(question).toHaveAttribute("data-state", "open");
       await expect(question.locator("xpath=ancestor::*[@data-faq-item]").locator("[data-faq-answer]"))
         .toHaveText(entities[i].acceptedAnswer?.text ?? "");
     }

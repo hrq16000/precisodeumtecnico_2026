@@ -221,3 +221,89 @@
     transition: none !important;
   }
 }
+
+
+/* Home polish — progressive enhancement, never fade the H1 or move the CTA. */
+[data-cinema-cta] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-cinema-stat] {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cinema-entry] {
+    animation: cinema-type-arrival 540ms var(--motion-ease-out) backwards;
+  }
+
+  [data-cinema-entry="headline"] { animation-delay: 65ms; }
+  [data-cinema-entry="copy"] { animation-delay: 130ms; }
+
+  @keyframes cinema-type-arrival {
+    from { translate: 0 7px; }
+    to { translate: 0 0; }
+  }
+
+  [data-cinema-cta]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .17) 50%, transparent 70%);
+    transform: translateX(-105%);
+    animation: cinema-cta-glint 1150ms var(--motion-ease-out) 160ms 1;
+  }
+
+  @keyframes cinema-cta-glint {
+    from { transform: translateX(-105%); }
+    to { transform: translateX(105%); }
+  }
+
+  /* Focus takes precedence over decorative entry and sheen. */
+  [data-cinema-hero]:focus-within [data-cinema-entry],
+  [data-cinema-hero]:focus-within [data-cinema-cta]::before {
+    animation: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-cinema-stat] {
+      animation: cinema-stat-arrival 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+      transform-origin: center;
+    }
+    @keyframes cinema-stat-arrival {
+      from { scale: .96; }
+      to { scale: 1; }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-cinema-benefit]::before,
+    [data-cinema-service]::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(135deg, hsl(var(--primary) / .06), transparent 55%, hsl(142 76% 45% / .06));
+      opacity: 0;
+      transition: opacity 360ms var(--motion-ease-out);
+    }
+
+    :is([data-cinema-benefit], [data-cinema-service]):hover:not(:focus-within)::before { opacity: 1; }
+
+    [data-cinema-icon],
+    [data-cinema-service-image],
+    [data-cinema-arrow] {
+      transition: transform 380ms var(--motion-ease-out);
+    }
+
+    [data-cinema-benefit]:hover:not(:focus-within) [data-cinema-icon] { transform: scale(1.06) rotate(-3deg); }
+    [data-cinema-service]:hover:not(:focus-within) [data-cinema-service-image] { transform: scale(1.045); }
+    [data-cinema-service]:hover:not(:focus-within) [data-cinema-arrow] { transform: translateX(3px); }
+  }
+}

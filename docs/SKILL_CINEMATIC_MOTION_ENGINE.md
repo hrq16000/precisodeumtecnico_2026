@@ -49,7 +49,7 @@ A referência visual fornecida é inspiração de linguagem de movimento. A insp
 3. **Cinematográfico/3D:** cenas hero, tipografia cinética, máscaras e experiências espaciais onde o conteúdo justificar.
 4. **Refinamento:** acessibilidade, responsividade, estabilidade, Web Vitals, revisão visual e regressão.
 
-Não aplicar todos os efeitos em todas as páginas. Home pode receber maior expressividade; páginas de serviço, cidade/região, benefícios e galerias recebem movimento relacionado ao conteúdo; formulários, triagem, autenticação e áreas administrativas priorizam clareza, rapidez e estabilidade, com motion mínimo.
+**Home:** entrada tipográfica por deslocamento curto (sem apagar H1/CTA nem animar o `main`/hero inteiro na hidratação); brilho pontual de um ciclo no CTA, sem mover o alvo; cascata dos filhos diretos do grid com atraso total limitado; sinais factuais como 24h e ano de fundação mantêm seu valor real desde SSR (scale-in em vez de count-up falso). Não aplicar todos os efeitos em todas as páginas. Home pode receber maior expressividade; páginas de serviço, cidade/região, benefícios e galerias recebem movimento relacionado ao conteúdo; formulários, triagem, autenticação e áreas administrativas priorizam clareza, rapidez e estabilidade, com motion mínimo.
 
 ## 4. Seleção de tecnologia
 

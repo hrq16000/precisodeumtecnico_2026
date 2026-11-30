@@ -51,6 +51,10 @@ for (const width of [390, 768]) {
       await expect(page.locator("[data-cinema-progress]")).toBeHidden();
       await expect(page.locator(".cinema-plane")).toHaveCSS("animation-name", "none");
       await expect(page.locator(".cinema-stage")).toHaveCSS("animation-name", "none");
+      await expect(page.locator("[data-cinema-entry=headline]")).toHaveCSS("animation-name", "none");
+      await expect(page.locator("[data-cinema-stat]").first()).toHaveCSS("animation-name", "none");
+      await expect(page.locator("[data-cinema-cta]")).toHaveCSS("opacity", "1");
+      expect(await page.locator("[data-cinema-cta]").evaluate(e => getComputedStyle(e, "::before").animationName)).toBe("none");
       const card = page.locator("#servicos [data-cinema-card]").first();
       await card.scrollIntoViewIfNeeded();
       await expect(card).toHaveCSS("transform", "none");
@@ -121,4 +125,86 @@ test("galeria de referências usa movimento de câmera sem ocultar imagens", asy
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(image).toHaveCSS("animation-name", "none");
   await expect(image).toBeVisible();
+});
+
+
+test("home premium: hero visível, shimmer finito, cascata de cards e foco", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    // Motion QA is independent of the intentional five-second location prompt.
+    sessionStorage.setItem("user_location_prompted_v2", "1");
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      const animation = original.call(this, frames, options);
+      if ((this.hasAttribute("data-cinema-card") || this.hasAttribute("data-motion-stagger")) && animation.effect instanceof KeyframeEffect) {
+        this.setAttribute("data-test-reveal-delay", String(animation.effect.getTiming().delay));
+      }
+      return animation;
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
+  const hero = page.locator("[data-cinema-hero]");
+  const headline = hero.locator("[data-cinema-entry=headline]");
+  const copy = hero.locator("[data-cinema-entry=copy]");
+  const cta = hero.locator("[data-cinema-cta]");
+  await expect(headline).toHaveCSS("opacity", "1");
+  await expect(headline).toHaveCSS("animation-delay", "0.065s");
+  await expect(copy).toHaveCSS("animation-delay", "0.13s");
+  expect(await cta.evaluate(e => {
+    const style = getComputedStyle(e, "::before");
+    return [style.animationName, style.animationIterationCount, style.pointerEvents];
+  })).toEqual(["cinema-cta-glint", "1", "none"]);
+  await expect(hero.locator("[data-cinema-stat]")).toHaveCount(4);
+  await expect(hero.locator("[data-cinema-stat]").first()).toHaveText("24h");
+  await cta.focus();
+  await expect(cta).toBeFocused();
+  expect(await cta.evaluate(e => getComputedStyle(e, "::before").animationName)).toBe("none");
+  await expect(headline).toHaveCSS("animation-name", "none");
+  await cta.blur();
+
+  const services = page.locator("#servicos [data-motion-stagger]");
+  await expect(services.locator(":scope > [data-cinema-service]")).toHaveCount(8);
+  const cards = services.locator(":scope > [data-cinema-service]");
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect(cards.nth(0)).toHaveAttribute("data-test-reveal-delay", "0");
+  await expect(cards.nth(1)).toHaveAttribute("data-test-reveal-delay", "45");
+  await expect(cards.nth(2)).toHaveAttribute("data-test-reveal-delay", "90");
+  await expect(services).not.toHaveAttribute("data-test-reveal-delay", /.+/);
+
+  const benefits = page.locator("[data-cinema-benefit]");
+  await expect(benefits).toHaveCount(6);
+  await benefits.first().scrollIntoViewIfNeeded();
+  await expect(benefits.nth(1)).toHaveAttribute("data-test-reveal-delay", "60");
+  await expect.poll(() => benefits.first().evaluate(e => e.getAnimations().filter(a => !(a instanceof CSSAnimation)).length)).toBe(0);
+  await benefits.first().hover();
+  await expect.poll(() => benefits.first().evaluate(e => getComputedStyle(e, "::before").opacity)).toBe("1");
+  await expect.poll(() => benefits.first().locator("[data-cinema-icon]").evaluate(e => getComputedStyle(e).transform)).not.toBe("none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(headline).toHaveCSS("animation-name", "none");
+  await expect(benefits.first().locator("[data-cinema-icon]")).toHaveCSS("transform", "none");
+  await expect(hero.locator("[data-cinema-stat]").first()).toHaveText("24h");
+});
+
+
+test("home premium: toque mobile sem deslocar o CTA ou criar overflow", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "no-preference" });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => sessionStorage.setItem("user_location_prompted_v2", "1"));
+    await page.goto("/");
+    await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
+    const cta = page.locator("[data-cinema-cta]");
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    await expect(cta).toHaveCSS("transform", "none");
+    // Playwright actionability check only: no submission, navigation or tracking.
+    await cta.click({ trial: true });
+    await expect(page.locator("[data-cinema-entry=headline]")).toHaveCSS("opacity", "1");
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const icon = page.locator("[data-cinema-icon]").first();
+    await icon.scrollIntoViewIfNeeded();
+    await expect(icon).toHaveCSS("transform", "none");
+  } finally {
+    await context.close();
+  }
 });

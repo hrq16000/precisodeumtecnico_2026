@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/Reveal";
 import { Shield, Clock, Award, Users, Headphones, ThumbsUp } from "lucide-react";
 const benefits = [{
   icon: Clock,
@@ -42,9 +43,9 @@ export function BenefitsSection() {
         </div>
 
         {/* Benefits Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {benefits.map((benefit, index) => <div key={benefit.title} data-cinema-card className="group text-center p-8 rounded-2xl bg-card border border-border/50 hover:border-primary/30 transition-all duration-300">
-              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
+        <Reveal stagger={60} variant="scale" className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {benefits.map((benefit) => <div key={benefit.title} data-cinema-card data-cinema-benefit className="group text-center p-8 rounded-2xl bg-card border border-border/50 hover:border-primary/30 transition-colors duration-300">
+              <div data-cinema-icon className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
                 <benefit.icon className="w-8 h-8 text-primary" />
               </div>
               <h3 className="font-display font-bold text-xl text-card-foreground mb-3">
@@ -54,7 +55,7 @@ export function BenefitsSection() {
                 {benefit.description}
               </p>
             </div>)}
-        </div>
+        </Reveal>
       </div>
     </section>;
 }

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/Reveal";
 import { MessageCircle, CheckCircle, Clock, Shield, MapPin, Users, CalendarCheck } from "lucide-react";
 import { OfferHighlight } from "@/components/marketing/OfferHighlight";
 import { GeoStatusChip } from "@/components/layout/GeoStatusChip";
@@ -29,10 +30,10 @@ export function HeroSection() {
       }} />
       </div>
 
-      <div className="container-custom relative z-10 py-4 md:py-16">
+      <div className="container-custom relative z-10 py-5 sm:py-8 md:py-16">
         <div className="max-w-3xl mx-auto text-center">
           {/* Badge — prova de autoridade factual acima da dobra */}
-          <div className="inline-flex items-center gap-2 bg-[#22C55E]/20 border border-[#22C55E]/30 rounded-full px-4 py-1.5 mb-3">
+          <div data-cinema-entry="badge" className="inline-flex items-center gap-2 bg-[#22C55E]/20 border border-[#22C55E]/30 rounded-full px-4 py-1.5 mb-3">
             <CalendarCheck className="w-4 h-4 text-[#22C55E]" />
             <span className="text-white text-sm font-medium">
               Atuação em informática desde {COMPANY.foundingYear}
@@ -47,20 +48,20 @@ export function HeroSection() {
 
 
           {/* Main Headline */}
-          <h1 className="font-display text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold mb-3 tracking-tight leading-tight">
+          <h1 data-cinema-entry="headline" className="font-display text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold mb-3 tracking-tight leading-tight">
             <span className="text-white">Assistência Técnica </span>
             <span className="text-[#22C55E]">Especializada</span>
           </h1>
 
-          <p className="text-sm md:text-lg text-white/80 mb-4 max-w-2xl mx-auto px-4">
+          <p data-cinema-entry="copy" className="text-sm md:text-lg text-white/80 mb-4 max-w-2xl mx-auto px-4">
             Informática, notebooks, CFTV, elétrica, ar-condicionado, celulares e muito mais.
             Atendimento 24h via WhatsApp. O técnico vai até você!
           </p>
 
           {/* CTA principal — antes da oferta para permanecer tocável com consentimento aberto */}
           <div className="flex flex-col gap-3 px-4 mb-4">
-            <Button size="lg" className="w-full bg-[#15803D] hover:bg-[#116932] text-white font-bold text-lg py-5 rounded-xl shadow-lg shadow-green-500/30 transition-all hover:scale-[1.02]" asChild>
-              <a href={whatsappLink} target="_blank" rel="noopener noreferrer" data-wa-source="hero" data-service="assistência técnica" data-cta-label="hero_whatsapp" aria-label="Solicitar atendimento pelo WhatsApp (hero)">
+            <Button size="lg" className="w-full bg-[#15803D] hover:bg-[#116932] text-white font-bold text-lg py-5 rounded-xl shadow-lg shadow-green-500/30 transition-colors" asChild>
+              <a data-cinema-cta href={whatsappLink} target="_blank" rel="noopener noreferrer" data-wa-source="hero" data-service="assistência técnica" data-cta-label="hero_whatsapp" aria-label="Solicitar atendimento pelo WhatsApp (hero)">
                 <MessageCircle className="w-5 h-5 mr-2" />
                 Solicitar Atendimento
               </a>
@@ -100,28 +101,28 @@ export function HeroSection() {
 
           {/* Feature Cards */}
           <h2 className="sr-only">Diferenciais do atendimento</h2>
-          <div className="grid grid-cols-2 gap-4 px-4">
-            <div data-cinema-card className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+          <Reveal stagger={55} variant="scale" className="grid grid-cols-2 gap-3 sm:gap-4 px-4">
+            <div data-cinema-card className="bg-white/5 rounded-2xl p-4 sm:p-5 border border-white/10">
               <Clock className="w-10 h-10 text-[#3B82F6] mb-3" aria-hidden="true" />
-              <div className="font-bold text-white text-2xl mb-1" aria-label="24 horas">24h</div>
+              <div data-cinema-stat className="font-bold text-white text-2xl mb-1" aria-label="24 horas">24h</div>
               <p className="text-white/80 text-sm">Agendamento via WhatsApp</p>
             </div>
-            <div data-cinema-card className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+            <div data-cinema-card className="bg-white/5 rounded-2xl p-4 sm:p-5 border border-white/10">
               <CalendarCheck className="w-10 h-10 text-[#22C55E] mb-3" aria-hidden="true" />
-              <div className="font-bold text-white text-2xl mb-1">{COMPANY.foundingYear}</div>
+              <div data-cinema-stat className="font-bold text-white text-2xl mb-1">{COMPANY.foundingYear}</div>
               <p className="text-white/80 text-sm">Ano de início da atuação</p>
             </div>
-            <div data-cinema-card className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+            <div data-cinema-card className="bg-white/5 rounded-2xl p-4 sm:p-5 border border-white/10">
               <MapPin className="w-10 h-10 text-[#F59E0B] mb-3" aria-hidden="true" />
-              <div className="font-bold text-white text-2xl mb-1">Curitiba</div>
+              <div data-cinema-stat className="font-bold text-white text-2xl mb-1">Curitiba</div>
               <p className="text-white/80 text-sm">E região metropolitana</p>
             </div>
-            <div data-cinema-card className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+            <div data-cinema-card className="bg-white/5 rounded-2xl p-4 sm:p-5 border border-white/10">
               <Users className="w-10 h-10 text-[#22C55E] mb-3" aria-hidden="true" />
-              <div className="font-bold text-white text-2xl mb-1">Brasil</div>
+              <div data-cinema-stat className="font-bold text-white text-2xl mb-1">Brasil</div>
               <p className="text-white/80 text-sm">Rede de prestadores parceiros</p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>;

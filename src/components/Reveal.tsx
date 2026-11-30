@@ -7,6 +7,8 @@ interface RevealProps {
   className?: string;
   delay?: number;
   variant?: "fade-up" | "fade" | "scale";
+  /** Optional child-to-child delay (ms); the group itself is not animated. */
+  stagger?: number;
 }
 
 /**
@@ -19,6 +21,7 @@ export function Reveal({
   className,
   delay = 0,
   variant = "fade-up",
+  stagger,
 }: RevealProps) {
   return (
     <Tag
@@ -26,6 +29,7 @@ export function Reveal({
       data-reveal=""
       data-motion-variant={variant}
       data-motion-delay={delay || undefined}
+      data-motion-stagger={stagger}
     >
       {children}
     </Tag>
