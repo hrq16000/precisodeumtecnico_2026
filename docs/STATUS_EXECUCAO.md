@@ -366,4 +366,5 @@ Antes de cada intervenção, ler AGENTS.md, roadmap e este checkpoint mais recen
 - **Correção de build:** commit `bacc8cd75e0214f56010a44fd077132ee1c5728d` restaura `Reveal` e `Link` no import de `ServicesSection`; limpeza de ícones manteve somente os ícones usados.
 - **Revisão automatizada:** Codex/CodeRabbit apontaram que Tailwind 4 expõe `scale-105` por `getComputedStyle().scale`, não `transform`, e pediram formatação Prettier em JSX. Ajustes aplicados nesta mesma PR; a CI do novo HEAD precisa confirmar.
 - **PR:** [#21 — refinamentos da Home](https://github.com/hrq16000/precisodeumtecnico_2026/pull/21), branch `fix/home-micro-polish-20261130-0344`. O novo HEAD precisa de CI própria; a execução inicial pertence ao commit anterior e não libera merge.
-- **Estado:** correção enviada na mesma PR; merge e publicação permanecem HOLD até os gates do HEAD atual.
+- **Correção de QA (commit `7a6d43484833b77c251a9a5fdc0c81196ba65db3`):** a asserção de zoom agora valida a propriedade CSS `scale` do Tailwind 4, o cenário reduced-motion verifica `scale: none`, e o JSX alterado foi formatado conforme Prettier.
+- **Estado:** correção enviada na mesma PR; nova CI do HEAD atual necessária. Merge e publicação permanecem HOLD até os gates elegíveis.
