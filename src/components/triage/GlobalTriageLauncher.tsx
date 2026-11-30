@@ -52,7 +52,7 @@ export function GlobalTriageLauncher() {
   const location = useLocation();
   const enabled = isTriageEnabled();
 
-  const openFresh = (
+  const openFresh = useCallback((
     input: TriageOpenDetail,
     href?: string,
     kind: "whatsapp" | "tel" = "whatsapp",
@@ -74,7 +74,7 @@ export function GlobalTriageLauncher() {
       city: d?.city,
       neighborhood: d?.neighborhood,
     });
-  };
+  }, [changeOpen]);
 
 
 
@@ -86,7 +86,7 @@ export function GlobalTriageLauncher() {
     };
     window.addEventListener("triage:open", onOpen);
     return () => window.removeEventListener("triage:open", onOpen);
-  }, [enabled]);
+  }, [enabled, openFresh]);
 
 
   // A auditoria continua ativa mesmo com o kill-switch da triagem.
@@ -151,10 +151,14 @@ export function GlobalTriageLauncher() {
         });
         return;
       }
-      // CTA marcado e eventos locais usam a mesma entrada do launcher.
-      // O evento nunca transporta o link completo do WhatsApp.
+      // Abertura direta: não depende do listener global para abrir o wizard.
+      // Mantém o evento público para observabilidade/integrações legadas; como
+      // openFresh já marcou openRef, o listener não abre uma segunda instância.
+      const openingDetail = { source, category, symptomSlug, city, neighborhood, cityLabel, neighborhoodLabel };
+      const auditDestination = sanitizeWaAuditHref(href);
+      openFresh(openingDetail, auditDestination ?? undefined, kind);
       window.dispatchEvent(new CustomEvent("triage:open", {
-        detail: { source, category, symptomSlug, city, neighborhood, cityLabel, neighborhoodLabel, kind, auditDestination: sanitizeWaAuditHref(href) },
+        detail: { ...openingDetail, kind, auditDestination },
       }));
     };
     document.addEventListener("click", handler, true);
@@ -165,10 +169,24 @@ export function GlobalTriageLauncher() {
       document.body.removeAttribute("data-wa-audit-ready");
       document.body.removeAttribute("data-triage-ready");
     };
-  }, [enabled]);
+  }, [enabled, openFresh]);
 
-  // Fecha o modal ao navegar entre rotas.
-  useEffect(() => { changeOpen(false); }, [location.pathname, changeOpen]);
+  // Fecha o modal apenas quando a URL realmente muda.
+  // O router pode concluir a hidratação da localização depois dos efeitos
+  // iniciais; comparar com window.location evita fechar uma abertura válida
+  // por uma atualização tardia do pathname durante o primeiro mount.
+  const lastWindowPathname = useRef(
+    typeof window !== "undefined" ? window.location.pathname : location.pathname,
+  );
+  useEffect(() => {
+    const currentPathname = typeof window !== "undefined"
+      ? window.location.pathname
+      : location.pathname;
+    if (lastWindowPathname.current !== currentPathname) {
+      lastWindowPathname.current = currentPathname;
+      changeOpen(false);
+    }
+  }, [location.pathname, changeOpen]);
 
   // Deep-link de agendamento: qualquer URL com #agendamento / #triagem /
   // #triage abre a triagem direto (usado nos links de agendamento do Google
@@ -232,7 +250,7 @@ export function GlobalTriageLauncher() {
       window.removeEventListener("hashchange", onHashChange);
     };
 
-  }, [enabled, location.pathname, location.hash]);
+  }, [enabled, location.pathname, location.hash, openFresh]);
 
 
 

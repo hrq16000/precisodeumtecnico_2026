@@ -813,3 +813,56 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Nenhum deploy foi iniciado. O commit `aa0d4c9` foi recebido pelo histórico do editor e está associado a build falho/preview stale; não há SHA publicado confirmado nem smoke de produção.
 
 **Próxima ação necessária:** abrir **Detalhes** no último build malsucedido do projeto Lovable original e fornecer o log integral. Corrigir somente a causa comprovada pelo Git; não tentar contornar via Vercel nem pela fila pausada.
+
+## Micro-rodada — robustez de abertura da triagem — 30/11/2026
+
+### Evidência e diagnóstico
+- Main de referência: `d4d4b281de066322c0bd52fb2d426aa252b88d1c`.
+- O CI #250 / run `46490731920` registrou falhas E2E no shard 4: `triage-portal-button`, `triage-events-lifecycle` e `triage-qualification-analytics` não encontraram o diálogo após os cliques.
+- A mesma suíte havia passado no run `46488362224` (shard 4), incluindo os três cenários.
+- O blob de `src/components/triage/GlobalTriageLauncher.tsx` era idêntico nas duas execuções (`76ac739e0af2465633b6b788935bc24a8be934fe`). Portanto, não foi atribuída uma regressão de runtime ao R1 ou ao merge #10.
+- O trace do run `46490731920` confirma que o botão marcado recebeu o clique, mas o estado do diálogo não abriu. A causa exata do comportamento intermitente ainda não foi isolada.
+
+### Correção proposta em branch
+- Branch: `fix/triage-launcher-direct-open-20261130`.
+- Commit de código: `86b5646bb6d2379cdb80074d63b4539a6452dbc6`.
+- O launcher agora usa `openFresh` diretamente no caminho de clique delegado, evitando o round-trip interno por `CustomEvent` nesse caminho.
+- O contrato público `triage:open` permanece ativo para eventos disparados por outros componentes.
+- Nenhuma regra comercial, rota, dado, integração, feature flag, schema ou dependência foi alterada.
+- A alteração ainda não está na `main`; aguarda revisão do diff e CI próprio da PR.
+
+### Gates e publicação
+- Não declarar a correção aprovada antes do CI da branch/PR.
+- Não alterar nem limpar a fila antiga de 37 mensagens do Lovable.
+- O projeto Lovable original continua com builds malsucedidos e prévia desatualizada; o conector API segue falhando internamente e o detalhe do erro ainda não está acessível nesta sessão.
+- Nenhuma publicação foi iniciada. Não usar Vercel/Neon.
+
+### Próximo passo
+1. Abrir PR da branch e acompanhar o CI.
+2. Se o CI passar, integrar a micro-rodada e confirmar a recepção do SHA no Lovable.
+3. Obter o log do build Lovable pelo botão **Detalhes**, corrigir apenas a causa comprovada e só então atualizar preview/publicar.
+
+
+### Atualização — CI #262 e correção de hidratação de rota — 30/11/2026
+
+- PR #24 foi encerrada sem merge; a branch corretiva foi preservada e recebeu commit adicional para manter o evento público `triage:open` depois da abertura direta. Não houve alteração na `main`.
+- HEAD da branch antes desta atualização: `0dc9515a233ec1b578e2fcfb3ec4b8ddb9e4ae82`.
+- CI #262 / run `46499321021` nesse HEAD:
+  - Verify: SUCCESS.
+  - E2E shards 1, 2 e 3: SUCCESS.
+  - E2E shard 4: FAILURE; 174 passed, 1 failed, 1 flaky, 1 skipped.
+  - As 16 falhas de category/preclassificação da execução anterior desapareceram; os 12 cenários de pré-classificação e os 4 cenários de contexto regional passaram.
+  - Falha determinística remanescente: `triage-portal-button.spec.ts`, caso “VOLTAR não faz o wizard avançar sozinho”; a abertura do diálogo não foi observada em 2 tentativas.
+  - `triage-events-lifecycle` registrou 1 falha inicial recuperada no retry (flaky).
+  - Security: SUCCESS; performance localidades: SUCCESS.
+  - Lighthouse: FAILURE apenas no gate mobile da Home por `total-blocking-time = 4038.86ms`. A execução correspondente da main (run `46491613162`, SHA `d4d4b281`) aprovou Lighthouse; manter o gate e reavaliar no próximo HEAD, sem relaxar limites.
+- Diagnóstico provável a validar: o efeito que fecha o modal por mudança de `location.pathname` pode reagir a uma atualização tardia do router durante hidratação inicial. Não foi declarado como causa confirmada.
+- Correção adicionada na branch: commit `80a75773f6b593bcde79e2c593e9c34a6f73de1c`. O launcher agora fecha apenas quando `window.location.pathname` realmente muda, evitando tratar a sincronização inicial do router como navegação. Aguardar CI específico antes de considerar resolvido.
+- PR substituta #26 aberta para executar os gates no HEAD atualizado. Nenhum merge, deploy ou publicação realizado.
+- PR #23 (micro-rodada 2 da Home) segue aberta em branch independente e recebeu commits paralelos; não foi incorporada nem sobrescrita nesta correção.
+
+### Próximos gates
+1. CI integral no HEAD `80a75773`: triagem, E2E, Lighthouse, segurança e performance.
+2. Se todos os gates aprovarem, integrar seletivamente a correção e conciliar com PR #23 sem sobrescrever seus commits.
+3. Depois da integração, sincronizar Lovable e diagnosticar o build malsucedido a partir dos detalhes reais.
+4. Publicar somente após confirmar build/preview e integridade de produção.
