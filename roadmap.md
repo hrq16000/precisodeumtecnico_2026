@@ -87,3 +87,11 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [x] Navegação E2E: prompt de localização neutralizado somente no setup do teste.
 - [ ] CI integral do novo HEAD verde, incluindo E2E 4/4 e Lighthouse desktop/mobile.
 - [ ] Merge R1, sincronização Lovable, publicação e smoke confirmados.
+
+
+## Fechamento R1 — 30/11/2026
+- [x] Integrar PR #9 na main: merge commit `a416b59f3ed06deacf9b642a80b1c47664b72f0d`.
+- [x] Homologar CI #229 conforme registro do merge: Verify, E2E 4/4, Security, Performance localidades e Lighthouse desktop/mobile PASS, sem relaxar budgets.
+- [ ] Confirmar sincronização do SHA da main no projeto Lovable original.
+- [ ] Confirmar preview atualizado, publicar pelo Lovable e executar smoke no domínio oficial.
+- [ ] Medir LCP real móvel após visitas suficientes.
