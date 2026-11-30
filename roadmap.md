@@ -8,6 +8,7 @@
 ## Evolução visual solicitada — 30/11/2026
 
 - [x] Ler os anexos e conciliar a solicitação com a estabilização R1 e a frente visual R7/#19 existente.
+- [x] Reconciliar o novo anexo de 06:09 UTC: main/local `dd0ddd5`, R1 `9942737` com CI enfileirada e R7 com 23 arquivos reservados; registrar a correção de segurança exclusiva da main antes de qualquer integração.
 - [ ] Aprimorar animações da Home sem duplicar a #19; depende da homologação R1 e conciliação da frente visual reservada.
 - [ ] Publicar no Lovable e confirmar produção somente após os gates vigentes e a revisão elegível na main.
 
