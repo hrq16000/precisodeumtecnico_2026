@@ -331,10 +331,11 @@ jobs:
       - name: Guard — no raw GPS coords in analytics payloads
         run: |
           set -e
-          # Coordenadas cruas só podem viver em SmartLocationPrompt (persistência
-          # local) e reverseGeocode (helper). Aqui garantimos que analytics e
-          # auditoria não recebem lat/lng — bucket qualitativo é permitido.
-          MATCHES=$(grep -En "latitude|longitude" src/lib/analytics.ts src/lib/waAudit.ts 2>/dev/null || true)
+          # A denylist contém os nomes latitude/longitude intencionalmente.
+          # O teste comportamental prova que os valores são descartados antes do
+          # dataLayer/gtag e que a linha de auditoria não serializa coordenadas.
+          # Este guard complementar detecta atribuição direta de propriedades.
+          MATCHES=$(grep -En '(^|[,{[:space:]])(latitude|longitude|lat|lng)[[:space:]]*:' src/lib/analytics.ts src/lib/waAudit.ts 2>/dev/null || true)
           if [ -n "$MATCHES" ]; then
             echo "::error::Raw GPS coords leaked into analytics/audit code:"
             echo "$MATCHES"
