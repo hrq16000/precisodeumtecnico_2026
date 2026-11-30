@@ -60,10 +60,10 @@ test("CFTV Campo Largo: FAQ único no SSR, hidratação e mudança de serviço",
 });
 
 
-// A amostra rotativa de localidades pode passar sem visitar estas duas rotas.
+// A amostra determinística de localidades pode não visitar estas rotas específicas.
 // A regressão exige o FAQ no head inicial, único após hidratação e com
 // perguntas/respostas idênticas ao acordeão existente — sem alterar a copy.
-for (const path of ["/regioes/colombo", "/servicos/tvs/curitiba"]) {
+for (const path of ["/regioes/colombo", "/servicos/tvs/curitiba", "/servicos/configuracao-wifi/colombo"]) {
   test(`${path}: FAQ no head SSR e paridade com conteúdo após hidratação`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.addInitScript(() => sessionStorage.setItem("user_location_prompted_v2", "1"));
