@@ -69,7 +69,11 @@ const HOME_SYMPTOM_CASES = [
 
 for (const item of HOME_SYMPTOM_CASES) {
   test(`card de sintoma "${item.label}" abre a triagem com contexto validado`, async ({ page }) => {
-    await page.goto("/");
+    await page.goto(
+      item.symptom
+        ? "/"
+        : "/?servico=formatacao-de-computador&service=formatacao-de-computador",
+    );
     const trigger = page.locator("[data-cinema-symptom-card]").filter({ hasText: item.label });
     await expect(trigger).toHaveAttribute("href", item.to);
     await trigger.click();
