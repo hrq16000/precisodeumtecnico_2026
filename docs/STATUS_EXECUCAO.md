@@ -803,3 +803,13 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 4. Prosseguir R2–R5 da Evolução Viva 360° sobre a main atual, sem reconstruir a R1 nem reabrir PRs supersedidas.
 
 **Contagem:** R1 = código/CI concluídos; publicação do HEAD atual pendente. R7 runtime já foi reconciliado seletivamente na main; a antiga PR #19 está encerrada. Próximo gate é Lovable build/preview/publicação, não nova implementação de motion.
+
+## Evidência pós-sincronização documental no Lovable — 30/11/2026
+
+- Após a atualização documental da main, a leitura direta do editor Lovable confirmou eventos **“Pushed from GitHub”** para os commits `2e7d0df`, `1abc199`, `e2108ab`, `9091403` e `aa0d4c9`.
+- Cada item observado continua com **“Build malsucedido”** e **“A prévia está desatualizada”**. Portanto, o webhook/sincronismo de commits está chegando ao projeto original, mas o build do Lovable não está produzindo preview atualizado.
+- A fila permanece com 37 mensagens pausadas. A interface ainda mostra `Reverting to earlier version…` / `Lovable is working…`; não retomar, executar, limpar, reordenar ou enviar nova mensagem.
+- A leitura textual da aba expõe apenas o botão **Detalhes**, não o conteúdo do erro. Não há ação de clique no conector Browser disponível nesta sessão; `get_project` e `list_messages` também falham internamente. O erro exato permanece desconhecido.
+- Nenhum deploy foi iniciado. O commit `aa0d4c9` foi recebido pelo histórico do editor e está associado a build falho/preview stale; não há SHA publicado confirmado nem smoke de produção.
+
+**Próxima ação necessária:** abrir **Detalhes** no último build malsucedido do projeto Lovable original e fornecer o log integral. Corrigir somente a causa comprovada pelo Git; não tentar contornar via Vercel nem pela fila pausada.
