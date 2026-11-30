@@ -339,3 +339,26 @@ FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 - **Pendente:** validar axe desktop/mobile, câmera e restante E2E no novo SHA, security e performance. Primeiro homologar e publicar R1; retarget/reconciliar R7 com main e rodar gate integral antes da publicação. Sem incremento de macro-rodadas homologadas; R7.3 em homologação, rollback focal por revert.
 
 - **Validação local focal:** parser TypeScript PASS do spec, assertions originais preservadas; contraste estimado a partir dos tokens HSL e composição de 10% (tema claro ~14,67:1, escuro ~15,10:1). Não equivale à validação axe real nem teste de navegador. Chromium local sem binário utilizável; CI é o próximo gate.
+
+
+## Micro-rodada Home — 30/11/2026
+
+### FEITO nesta atualização da PR #19
+- Fonte comercial: adicionado `SLA.shortLabel = "a partir de 3 dias úteis"`; a Home usa o rótulo curto sem concatenar mínimo e máximo. Os rótulos detalhados e a política comercial permanecem disponíveis e inalterados.
+- Hero: quatro cards de stats compactados somente no mobile (ícones 28 px, texto 20 px, padding 12 px); a partir de 640 px permanecem 40 px, 24 px e padding 20 px.
+- Horário presencial padronizado para **08h às 22h**.
+- SocialProofBar: removido somente o CTA WhatsApp duplicado; lógica condicional das estrelas, link de avaliações e TrustStrip preservados.
+- Serviços: shell trocado para `container-custom`; chip do ícone usa fundo sólido `bg-background/90` e classes de cor somente no texto. O lift/zoom já é fornecido pelo CSS compartilhado da R7, restrito a `prefers-reduced-motion: no-preference` e ponteiro preciso; não foi duplicado com novas animações/classes.
+- E2E focal acrescentado em 390/768/1440 para SLA, horário, geometria dos stats, TrustStrip, ausência do CTA duplicado e chip de serviço.
+
+### ESTADO DE INTEGRAÇÃO / PUBLICAÇÃO
+- Branch: `feat/r7-cinematic-motion-20261129`; PR existente: [#19](https://github.com/hrq16000/precisodeumtecnico_2026/pull/19). Esta atualização não cria PR concorrente.
+- Base da PR: candidata R1 `feat/e360-r1-ssr-governanca-20261129`; a sincronização da main permanece na PR Draft #20. Não integrar diretamente à main nem rebasear/forçar branches paralelas.
+- Baseline anterior ao novo commit: CI run [46342009848](https://github.com/hrq16000/precisodeumtecnico_2026/actions/runs/46342009848): Verify PASS; E2E shards 1/3/4 PASS; shard 2 FAILURE; performance-localidades PASS; Lighthouse desktop FAILURE; security cancelado após gate de execução; mobile Lighthouse e pós-deploy foram pulados. O novo commit deverá gerar CI automático; avaliar o SHA novo, sem atribuir sucesso ao run anterior.
+- PR #13 contém apenas uma correção anterior de copy do SLA; a implementação consolidada nesta PR #19 inclui o rótulo curto e a regressão E2E. Não mesclar #13 separadamente enquanto a candidata consolidada não estiver integrada.
+- **Não publicado nesta rodada.** A PR continua fora da main; o projeto proíbe Vercel. Sincronização e publicação pelo Lovable existente ainda precisam de confirmação no fluxo autorizado. Nenhum crédito Lovable/Max foi consumido e nenhum banco, dado, rota, preço, SEO ou atributo `data-*` de CTA foi alterado.
+
+### PENDENTE
+1. Revisar o CI no novo HEAD e corrigir somente falhas novas ou diretamente atribuíveis a esta micro-rodada.
+2. Concluir a homologação R1 e a sincronização da main na PR #20; depois reconciliar a R7 sem sobrescrever a candidata.
+3. Integrar a stack elegível, confirmar SHA recebido pelo Lovable e só então confirmar publicação e smoke no domínio oficial.

@@ -49,6 +49,7 @@ export const PRICING = {
 export const SLA = {
   /** Prazo mínimo em horas úteis para conclusão do atendimento */
   minBusinessHours: 72,
+  shortLabel: "a partir de 3 dias úteis",
   minLabel: "3 dias úteis ou 72 horas úteis",
   /** Prazo mínimo quando há necessidade de encomenda de peças */
   minWithPartsLabel: "15 dias úteis",
