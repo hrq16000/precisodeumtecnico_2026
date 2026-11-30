@@ -866,3 +866,33 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 2. Se todos os gates aprovarem, integrar seletivamente a correção e conciliar com PR #23 sem sobrescrever seus commits.
 3. Depois da integração, sincronizar Lovable e diagnosticar o build malsucedido a partir dos detalhes reais.
 4. Publicar somente após confirmar build/preview e integridade de produção.
+
+
+## Checkpoint PDT-R1-CI284-PR27 — conciliação após integração da triagem — 30/11/2026
+
+### Estado da main e homologação
+- HEAD atual da main: `c5d2b35bd8c886403580fd1912bc4d22bf3037b8`.
+- PR #26 integrada por squash em `c5d2b35`: abertura direta do GlobalTriageLauncher, preservação do evento público `triage:open` e proteção contra fechamento indevido durante a hidratação inicial do router.
+- CI #278 da PR #26 (run `46502163208`): Verify, E2E 4/4, Lighthouse, Security e Performance localidades SUCCESS. Os checks externos Vercel reportaram rate limit de deployment; nenhuma ação Vercel foi executada.
+- CI #259 da main anterior (`d4d4b281`, run `46491613162`) concluiu SUCCESS em todos os 11 jobs, incluindo post-deploy smoke, auditoria de rotas, sitemaps e canonical parity. Esse smoke é evidência da versão servida após o commit anterior; não prova publicação do HEAD novo `c5d2b35`.
+- CI #284 da main atual (`c5d2b35`, run `46526592594`) foi iniciada e estava em andamento no checkpoint; Verify e quatro shards E2E ainda não tinham conclusão registrada.
+
+### Micro-rodadas paralelas
+- PR #25 original (localização voluntária na Home) fechada sem merge por conflito documental após a integração #26. Branch original preservada. CI #281 no SHA original aprovou Verify, E2E 4/4, Lighthouse, Security e Performance localidades.
+- PR #27 criada sobre a main atual, reaplicando seletivamente somente `GeoStatusChip.tsx`, `SmartLocationPrompt.tsx` e `e2e/geolocation-flow.spec.ts`; HEAD `6211726ef569edafbe0ab342a65e64b5890f53f7`. CI #285 (`46527007389`) estava em andamento; não integrar antes de todos os gates necessários concluírem.
+- PR #23 (micro-rodada 2 da Home) continua aberta na branch original. CI #283 (`46502821976`) estava em andamento: Verify, shards E2E 1/3/4, Lighthouse, Security e Performance localidades SUCCESS; shard E2E 2 ainda em execução. A branch foi baseada em `d4d4b281` e ficou documentalmente divergente após a integração #26. Não fazer merge bruto; após o CI, reaplicar seletivamente os arquivos funcionais/testes sobre a main atual e reconciliar os documentos.
+
+### Lovable e publicação
+- Projeto original: `2b500118-071b-4717-8af5-0a679643d5ee`. Não criar projeto alternativo, não enviar mensagens novas e não tocar a fila pausada.
+- Tentativas de leitura nesta rodada (`get_project`, `list_messages`, `list_edits`, `read_file`, `get_project_knowledge`) retornaram erro interno do conector. A leitura Browser também falhou porque o contexto de aba selecionado não estava disponível; não contornar a proteção.
+- Última observação textual bem-sucedida do editor continua mostrando eventos “Pushed from GitHub” acompanhados de “Build malsucedido” e “A prévia está desatualizada”, com 37 mensagens na fila pausada. Não foi possível abrir **Detalhes** nem obter a causa do build nesta rodada.
+- Nenhum deploy foi iniciado. Não há SHA atual confirmado como publicado no Lovable. Não usar Vercel/Neon.
+
+### Próxima sequência
+1. Aguardar os resultados dos runs #284, #283 e #285; não repetir testes já concluídos.
+2. Reconciliar seletivamente a PR #23 sobre a main atual, preservando a Home e os commits paralelos, sem mesclar documentos conflitantes.
+3. Integrar PR #27 somente após CI verde; depois atualizar o checkpoint cumulativo.
+4. Recuperar acesso de leitura ao build Lovable original e abrir **Detalhes** do último build malsucedido. Corrigir a causa comprovada pelo Git.
+5. Confirmar SHA sincronizado e preview atualizado no Lovable original; só então publicar e confirmar o SHA efetivamente publicado.
+
+**Contagem:** PR #26 integrada; PR #27 aguardando CI; PR #23 aguardando conclusão do CI e conciliação da branch. R1 permanece com código integrado e homologação Git/CI avançando; publicação Lovable do HEAD atual ainda não confirmada.
