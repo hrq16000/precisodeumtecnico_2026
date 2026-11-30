@@ -1,4 +1,6 @@
-import { citiesData } from "@/data/regions";
+import { citiesData, getCityBySlug } from "@/data/regions";
+import { buildCityFaqs } from "@/data/localFaq";
+import { getCuritibaServiceLocal } from "@/data/curitibaServiceLocal";
 import { servicesData } from "@/data/services";
 import { CIDADE_SERVICO_META, getCidadeRegiao, type CidadeServicoKey } from "@/data/cidadesRegiao";
 import { getSymptomBySlug } from "@/data/symptoms";
@@ -43,4 +45,21 @@ export function regionalServiceFaqHead(service: CidadeServicoKey, city: string) 
   const symptom = getSymptomBySlug(CIDADE_SERVICO_META[service].symptomSlug);
   if (!symptom) return {};
   return faqPageHead(symptom.faq.map(({ q, a }) => ({ question: q, answer: a })));
+}
+
+/** Route-local FAQ, retaining the same checks and content as the original head. */
+export function cityFaqHead(city: string) {
+  if (!Object.hasOwn(citiesData, city)) return {};
+  const cityData = getCityBySlug(city);
+  if (!cityData) return {};
+  return faqPageHead(buildCityFaqs({
+    cityName: cityData.name,
+    neighborhoods: cityData.neighborhoods,
+    serviceAreas: cityData.serviceAreas,
+    description: cityData.description,
+  }));
+}
+
+export function curitibaServiceFaqHead(service: string) {
+  return faqPageHead(getCuritibaServiceLocal(service)?.faqs ?? []);
 }

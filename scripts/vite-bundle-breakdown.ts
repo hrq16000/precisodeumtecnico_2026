@@ -9,6 +9,7 @@ export function bundleBreakdown(): Plugin {
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== "chunk" || !chunk.isEntry || !/^assets\/index-[^/]+\.js$/.test(chunk.fileName)) continue;
         const groups = new Map<string, number>();
+        const dataModules = new Map<string, number>();
         for (const [rawId, info] of Object.entries(chunk.modules)) {
           // Do not expose absolute build paths or virtual module contents.
           const id = rawId.replace(/\\/g, "/").split("?")[0];
@@ -19,7 +20,11 @@ export function bundleBreakdown(): Plugin {
             const parts = id.slice(nodeModules + "/node_modules/".length).split("/");
             group = parts[0].startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
           } else if (source >= 0) {
-            group = "src/" + id.slice(source + "/src/".length).split("/")[0];
+            const relativePath = id.slice(source + 1);
+            group = "src/" + relativePath.slice(4).split("/")[0];
+            if (relativePath.startsWith("src/data/")) {
+              dataModules.set(relativePath, (dataModules.get(relativePath) ?? 0) + info.renderedLength);
+            }
           }
           groups.set(group, (groups.get(group) ?? 0) + info.renderedLength);
         }
@@ -32,6 +37,7 @@ export function bundleBreakdown(): Plugin {
           staticImports: chunk.imports.length,
           dynamicImports: chunk.dynamicImports.length,
           topGroupsRenderedChars: ranked,
+          topDataModulesRenderedChars: [...dataModules.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15),
         }));
       }
     },

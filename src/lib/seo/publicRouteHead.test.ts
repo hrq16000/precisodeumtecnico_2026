@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { homeFaqs } from "@/data/homeFaqs";
 import { servicosFaqs } from "@/data/servicosFaqs";
 import { MODALITY_LABELS, obrigadoFaqs } from "@/data/obrigadoContent";
-import { homeHead, notFoundHead, obrigadoHead, servicosHead, sobreHead } from "./publicRouteHead";
+import { homeHead, notFoundHead, obrigadoHead, sobreHead } from "./publicRouteHead";
+import { servicosHead } from "./servicosRouteHead";
 
 const BASE = "https://precisodeumtecnico.com";
 const routes = [

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import ServicoCidadeRegiao from "@/pages/ServicoCidadeRegiao";
-import { regionalServiceFaqHead } from "@/lib/seo/cityServiceFaqHead";
 
 export const Route = createFileRoute("/servicos/troca-de-tela-tv/$cidade")({
-  head: ({ params }) => regionalServiceFaqHead("troca-de-tela-tv", params.cidade),
+  loader: ({ params }) => import("@/lib/seo/cityServiceFaqHead").then(({ regionalServiceFaqHead }) => regionalServiceFaqHead("troca-de-tela-tv", params.cidade)),
+  head: ({ loaderData }) => loaderData ?? {},
   component: () => <ServicoCidadeRegiao service="troca-de-tela-tv" />,
 });

@@ -1,8 +1,6 @@
 import { COMPANY } from "@/data/companyInfo";
 import { homeFaqs } from "@/data/homeFaqs";
-import { servicosFaqs } from "@/data/servicosFaqs";
 import { MODALITY_LABELS, obrigadoFaqs, parseObrigadoModality } from "@/data/obrigadoContent";
-import { servicesData } from "@/data/services";
 import { PRICING } from "@/data/pricingPolicy";
 import { buildReviewsSchema } from "@/data/testimonials";
 import { buildLocalBusinessSchema } from "@/lib/schema/localBusiness";
@@ -33,38 +31,6 @@ export function homeHead() {
       buildOrganizationSchema(),
       buildPersonSchema(),
       ...(reviews ? [reviews] : []),
-    ],
-  });
-}
-
-export function servicosHead() {
-  const canonical = BASE + "/servicos";
-  return buildNativeRouteHead({
-    title: "Assistência Técnica em Curitiba e Região",
-    description: "Escolha o serviço técnico que você precisa: informática, notebooks, CFTV, elétrica, redes, ar-condicionado e mais. Orçamento informado antes da execução.",
-    canonical,
-    breadcrumbs: crumbs("Serviços", canonical),
-    faq: servicosFaqs,
-    structuredData: [
-      buildLocalBusinessSchema({ url: canonical }),
-      {
-        "@context": "https://schema.org",
-        "@type": "OfferCatalog",
-        name: "Catálogo de serviços técnicos — Curitiba e Região",
-        url: canonical,
-        itemListElement: Object.entries(servicesData).slice(0, 24).map(([slug, s], i) => ({
-          "@type": "Offer",
-          position: i + 1,
-          itemOffered: {
-            "@type": "Service",
-            name: s.title,
-            description: s.description,
-            url: BASE + "/servicos/" + slug,
-            areaServed: "Curitiba e Região Metropolitana",
-            provider: { "@type": "LocalBusiness", name: "Preciso de Um Técnico" },
-          },
-        })),
-      },
     ],
   });
 }
@@ -101,3 +67,4 @@ export function notFoundHead(pathname: string) {
     noindex: true,
   });
 }
+
