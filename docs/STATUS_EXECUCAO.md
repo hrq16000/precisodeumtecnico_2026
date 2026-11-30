@@ -904,3 +904,12 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 
 - [x] Link “Consultar status da O.S.” recebeu indicador explícito de foco visível por teclado.
 - [x] E2E da Home agora verifica foco no link e presença do anel de foco, além de visibilidade.
+
+
+### Alinhamento do relatório por superfície — 30/11/2026
+
+- [x] `bySource` prioriza `surface` (correspondente ao `data-wa-source`) e usa `source` apenas como fallback; evita agrupar pela origem semântica quando ela diverge da superfície visual.
+- [x] Os três CTAs de WhatsApp de `BairroDetalhe` emitem `surface: neighborhood-detail` na fila local, alinhado ao atributo DOM.
+- [x] `MensagensProntas` usa `trackWhatsAppClick` e registra `surface: mensagens-prontas`, mantendo o evento legado e passando a alimentar o relatório local.
+- [x] Taxa sem denominador permanece `null`/`n/d`; nenhuma taxa zero é fabricada para superfícies com apenas cliques.
+- [ ] Revalidar CI e relatório após os ajustes; não declarar medição de conversão sem export real de page views.
