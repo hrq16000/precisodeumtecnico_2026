@@ -388,3 +388,7 @@ Antes de cada intervenção, ler AGENTS.md, roadmap e este checkpoint mais recen
 - **Vercel:** não utilizado para publicação nem para contornar gates.
 - **Próximo passo:** verificar o término das CIs `46472524065` e `46472749313`; quando o conector Lovable voltar, conferir `latest_commit_sha`/histórico de edições contra `328f32b`, sincronizar se necessário e publicar somente após confirmar que o projeto correto recebeu a main.
 - **Rollback:** reverter exclusivamente o squash commit `328f32b` se a micro-rodada causar regressão; preservar os commits paralelos anteriores da main.
+
+## Complemento Lovable — avaliações fail-closed na Home — 30/11/2026 17:24 UTC
+- **Feito (prévia Lovable):** TestimonialsSection sem depoimentos fixos, estado vazio `data-reviews-empty-state` só após a consulta e selo apenas com avaliações publicadas; `homeHead.ts` sem reviews estáticos no JSON-LD; `shortLabel` duplicado após mesclagem removido.
+- **Gates locais:** cta-attrs, prices, claims, JSON-LD e build OK; check:layout não executou (Chromium ausente). QA visual 390/768/1440 pendente.
