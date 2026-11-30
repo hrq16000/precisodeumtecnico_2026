@@ -65,8 +65,32 @@ export function SmartLocationPrompt() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [form, setForm] = useState<StoredLocation>({});
 
+  // Na Home, a localização detalhada é voluntária e aberta pelo chip do Hero.
+  useEffect(() => {
+    const openFromHome = () => {
+      setForm(readStored() ?? { city: region.city, uf: region.region, source: "ip" });
+      setOpen(true);
+      trackLocationEvent("prompt_shown", { source: region.source });
+      try {
+        sessionStorage.setItem(PROMPTED, "1");
+      } catch {
+        /* noop */
+      }
+    };
+
+    window.addEventListener("home-location:open", openFromHome);
+    document.body.setAttribute("data-location-prompt-ready", "true");
+    window.dispatchEvent(new Event("home-location:ready"));
+    return () => {
+      window.removeEventListener("home-location:open", openFromHome);
+      document.body.removeAttribute("data-location-prompt-ready");
+      window.dispatchEvent(new Event("home-location:ready"));
+    };
+  }, [region.city, region.region, region.source]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (pathname === "/") return;
     if (BLOCKED_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
       setOpen(false);
       return;
