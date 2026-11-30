@@ -46,8 +46,58 @@ test("Home: localização não abre automaticamente; o chip abre o diálogo comp
   await expect(page.locator("body")).toHaveAttribute("data-location-prompt-ready", "true");
   await page.waitForTimeout(5_500);
   await expect(page.getByTestId("smart-location-dialog")).not.toBeVisible();
-  await page.getByRole("button", { name: "Alterar localização do atendimento" }).click();
+  const chip = page.getByRole("button", { name: "Alterar localização do atendimento" });
+  await chip.focus();
+  await page.keyboard.press("Enter");
   await expect(page.getByTestId("smart-location-dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Agora não" }).click();
+  await expect(chip).toBeFocused();
+});
+
+test("Home: resposta GPS antiga não sobrescreve edição manual após reabrir", async ({ context, page }) => {
+  await grantGps(context);
+  let releaseGeocode!: () => void;
+  let markRequestStarted!: () => void;
+  let markResponseFinished!: () => void;
+  const geocodeGate = new Promise<void>((resolve) => { releaseGeocode = resolve; });
+  const requestStarted = new Promise<void>((resolve) => { markRequestStarted = resolve; });
+  const responseFinished = new Promise<void>((resolve) => { markResponseFinished = resolve; });
+  await context.route("**/nominatim.openstreetmap.org/**", async (route) => {
+    markRequestStarted();
+    await geocodeGate;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(NOMINATIM_OK),
+    });
+    markResponseFinished();
+  });
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("body")).toHaveAttribute("data-location-prompt-ready", "true");
+  const chip = page.getByRole("button", { name: "Alterar localização do atendimento" });
+  await chip.click();
+  await expect(page.getByTestId("smart-location-dialog")).toBeVisible();
+  await page.getByTestId("smart-location-gps").click();
+  await requestStarted;
+
+  await page.getByRole("button", { name: "Agora não" }).click();
+  await expect(page.getByTestId("smart-location-dialog")).not.toBeVisible();
+  await chip.click();
+  await expect(page.getByTestId("smart-location-dialog")).toBeVisible();
+  await page.getByTestId("smart-location-city").fill("São Paulo");
+  await page.getByRole("button", { name: "Confirmar" }).click();
+
+  const manual = JSON.parse((await page.evaluate(() => localStorage.getItem("user_location_full_v1")))!);
+  expect(manual.city).toBe("São Paulo");
+  expect(manual.source).toBe("manual");
+
+  releaseGeocode();
+  await responseFinished;
+  await page.waitForTimeout(100);
+  const afterLateGps = JSON.parse((await page.evaluate(() => localStorage.getItem("user_location_full_v1")))!);
+  expect(afterLateGps.city).toBe("São Paulo");
+  expect(afterLateGps.source).toBe("manual");
 });
 
 // ─── A ────────────────────────────────────────────────────────────────────────
