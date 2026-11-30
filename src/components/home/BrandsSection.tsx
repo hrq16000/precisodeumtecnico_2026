@@ -10,7 +10,7 @@ export function BrandsSection() {
       <div className="container-custom">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="inline-block px-4 py-1 bg-accent/10 text-accent-foreground rounded-full text-sm font-medium mb-4">
+          <span className="inline-block px-4 py-1 bg-accent/10 text-foreground rounded-full text-sm font-medium mb-4">
             Marcas Atendidas
           </span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">

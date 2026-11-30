@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test("home: cena 3D, motion scroll e profundidade dos cards no desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  // The location prompt is tested independently; it can lock root scroll.
+  await page.addInitScript(() => sessionStorage.setItem("user_location_prompted_v2", "1"));
   await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
   const hero = page.locator("[data-cinema-hero]");
   await expect(hero.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(hero.locator(".cinema-ring")).toHaveCount(3);
@@ -14,12 +17,24 @@ test("home: cena 3D, motion scroll e profundidade dos cards no desktop", async (
   const progress = page.locator("[data-cinema-progress]");
   await expect(progress).toHaveAttribute("aria-hidden", "true");
   await expect(progress).toHaveCSS("pointer-events", "none");
+  const stage = hero.locator(".cinema-stage");
+  await expect(stage).toHaveCSS("animation-name", "cinema-scroll-camera");
   const scale = () => progress.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
-  const camera = () => hero.locator(".cinema-stage").evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).f);
+  const camera = () => stage.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).f);
+  const scrollY = () => page.evaluate(() => window.scrollY);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(scrollY).toBe(0);
+  await expect.poll(camera).toBe(0);
   const before = await scale();
   const cameraBefore = await camera();
-  await page.evaluate(() => window.scrollTo({ top: 450, behavior: "instant" }));
+
+  // Sample within the hero's actual exit range, not a fixed page offset.
+  const target = await hero.evaluate((e) => {
+    const rect = e.getBoundingClientRect();
+    return Math.ceil(window.scrollY + rect.top + Math.min(rect.height / 2, 450));
+  });
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), target);
+  await expect.poll(scrollY).toBeGreaterThanOrEqual(target - 1);
   await expect.poll(scale).toBeGreaterThan(before);
   await expect.poll(camera).toBeGreaterThan(cameraBefore);
 
