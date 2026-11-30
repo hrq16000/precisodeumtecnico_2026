@@ -1,5 +1,7 @@
 import { citiesData } from "@/data/regions";
 import { servicesData } from "@/data/services";
+import { CIDADE_SERVICO_META, getCidadeRegiao, type CidadeServicoKey } from "@/data/cidadesRegiao";
+import { getSymptomBySlug } from "@/data/symptoms";
 
 /**
  * Emite exclusivamente FAQs fornecidas pelo catálogo ou conteúdo real da rota.
@@ -33,4 +35,12 @@ export function cityServiceFaqHead(city: string, service: string) {
     return {};
   }
   return faqPageHead(servicesData[service].faqs);
+}
+
+/** FAQ das páginas regionais de serviço, usando a mesma fonte do acordeão visível. */
+export function regionalServiceFaqHead(service: CidadeServicoKey, city: string) {
+  if (!getCidadeRegiao(city)) return {};
+  const symptom = getSymptomBySlug(CIDADE_SERVICO_META[service].symptomSlug);
+  if (!symptom) return {};
+  return faqPageHead(symptom.faq.map(({ q, a }) => ({ question: q, answer: a })));
 }
