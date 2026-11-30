@@ -1,5 +1,11 @@
 # Roadmap
 
+## Evolução visual solicitada — 30/11/2026
+
+- [x] Ler os anexos e conciliar a solicitação com a estabilização R1 e a frente visual R7/#19 existente.
+- [ ] Aprimorar animações da Home sem duplicar a #19; depende da homologação R1 e conciliação da frente visual reservada.
+- [ ] Publicar no Lovable e confirmar produção somente após os gates vigentes e a revisão elegível na main.
+
 - [x] Ampliar o sistema global de animações para todas as rotas, inclusive conteúdo dinâmico.
 - [x] Intensificar entradas de seções, cartões, navegação, rodapé e transições de rota com estilo marcante.
 - [x] Preservar `prefers-reduced-motion`, foco, leitura, LCP/CLS e fluxos existentes.
