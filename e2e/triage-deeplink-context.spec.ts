@@ -82,6 +82,9 @@ for (const item of HOME_SYMPTOM_CASES) {
         ? "/"
         : "/?servico=formatacao-de-computador&service=formatacao-de-computador",
     );
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", {
+      timeout: 15_000,
+    });
     const trigger = page.locator("[data-cinema-symptom-card]").filter({ hasText: item.label });
     await expect(trigger).toHaveAttribute("href", item.to);
     await trigger.click();
