@@ -1,5 +1,6 @@
 import { Reveal } from "@/components/Reveal";
-import { Shield, Clock, Award, Users, Headphones, ThumbsUp } from "lucide-react";
+import { Link } from "@/lib/router-compat";
+import { Shield, Clock, Award, Users, Headphones, ClipboardList } from "lucide-react";
 const benefits = [{
   icon: Clock,
   title: "Atendimento 24 Horas",
@@ -15,18 +16,20 @@ const benefits = [{
 }, {
   icon: Users,
   title: "Maior Rede do Brasil",
-  description: "Centenas de técnicos cadastrados prontos para atender em toda a região metropolitana."
+  description: "Rede de prestadores parceiros para atendimento em Curitiba, região metropolitana e nacional"
 }, {
   icon: Headphones,
   title: "Suporte Completo",
   description: "Acompanhamento do início ao fim. Você não fica sozinho com seu problema técnico."
 }, {
-  icon: ThumbsUp,
-  title: "Satisfação Garantida",
-  description: "Milhares de clientes satisfeitos. Nosso compromisso é resolver seu problema."
+  icon: ClipboardList,
+  title: "O.S. rastreável",
+  description: "Acompanhe o status da sua ordem de serviço online.",
+  linkTo: "/consultar-os",
+  linkLabel: "Consultar status da O.S.",
 }];
 export function BenefitsSection() {
-  return <section className="section-padding bg-background">
+  return <section className="section-padding bg-background" data-home-benefits>
       <div className="container-custom">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -53,6 +56,17 @@ export function BenefitsSection() {
               </h3>
               <p className="text-muted-foreground leading-relaxed">
                 {benefit.description}
+                {"linkTo" in benefit && benefit.linkTo && (
+                  <>
+                    {" "}
+                    <Link
+                      to={benefit.linkTo}
+                      className="rounded-sm font-semibold text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      {benefit.linkLabel}
+                    </Link>
+                  </>
+                )}
               </p>
             </div>)}
         </Reveal>

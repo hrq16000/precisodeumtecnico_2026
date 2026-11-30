@@ -175,3 +175,41 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Obter o erro completo em **Detalhes** do build Lovable e corrigir somente pelo Git. Vercel/Neon permanecem proibidos.
 
 **Estado:** R1 integrada e homologada no Git/CI; publicação do HEAD atual ainda não confirmada. Evolução visual R7 seletivamente presente na main; seguir a execução R1–R5 sem reimportar a PR #19.
+
+## MICRO-RODADA 2 — conversão da Home (30/11/2026)
+
+- [x] Reordenar a jornada mantendo CatalogShowcase, RelatedLinksSection e conteúdo interno.
+- [x] Retirar AuthoritySince somente da Home.
+- [x] Adicionar link discreto de preços no Hero e faixa de preços derivados da fonte única logo após ServicesSection.
+- [x] Atualizar somente os dois diferenciais especificados, mantendo seis cards e “Maior Rede do Brasil”.
+- [x] Pré-preencher triagem dos seis cards de sintomas pelo deep-link canônico, com fallback de rota sem JS.
+- [x] Verificar buildReviewLink() e link de avaliação já exibido em /status-os; [ ] mensagem outbound WhatsApp empresa → cliente pendente porque o repositório não contém handler de conclusão/sender da O.S.
+- [x] Adicionar breakdown de conversão por superfície/source no relatório.
+- [ ] CI integral da branch/PR verde.
+- [ ] Preview Lovable atualizado, SHA confirmado, publicação e smoke do domínio.
+- [ ] Medir variação de cliques por data-wa-source usando export real e mesma janela temporal.
+
+**PODE — próxima rodada:** sintomas de outras verticais; combobox no QuickQuoteForm; unificação de queries Supabase; foto no Hero; marquee de marcas; timing do modal de localização; remodelação completa.
+
+
+## MICRO-RODADA 2 — validação e correções CI | 30/11/2026
+
+- [x] Corrigir handoff dos cards da Home: contexto validado e persistido com import lazy; emitir o contrato público `triage:open` sem trocar a rota.
+- [x] Remover aliases `servico`/`service` antigos quando um card define o próprio problema; cobrir o caso no E2E.
+- [x] Corrigir semântica de taxa: sem views = `n/d`, não 0%.
+- [x] Remover da PR o gate global de lint recém-introduzido, pois `eslint .` falha na baseline preexistente em centenas de arquivos; preservar os gates existentes e os gates `check:prices`/`check:layout`.
+- [x] Fechar PR #24 sem merge: chamada direta `openFresh` não emite `triage:open` e quebrou 16 testes de contrato; branch preservada.
+- [ ] Aguardar CI `46499448362` no HEAD `fc593350`; não mergear com gate vermelho/pendente.
+- [ ] Decidir política de draft existente ao escolher novo sintoma na Home; alinhar os emissores de `source` com `data-wa-source` antes de declarar breakdown plenamente fiel.
+- [ ] Resolver build/preview/publicação Lovable no projeto original; sem Vercel/Neon e sem retomar a fila de 37 mensagens.
+
+### Triagem contextual — ajuste de tipagem e QA | 30/11/2026
+
+- [x] openTriage tipado pelo contrato TriageOpenDetail, mantendo cidade/bairro explícitos.
+- [x] Removido symptom virus_slow do card de memória insuficiente; equipamento PC/Notebook é o único dado inequívoco.
+- [x] E2E distingue o diálogo “Triagem técnica” do prompt de localização e suprime o prompt antes da navegação.
+- [x] E2E de movimento amostra a altura real do Hero.
+- [ ] Novo CI verde; validar contexto pré-selecionado no wizard e persistência.
+
+
+- [x] Link da O.S. com foco visível; E2E verifica navegação por teclado e indicador de foco.

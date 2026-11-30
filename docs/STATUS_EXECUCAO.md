@@ -866,3 +866,145 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 2. Se todos os gates aprovarem, integrar seletivamente a correção e conciliar com PR #23 sem sobrescrever seus commits.
 3. Depois da integração, sincronizar Lovable e diagnosticar o build malsucedido a partir dos detalhes reais.
 4. Publicar somente após confirmar build/preview e integridade de produção.
+
+
+## Checkpoint PDT-R1-CI284-PR27 — conciliação após integração da triagem — 30/11/2026
+
+### Estado da main e homologação
+- HEAD atual da main: `c5d2b35bd8c886403580fd1912bc4d22bf3037b8`.
+- PR #26 integrada por squash em `c5d2b35`: abertura direta do GlobalTriageLauncher, preservação do evento público `triage:open` e proteção contra fechamento indevido durante a hidratação inicial do router.
+- CI #278 da PR #26 (run `46502163208`): Verify, E2E 4/4, Lighthouse, Security e Performance localidades SUCCESS. Os checks externos Vercel reportaram rate limit de deployment; nenhuma ação Vercel foi executada.
+- CI #259 da main anterior (`d4d4b281`, run `46491613162`) concluiu SUCCESS em todos os 11 jobs, incluindo post-deploy smoke, auditoria de rotas, sitemaps e canonical parity. Esse smoke é evidência da versão servida após o commit anterior; não prova publicação do HEAD novo `c5d2b35`.
+- CI #284 da main atual (`c5d2b35`, run `46526592594`) foi iniciada e estava em andamento no checkpoint; Verify e quatro shards E2E ainda não tinham conclusão registrada.
+
+### Micro-rodadas paralelas
+- PR #25 original (localização voluntária na Home) fechada sem merge por conflito documental após a integração #26. Branch original preservada. CI #281 no SHA original aprovou Verify, E2E 4/4, Lighthouse, Security e Performance localidades.
+- PR #27 criada sobre a main atual, reaplicando seletivamente somente `GeoStatusChip.tsx`, `SmartLocationPrompt.tsx` e `e2e/geolocation-flow.spec.ts`; HEAD `6211726ef569edafbe0ab342a65e64b5890f53f7`. CI #285 (`46527007389`) estava em andamento; não integrar antes de todos os gates necessários concluírem.
+- PR #23 (micro-rodada 2 da Home) continua aberta na branch original. CI #283 (`46502821976`) estava em andamento: Verify, shards E2E 1/3/4, Lighthouse, Security e Performance localidades SUCCESS; shard E2E 2 ainda em execução. A branch foi baseada em `d4d4b281` e ficou documentalmente divergente após a integração #26. Não fazer merge bruto; após o CI, reaplicar seletivamente os arquivos funcionais/testes sobre a main atual e reconciliar os documentos.
+
+### Lovable e publicação
+- Projeto original: `2b500118-071b-4717-8af5-0a679643d5ee`. Não criar projeto alternativo, não enviar mensagens novas e não tocar a fila pausada.
+- Tentativas de leitura nesta rodada (`get_project`, `list_messages`, `list_edits`, `read_file`, `get_project_knowledge`) retornaram erro interno do conector. A leitura Browser também falhou porque o contexto de aba selecionado não estava disponível; não contornar a proteção.
+- Última observação textual bem-sucedida do editor continua mostrando eventos “Pushed from GitHub” acompanhados de “Build malsucedido” e “A prévia está desatualizada”, com 37 mensagens na fila pausada. Não foi possível abrir **Detalhes** nem obter a causa do build nesta rodada.
+- Nenhum deploy foi iniciado. Não há SHA atual confirmado como publicado no Lovable. Não usar Vercel/Neon.
+
+### Próxima sequência
+1. Aguardar os resultados dos runs #284, #283 e #285; não repetir testes já concluídos.
+2. Reconciliar seletivamente a PR #23 sobre a main atual, preservando a Home e os commits paralelos, sem mesclar documentos conflitantes.
+3. Integrar PR #27 somente após CI verde; depois atualizar o checkpoint cumulativo.
+4. Recuperar acesso de leitura ao build Lovable original e abrir **Detalhes** do último build malsucedido. Corrigir a causa comprovada pelo Git.
+5. Confirmar SHA sincronizado e preview atualizado no Lovable original; só então publicar e confirmar o SHA efetivamente publicado.
+
+**Contagem:** PR #26 integrada; PR #27 aguardando CI; PR #23 aguardando conclusão do CI e conciliação da branch. R1 permanece com código integrado e homologação Git/CI avançando; publicação Lovable do HEAD atual ainda não confirmada.
+
+---
+
+## MICRO-RODADA 2 — conversão da Home e triagem contextual | 30/11/2026
+
+**Branch:** `feat/home-conversion-micro-round-2-20261130`  
+**Base conciliada:** `d4d4b281de066322c0bd52fb2d426aa252b88d1c`  
+**Projeto:** Preciso de um Técnico — somente `hrq16000/precisodeumtecnico_2026`.
+
+### Implementado nesta branch (aguardando CI/merge)
+- [x] Jornada reordenada em `src/pages/Index.tsx`: Hero → prova social → sintomas → quiz → serviços → preços → vitrine dinâmica preservada → SmartSearch → orçamento → benefícios → marcas → regiões → avaliações → FAQ → links relacionados → CTA.
+- [x] `AuthoritySince` removido apenas da Home; componente e demais consumidores preservados.
+- [x] Faixa compacta de preços logo após `ServicesSection`, usando exclusivamente `PRICING.technicalVisit.startingPriceLabel`, `PRICING.pickupDelivery.priceLabel` e `COMMERCIAL.installments`.
+- [x] Link discreto `Ver preços e condições` no Hero, sem segundo botão de WhatsApp e sem alterar atributos do CTA principal.
+- [x] Benefícios continuam com seis cards; “Maior Rede do Brasil” foi mantido sem contagem, e “Satisfação Garantida” virou “O.S. rastreável” com link para `/consultar-os`.
+- [x] Cards de sintomas abrem o `GlobalTriageLauncher` via deep-link canônico existente; equipamento/sintoma são validados por `deepLinkContext`. O card ambíguo de liga/desliga pré-preenche somente PC/Notebook. UTMs/localidade explícita são preservadas; sem JS ou com triagem desativada, o href original da página de serviço permanece como fallback.
+- [x] Ciclo de avaliação verificado parcialmente: `StatusOrdemServico` já usa `buildReviewLink()` e expõe “Reenviar link de avaliação”; E2E agora confirma `/avaliar`, protocolo e UTMs.
+- [ ] Mensagem de pedido de avaliação enviada pela empresa via WhatsApp ainda não está conectada. No repositório não existe handler de conclusão/admin de O.S. nem sender outbound: `/status-os` apenas consulta `get_service_order_status` e apresenta um link para o cliente abrir. Adicionar um CTA WhatsApp nessa página inverteria a direção da mensagem (cliente → empresa), não implementaria o pedido empresa → cliente. Não criar contrato ou fluxo paralelo; pendente localizar o emissor real da conclusão da O.S. e conectar `buildReviewLink()` nele. Moderação/publicação continua manual.
+- [x] Relatório de funil passa a incluir `bySource`/superfície WhatsApp, normalizando underscores para kebab-case e agrupando por `data-wa-source`.
+- [x] Gates explícitos adicionados à CI: `bun run check:prices` e `bun run check:layout`; o gate global de lint foi removido após falhar na baseline preexistente do repositório.
+
+### Preservações verificadas no diff
+- Nenhuma dependência nova.
+- Nenhum asset/imagem foi removido, substituído ou ocultado; `ServicesSection` mantém os oito imports WebP, atributos, dimensões, lazy loading, decoding, onError e data-cinema existentes.
+- Rotas, SEO/meta/canonical/JSON-LD, funil, atribuição, prova social fail-closed e atributos do CTA principal do Hero não foram alterados.
+- `CatalogShowcase` e `RelatedLinksSection` foram mantidos; `AuthoritySince` permanece disponível para outras páginas.
+
+### QA e medição
+- [x] Adicionados E2E para a ordem da Home, valores derivados, responsividade 390/768/1440, CTA acima da dobra, seis cards de benefícios e carregamento das oito fotos WebP.
+- [x] Adicionados E2E para deep-link/contexto dos seis cards de sintomas e fallback sem JavaScript.
+- [x] Adicionado E2E para o link de avaliação existente gerado por `buildReviewLink()`, sem simular envio de WhatsApp que o projeto não implementa.
+- [ ] CI integral desta branch: testes Vitest, CTA attrs, prices, claims, JSON-LD, layout, E2E 4 shards, Lighthouse, Security e Performance. Não declarar verde até o run terminar.
+- [ ] QA manual final no preview Lovable original (390/768/1440, teclado e reduced-motion).
+- **Baseline de funil não disponível:** o artefato persistido em `public/relatorios/funil-conversao.json` é de 14/08/2026 e contém zero eventos; não há export recente nem `FUNNEL_EVENTS_URL` acessível nesta sessão. Esse zero histórico não representa conversão real. Não inventar variação pré/pós; a nova dimensão por superfície permitirá medi-la quando a fonte de eventos atual for fornecida.
+- [ ] Gerar relatório pré/pós com a mesma janela e fonte real; comparar cliques por `data-wa-source`.
+
+### Em andamento / bloqueios
+- PR #23 da MICRO-RODADA 2 aberta a partir desta branch; merge condicionado à CI integral verde e à reconciliação com a main.
+- Lovable original: projeto `2b500118-071b-4717-8af5-0a679643d5ee`; publicação continua bloqueada por builds malsucedidos/preview desatualizado observados anteriormente. A fila de 37 mensagens permanece pausada; não executar, limpar ou reordenar. Não publicar até preview atualizado e SHA confirmado no editor.
+- PR #19 e PR #13 foram encerradas sem merge como supersedidas; branches/HEADs preservados. PR #10 integrada.
+
+### Próxima rodada — itens “PODE melhorar” fora do escopo atual
+- Sintomas de outras verticais.
+- Combobox pesquisável no `QuickQuoteForm`.
+- Unificação de queries Supabase.
+- Foto no Hero.
+- Marquee de marcas.
+- Timing do modal de localização.
+- Remodelação completa.
+- Qualquer alteração de preços, claims, rotas ou SEO não autorizada.
+
+**Próximo checkpoint:** aguardar CI da PR desta rodada; corrigir somente falhas reais sem relaxar gates; integrar após aprovação; depois confirmar SHA/preview/publicação no Lovable original.
+
+
+## MICRO-RODADA 2 — correções após CI inicial | 30/11/2026
+
+**Base:** PR #23, branch `feat/home-conversion-micro-round-2-20261130`; HEAD `fc5933503202b668b4efd3123b29da47fd14d599`.
+
+### Diagnóstico e correções aplicadas
+- CI inicial `46494843773`: o gate novo `bun run lint` executou `eslint .` e reprovou por milhares de erros Prettier em arquivos preexistentes do repositório, não apenas nos arquivos desta rodada. O gate global foi removido da PR; nenhum gate que já existia na main foi relaxado. `check:prices` e `check:layout` permanecem.
+- E2E shard 4: seis testes dos cards da Home encontraram `pdt_triage_deeplink_v1` nulo porque a navegação via hash abriu o launcher sem persistir o contexto de forma confiável. A Home agora resolve/valida o contexto por import lazy, persiste no sessionStorage e no draft, e chama o contrato público `openTriage`/`triage:open`; não muda a rota de origem. Se o módulo falhar, mantém a navegação canônica do card.
+- Cards sem sintoma removem aliases `servico` e `service` para impedir que um filtro antigo pré-selecione sintoma incompatível. E2E atualizado para reproduzir essa colisão.
+- Relatório de funil: taxa de conversão agora é `null`/`n/d` quando não há views, em vez de mostrar 0% indevidamente. O breakdown aceita `source` e fallback para `surface` quando o evento não traz `source`.
+
+### Homologação paralela
+- PR #24 fechada sem merge após CI `46496254896`: Verify, shards 1–3, Lighthouse, Security e Performance PASS; shard 4 falhou em 16 testes que esperam o evento público `triage:open`. A abordagem de chamada direta a `openFresh()` foi encerrada como reprovada, branch preservada.
+- PR #23 recebeu novo run CI `46499448362` no HEAD `fc593350`; estava QUEUED na última consulta. Não integrar até todos os gates obrigatórios concluírem.
+
+### Riscos/pendências não escondidos
+- A fusão do contexto com um draft já preenchido ainda prioriza respostas anteriores; decidir explicitamente se a escolha de um card da Home deve reiniciar equipamento/sintoma ou preservar o draft em andamento. Não limpar o draft automaticamente sem decisão de produto.
+- O agrupamento de superfície usa `source ?? surface`; algumas chamadas existentes ainda podem enviar `source` diferente do `data-wa-source` do elemento. Fazer inventário e alinhar os emissores reais antes de afirmar que o relatório é uma reprodução perfeita do atributo DOM.
+- Link de avaliação está implementado em `/status-os`, mas o envio ativo de pedido pela empresa via WhatsApp continua sem handler/sender de conclusão de O.S. no repositório.
+- Preview/publicação Lovable permanece bloqueado por build malsucedido e prévia desatualizada; fila antiga de 37 mensagens pausada e intocada. Nenhum deploy foi iniciado; não usar Vercel/Neon.
+
+**Próximo checkpoint:** observar CI `46499448362`; corrigir apenas falhas específicas introduzidas pela PR #23. Se falhas forem comprovadamente preexistentes, comparar com a CI da main e documentar sem mascarar. Depois homologar preview Lovable no projeto original e confirmar SHA antes de publicar.
+
+### Ajuste de robustez da triagem Home — 30/11/2026
+
+- [x] O contrato de openTriage agora usa o tipo canônico TriageOpenDetail; preserva cidade/bairro explícitos no evento e elimina incompatibilidade de tipos.
+- [x] O card “Trava com muitos programas abertos” pré-preenche somente PC/Notebook. O card não identifica inequivocamente um sintoma do catálogo e não deve forçar virus_slow.
+- [x] Os testes de triagem agora suprimem o SmartLocationPrompt e aguardam o diálogo nomeado “Triagem técnica”; o prompt “Onde você está?” não pode mais gerar falso positivo.
+- [x] O E2E da Home usa a mesma supressão do prompt para medições determinísticas.
+- [x] O E2E de movimento da câmera mede metade da altura real do Hero, sem limite fixo de 450px.
+- [ ] Aguardar novo CI após este commit; execução 46499448362 estava enfileirada no HEAD anterior 4f31d99.
+- [ ] Validar o wizard e os dados pré-selecionados no preview; não considerar a abertura do diálogo isoladamente como prova de persistência do contexto.
+
+
+### Acessibilidade do novo link de O.S. — 30/11/2026
+
+- [x] Link “Consultar status da O.S.” recebeu indicador explícito de foco visível por teclado.
+- [x] E2E da Home agora verifica foco no link e presença do anel de foco, além de visibilidade.
+
+
+### Alinhamento do relatório por superfície — 30/11/2026
+
+- [x] `bySource` prioriza `surface` (correspondente ao `data-wa-source`) e usa `source` apenas como fallback; evita agrupar pela origem semântica quando ela diverge da superfície visual.
+- [x] Os três CTAs de WhatsApp de `BairroDetalhe` emitem `surface: neighborhood-detail` na fila local, alinhado ao atributo DOM.
+- [x] `MensagensProntas` usa `trackWhatsAppClick` e registra `surface: mensagens-prontas`, mantendo o evento legado e passando a alimentar o relatório local.
+- [x] Taxa sem denominador permanece `null`/`n/d`; nenhuma taxa zero é fabricada para superfícies com apenas cliques.
+- [ ] Revalidar CI e relatório após os ajustes; não declarar medição de conversão sem export real de page views.
+
+
+### Reconciliação da MICRO-RODADA 2 com a main atual — 30/11/2026
+
+- A branch da PR #23 será reconciliada com a main `c5d2b35bd8c886403580fd1912bc4d22bf3037b8` por commit de merge com duas linhas parentais; o HEAD original `f0e191a397c3895f1efcb1169bbe6044d35bcc94` será preservado como segundo parent.
+- As alterações funcionais/testes da PR serão reaplicadas sobre a árvore atual da main. As correções posteriores do `GlobalTriageLauncher` e os registros main-only serão preservados; sem force-push ou sobrescrita de commits.
+- CI pré-reconciliação #283 (`46502821976`) no SHA original: Verify, E2E shards 1/3/4, Lighthouse, Security e Performance localidades aprovados; shard 2 ainda em execução na consulta. A CI do HEAD reconciliado deverá concluir integralmente antes de qualquer merge.
+- `bun run lint` permanece sem aprovação: o histórico registra falha global na baseline preexistente de formatação do repositório. O gate não foi mascarado nem substituído por formatação global; não declarar esse item aprovado.
+- Avaliações: `buildReviewLink()` gera o link `/avaliar` usado pelo cliente na página de status da O.S.; não foi encontrado sender/handler outbound de WhatsApp empresa → cliente nem ponto de conclusão de O.S. disponível neste repositório. Integração outbound permanece pendente, sem criar contrato paralelo.
+- Medição: não há export atual de eventos nem `FUNNEL_EVENTS_URL` acessível. O relatório histórico zerado não é baseline válida; nenhuma variação de conversão foi inventada. `bySource` fica pronto para dados reais por superfície.
+- Lovable: o projeto original continua sem confirmação de sincronização/preview do novo SHA; as chamadas de leitura do conector retornaram erro interno. Nenhum deploy foi iniciado. Não usar Vercel/Neon nem tocar a fila pausada.
+- Próximo passo: aguardar CI integral do HEAD reconciliado, corrigir apenas falhas introduzidas, confirmar SHA e preview no Lovable original; publicar somente após os gates e a confirmação visual.
