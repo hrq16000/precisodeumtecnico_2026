@@ -17,6 +17,8 @@ import { EQUIPMENTS, type EquipmentId } from "@/data/triage/config";
 import { getQuestionsForEquipment } from "@/data/triage/questions";
 import { makeInitialStateV2, type TriageStateV2 } from "@/lib/triage/engine";
 import { mergeTriageDraft, readTriageDraft, saveTriageDraft } from "@/lib/triage/draft";
+import { knownText, normalizeTriageOpenDetail, type TriageOpenDetail } from "@/lib/triage/openDetail";
+export { normalizeTriageOpenDetail, type TriageOpenDetail } from "@/lib/triage/openDetail";
 
 export const TRIAGE_DEEPLINK_KEY = "pdt_triage_deeplink_v1";
 export const TRIAGE_DEEPLINK_TTL_MS = 6 * 60 * 60 * 1000;
@@ -101,19 +103,6 @@ export function resolveSymptom(
   return match ? { symptom: match.value, symptomLabel: match.label } : {};
 }
 
-/** Contrato de abertura dos CTAs existentes (inclui formato legado preclassify). */
-export interface TriageOpenDetail {
-  source?: string;
-  category?: string;
-  symptomSlug?: string;
-  city?: string;
-  neighborhood?: string;
-  /** Rótulos exibidos ao visitante; slugs factuais continuam na telemetria. */
-  cityLabel?: string;
-  neighborhoodLabel?: string;
-  preclassify?: Pick<TriageOpenDetail, "category" | "symptomSlug" | "city" | "neighborhood">;
-}
-
 const LEGACY_EQUIPMENT: Record<string, EquipmentId> = {
   pc: "pc_notebook",
   notebook: "pc_notebook",
@@ -121,23 +110,6 @@ const LEGACY_EQUIPMENT: Record<string, EquipmentId> = {
   console: "videogame",
   som: "som_audio",
 };
-
-function knownText(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
-
-export function normalizeTriageOpenDetail(input?: TriageOpenDetail): TriageOpenDetail {
-  const legacy = input?.preclassify;
-  return {
-    source: knownText(input?.source),
-    category: knownText(input?.category) ?? knownText(legacy?.category),
-    symptomSlug: knownText(input?.symptomSlug) ?? knownText(legacy?.symptomSlug),
-    city: knownText(input?.city) ?? knownText(legacy?.city),
-    neighborhood: knownText(input?.neighborhood) ?? knownText(legacy?.neighborhood),
-    cityLabel: knownText(input?.cityLabel),
-    neighborhoodLabel: knownText(input?.neighborhoodLabel),
-  };
-}
 
 /** Não inventa sintomas: só IDs canônicos ou equivalências inequívocas do catálogo antigo. */
 export function resolveTriageOpeningContext(input?: TriageOpenDetail): TriageDeepLinkContext {

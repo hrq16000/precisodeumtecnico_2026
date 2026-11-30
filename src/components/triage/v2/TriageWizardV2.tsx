@@ -31,7 +31,8 @@ import {
 } from "@/lib/geoPrefill";
 import { persistTriageEvent } from "@/lib/triageEventBuffer";
 import { readTriageDraft, saveTriageDraft, clearTriageDraft, mergeTriageDraft } from "@/lib/triage/draft";
-import { mergeTriageOpeningContext, type TriageDeepLinkContext } from "@/lib/triage/deepLinkContext";
+import { mergeTriageOpeningContext, resolveTriageOpeningContext, type TriageDeepLinkContext } from "@/lib/triage/deepLinkContext";
+import type { TriageOpenDetail } from "@/lib/triage/openDetail";
 
 import { trackWhatsAppClick } from "@/lib/analytics";
 import { logWaEvent } from "@/lib/waAudit";
@@ -40,6 +41,7 @@ import { captureTriageQualification } from "@/lib/sentry";
 interface Props {
   source?: string;
   initialContext?: TriageDeepLinkContext;
+  openingDetail?: TriageOpenDetail;
   onClose?: () => void;
 }
 
@@ -57,9 +59,12 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function TriageWizardV2({ source = "triagem", initialContext, onClose }: Props) {
+export function TriageWizardV2({ source = "triagem", initialContext, openingDetail, onClose }: Props) {
   const [state, rawDispatch] = useReducer(reducerV2, undefined, () =>
-    mergeTriageOpeningContext(mergeTriageDraft(makeInitialStateV2(), readTriageDraft()), initialContext),
+    mergeTriageOpeningContext(
+      mergeTriageDraft(makeInitialStateV2(), readTriageDraft()),
+      openingDetail ? resolveTriageOpeningContext(openingDetail) : initialContext,
+    ),
   );
   // Origem da abertura, imutável durante a revisão e o handoff.
   const originPathRef = useRef(typeof window !== "undefined" ? window.location.pathname : "");

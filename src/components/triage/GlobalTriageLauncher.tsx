@@ -14,16 +14,7 @@ import type { WaAuditPayload } from "@/lib/waAudit";
 import { resolveDirectWaAudit, sanitizeWaAuditHref } from "@/lib/waAuditPrivacy";
 import { pushLocalAnalyticsEvent } from "@/lib/localAnalytics";
 import { persistTriageEvent, flushTriageEventBuffer } from "@/lib/triageEventBuffer";
-import {
-  resolveDeepLinkContext,
-  readDeepLinkContext,
-  saveDeepLinkContext,
-  applyContextToDraft,
-  normalizeTriageOpenDetail,
-  resolveTriageOpeningContext,
-  type TriageOpenDetail,
-  type TriageDeepLinkContext,
-} from "@/lib/triage/deepLinkContext";
+import { normalizeTriageOpenDetail, type TriageOpenDetail } from "@/lib/triage/openDetail";
 
 
 
@@ -49,13 +40,15 @@ export function GlobalTriageLauncher() {
   // Uma abertura por sessão do modal, inclusive eventos CustomEvent
   // consecutivos antes do próximo render. Fechar libera a próxima abertura.
   const openRef = useRef(false);
+  const openVersion = useRef(0);
   const changeOpen = useCallback((next: boolean) => {
+    if (openRef.current !== next) openVersion.current += 1;
     openRef.current = next;
     setOpen(next);
   }, []);
   const [openCount, setOpenCount] = useState(0);
   const [detail, setDetail] = useState<TriageOpenDetail>({});
-  const [openingContext, setOpeningContext] = useState<TriageDeepLinkContext>({});
+  const [hashLoadFailed, setHashLoadFailed] = useState(false);
   const location = useLocation();
   const enabled = isTriageEnabled();
 
@@ -69,7 +62,7 @@ export function GlobalTriageLauncher() {
     changeOpen(true);
     const d = normalizeTriageOpenDetail(input);
     setDetail(d);
-    setOpeningContext(resolveTriageOpeningContext(d));
+    setHashLoadFailed(false);
     setOpenCount((n) => n + 1); // força remount → estado zerado
     writeWaAudit({ source: d?.source, href: href ?? null, kind, category: d?.category ?? null, bypass: false });
     pushLocalAnalyticsEvent({
@@ -189,41 +182,52 @@ export function GlobalTriageLauncher() {
   useEffect(() => {
     if (!enabled) return;
     const HASHES = ["#agendamento", "#triagem", "#triage"];
-    const tryOpen = (fromRestore = false) => {
-      const hash = window.location.hash.toLowerCase();
-      if (!fromRestore && !HASHES.includes(hash)) return;
-      const params = new URLSearchParams(window.location.search);
-      const context = resolveDeepLinkContext({
-        params,
-        pathname: window.location.pathname,
-        fallback: readDeepLinkContext() ?? undefined,
-      });
-      saveDeepLinkContext(context);
-      applyContextToDraft(context);
-      openFresh(
-        {
-          source: context.source,
-          category: context.equipment,
-          symptomSlug: context.symptom,
-          city: context.city,
-          neighborhood: context.neighborhood,
-        },
-        undefined,
-        "whatsapp",
-        "deeplink_hash",
-      );
-      if (!fromRestore) {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search,
-        );
-      }
+    let active = true;
+    let request = 0;
+    const onHashChange = () => {
+      const id = ++request;
+      if (!HASHES.includes(window.location.hash.toLowerCase()) || openRef.current) return;
+      const href = window.location.href;
+      const version = openVersion.current;
+      // A página comum não precisa do catálogo de perguntas nem do motor.
+      // Descartar imports que terminem após navegar, fechar ou abrir outro CTA.
+      const isCurrent = () => active && request === id && window.location.href === href
+        && openVersion.current === version && !openRef.current;
+      void import("@/lib/triage/deepLinkContext")
+        .then(({ resolveDeepLinkContext, readDeepLinkContext, saveDeepLinkContext, applyContextToDraft }) => {
+          if (!isCurrent()) return;
+          const context = resolveDeepLinkContext({
+            params: new URLSearchParams(window.location.search),
+            pathname: window.location.pathname,
+            fallback: readDeepLinkContext() ?? undefined,
+          });
+          saveDeepLinkContext(context);
+          applyContextToDraft(context);
+          openFresh(
+            {
+              source: context.source,
+              category: context.equipment,
+              symptomSlug: context.symptom,
+              city: context.city,
+              neighborhood: context.neighborhood,
+            },
+            undefined,
+            "whatsapp",
+            "deeplink_hash",
+          );
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        })
+        .catch(() => {
+          if (!isCurrent()) return;
+          // Preservar URL/contexto para retry, sem simular abertura bem-sucedida.
+          setHashLoadFailed(true);
+          changeOpen(true);
+        });
     };
-    const onHashChange = () => tryOpen(false);
     const id = window.setTimeout(onHashChange, 0);
     window.addEventListener("hashchange", onHashChange);
     return () => {
+      active = false;
       window.clearTimeout(id);
       window.removeEventListener("hashchange", onHashChange);
     };
@@ -273,13 +277,20 @@ export function GlobalTriageLauncher() {
             Assistente guiado para triagem obrigatória do seu equipamento em 7 etapas.
           </DialogDescription>
         </VisuallyHidden>
-        {open && (
+        {open && hashLoadFailed && (
+          <div role="alert" className="space-y-4 rounded-lg bg-background p-6 text-center">
+            <p>Não foi possível carregar a triagem. Seu link foi preservado.</p>
+            <button type="button" className="underline" onClick={() => window.location.reload()}>Tentar novamente</button>
+            <button type="button" className="ml-4 underline" onClick={() => changeOpen(false)}>Fechar</button>
+          </div>
+        )}
+        {open && !hashLoadFailed && (
           <TriageErrorBoundary onReset={() => { changeOpen(false); setTimeout(() => setOpenCount((n) => n + 1), 50); setTimeout(() => changeOpen(true), 100); }}>
             <Suspense fallback={<div role="status" className="p-6 text-center text-sm text-muted-foreground">Carregando triagem técnica…</div>}>
               <TriageWizardV2
                 key={openCount}
                 source={detail.source || "global-launcher"}
-                initialContext={openingContext}
+                openingDetail={detail}
                 onClose={() => changeOpen(false)}
               />
             </Suspense>

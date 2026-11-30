@@ -32,3 +32,28 @@ for (const width of [390, 768, 1440]) {
     await expect.poll(readDraft).toMatchObject({ equipment: "tv", symptom: "screen_broken", contact: { city: "Curitiba" } });
   });
 }
+
+test("deep-link carrega a triagem sob demanda e conserva o contexto explícito", async ({ page }) => {
+  await mockTriageOpening(page);
+  await page.goto(path + "?equipamento=tv&sintoma=screen_broken&cidade=Curitiba&bairro=Batel#agendamento");
+  const dialog = page.getByRole("dialog", { name: "Triagem técnica" });
+  await expect(dialog).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("pdt_triage_draft_v1") ?? "null")?.state)).toMatchObject({
+    equipment: "tv", symptom: "screen_broken",
+    contact: { city: "Curitiba", neighborhood: "Batel" },
+  });
+  await expect.poll(() => new URL(page.url()).hash).toBe("");
+  expect(new URL(page.url()).pathname).toBe(path);
+  expect(new URL(page.url()).searchParams.get("cidade")).toBe("Curitiba");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test("bridge sintético permanece opt-in, inclusive com carregamento assíncrono", async ({ page }) => {
+  await mockTriageOpening(page);
+  await page.goto(path);
+  await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true");
+  expect(await page.evaluate(() => "__PDT_E2E__" in window)).toBe(false);
+  await page.goto(path + "?e2e=1");
+  await expect.poll(() => page.evaluate(() => typeof window.__PDT_E2E__?.buildTriageWaUrl)).toBe("function");
+});
