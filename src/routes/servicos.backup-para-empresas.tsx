@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { enterpriseGuideHead } from "@/lib/seo/catalogRouteHead";
 import GuiaEmpresarial from "@/pages/GuiaEmpresarial";
 
 export const Route = createFileRoute("/servicos/backup-para-empresas")({
-  head: () => enterpriseGuideHead("backup-para-empresas"),
+  // Await the route-local SEO catalog before rendering the native SSR head.
+  loader: () => import("@/lib/seo/catalogRouteHead").then(({ enterpriseGuideHead }) => enterpriseGuideHead("backup-para-empresas")),
+  head: ({ loaderData }) => loaderData ?? {},
   component: () => <GuiaEmpresarial slug="backup-para-empresas" />,
 });
