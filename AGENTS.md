@@ -38,7 +38,7 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 
 - Norma permanente: [docs/CONTRATO_SEO_CONHECIMENTO_IA.md](docs/CONTRATO_SEO_CONHECIMENTO_IA.md). Executar em micro-rodadas, começando por imagens sociais/metadata; depois Schema.org com auditoria, SEO técnico, conhecimento, preços reais, recomendações, simulador, analytics, autoridade temática e consolidação. Respeitar a aderência local, privacidade, dados reais, gates atuais e autorização específica de custos. Documentação não equivale a alteração funcional, merge, deploy, indexação ou recomendação por IA.
 - Cron edge functions verify `x-internal-cron-token`; why: service-role.
-- Symptom assistant: requires sign-in (requireSupabaseAuth), strict JSON, prices from code; why: paid AI, fail-closed claims.
+- Symptom assistant needs sign-in; prices from code; why: paid AI, fail-closed.
 - `scripts/smoke-production.ts` hourly fetch-only; why: publishes emit no GitHub events.
 - `/mcp` requires verified OAuth with client claim; why: no anonymous tools.
 - Auth keeps validated same-origin return paths; why: no open redirects.
@@ -50,4 +50,4 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Separar planejado, implementado, validado, integrado à branch oficial, sincronizado quando aplicável, publicado e homologado. Registrar SHA/PR, gates e resultados, evidência de produção, rollback seguro, pendências e contagem real de rodadas; não presumir sucesso nem inventar evidência. Ao retomar, usar esse checkpoint e atualizar somente o delta.
 - Não repetir auditorias/implementações homologadas, não interromper trabalho alheio nem sobrescrever arquivos de outra frente; reconciliar diffs e contratos antes de merge. Micro-rodadas e QA proporcional; publication gate vigente e host autorizado de cada projeto. Documentação não equivale a release; sem credenciais/PII e sem fila/Max Mode Lovable ou gasto adicional presumido.
 - Decisão local obrigatória: Preciso de um Técnico é o projeto pioneiro, independente de Encontre um Técnico. Usar exclusivamente GitHub `hrq16000/precisodeumtecnico_2026:main` e Lovable existente; Vercel proibido em qualquer etapa. Preservar Lovable Cloud sem Supabase dedicado e sem migração de banco. Não integrar PRs #12/#14 como solução de Vercel. Ler [STATUS_EXECUCAO.md](docs/STATUS_EXECUCAO.md) e roadmap.md; não confundir PR aberta com atualização no Lovable. O SHA publicado precisa de confirmação no próprio Lovable.
-- Catalog (`catalog_*`, private bucket `catalog-media`) and admin sign-in (email + managed Google) gate on `has_role` admin; why: provider never grants access.
+- Catalog writes and admin sign-in gate on `has_role` admin; public catalog via signed URLs; why: private bucket.
