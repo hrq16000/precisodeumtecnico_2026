@@ -151,14 +151,15 @@ export function GlobalTriageLauncher() {
         });
         return;
       }
-      // O clique delegado abre diretamente nesta instância do launcher.
-      // Evita depender de um round-trip por CustomEvent durante a captura do clique.
-      // Eventos externos continuam usando o contrato público "triage:open" acima.
-      openFresh(
-        { source, category, symptomSlug, city, neighborhood, cityLabel, neighborhoodLabel },
-        sanitizeWaAuditHref(href),
-        kind,
-      );
+      // Abertura direta: não depende do listener global para abrir o wizard.
+      // Mantém o evento público para observabilidade/integrações legadas; como
+      // openFresh já marcou openRef, o listener não abre uma segunda instância.
+      const openingDetail = { source, category, symptomSlug, city, neighborhood, cityLabel, neighborhoodLabel };
+      const auditDestination = sanitizeWaAuditHref(href);
+      openFresh(openingDetail, auditDestination ?? undefined, kind);
+      window.dispatchEvent(new CustomEvent("triage:open", {
+        detail: { ...openingDetail, kind, auditDestination },
+      }));
     };
     document.addEventListener("click", handler, true);
     document.body.setAttribute("data-wa-audit-ready", "true");
