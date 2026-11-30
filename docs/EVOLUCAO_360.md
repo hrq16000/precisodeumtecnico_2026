@@ -326,3 +326,10 @@ PR #13 (copy SLA) deve ser avaliada separadamente após a base estável, preserv
 - Relatórios Lighthouse 12.1.0 não atribuíram o elemento por erro do gatherer `RootCauses/frame_sequence`. No relatório Curitiba, FCP/LCP simulados 3.215/3.815 ms e observados 414/414 ms; valores observados não substituem o gate simulado.
 - Diagnóstico Playwright anterior encerrava 2,5 s após o primeiro LCP, podendo perder candidato posterior. Corrigido para janela fixa de 6 s, viewport 412×823/DSF 1,75, throttle DevTools 150 ms/1.474 Mbps/675 Kbps e captura restrita de tag/classes do elemento e pai, sem texto, HTML, IDs ou PII. Diagnóstico não substitui Lighthouse e não muda threshold.
 - Próxima ação: executar a CI da candidata, ler o candidato final nas duas rotas e só então otimizar o elemento/caminho crítico comprovado. Sem alterar o método simulado, budget, threshold, conteúdo comercial, banco, produção ou deploy. R1 continua aberta; 0/8 macro-rodadas homologadas.
+
+
+## Checkpoint E360-R1.30 — main conciliada e diagnóstico serializável | 30/11/2026
+
+- Merge real da main na candidata preservou o checkpoint R7.3 e os seis sitemaps regenerados com lastmod 2026-11-30. PR #9 voltou a mergeable=true, sem commits atrás da main. Nenhum código visual da #19 foi integrado.
+- Corrigido o diagnóstico Playwright: `observationWindowMs` agora é enviado explicitamente como argumento serializável a `page.evaluate`, evitando referência a variável Node no contexto do browser. Runtime e gates de performance não foram alterados.
+- CI #208 foi disparada para o merge commit; a validação do ajuste do diagnóstico exige o próximo SHA. R1 continua bloqueada pelo LCP mobile 3.304–3.815 ms (meta 2.500 ms) e pela ACL runtime do RPC legado ainda não verificada. Sem merge da R1 à main ou publicação até aprovação.

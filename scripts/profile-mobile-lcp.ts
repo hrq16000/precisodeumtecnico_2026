@@ -72,7 +72,7 @@ try {
       // 2.5s-after-first-LCP window could stop before a later, larger candidate.
       // No clicks or scroll: keep the browser eligible for final LCP entries.
       await page.waitForTimeout(observationWindowMs);
-      const report = await page.evaluate(() => {
+      const report = await page.evaluate((windowMs: number) => {
         const lcp = (window as Window & { __pdtLocalLcp?: unknown[] }).__pdtLocalLcp ?? [];
         const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
         const resources = (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
@@ -88,14 +88,14 @@ try {
           }));
         return {
           lcp,
-          observationWindowMs,
+          observationWindowMs: windowMs,
           viewport: { width: window.innerWidth, height: window.innerHeight },
           fcp: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0),
           ttfb: Math.round(navigation?.responseStart ?? 0),
           documentBytes: navigation?.transferSize ?? 0,
           resources,
         };
-      });
+      }, observationWindowMs);
       if (!report.lcp.length) throw new Error("No LCP entries observed in fixed window");
       console.log("[pdt-mobile-profile] " + JSON.stringify({ path, network, cpuRate: 4, ...report }));
     } catch (error) {
