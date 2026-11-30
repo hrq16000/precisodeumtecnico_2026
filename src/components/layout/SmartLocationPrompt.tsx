@@ -13,7 +13,12 @@ import { accuracyBucket, trackLocationEvent } from "@/lib/locationTelemetry";
 const KEY = "user_location_full_v1";
 const REGION_KEY = "user_region_v1";
 const PROMPTED = "user_location_prompted_v2";
-const BLOCKED_PATHS = ["/admin", "/auth", "/diagnostics", "/precos"];
+// Abertura e consulta de O.S. já têm fluxo e dados próprios; não interromper
+// o preenchimento, o comprovante ou a consulta por protocolo com um popup global.
+const BLOCKED_PATHS = [
+  "/admin", "/auth", "/diagnostics", "/precos",
+  "/abrir-os", "/ordem-de-servico", "/consultar-os", "/status-os", "/status-da-ordem-de-servico",
+];
 
 interface StoredLocation {
   city?: string;

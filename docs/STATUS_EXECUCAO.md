@@ -279,3 +279,11 @@ SELECT alvo.oid IS NOT NULL AS existe,
        ) END AS public_execute
 FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 ```
+
+## Micro-rodada R1 — não interromper a jornada de Ordem de Serviço
+
+- **Base conciliada:** [`0850d6d79f9e2c5c093ee976b252450db2776dec`](https://github.com/hrq16000/precisodeumtecnico_2026/commit/0850d6d79f9e2c5c093ee976b252450db2776dec), main `eb826e68`, #9 mergeable=true, 62 commits à frente/0 atrás. CI [#178](https://github.com/hrq16000/precisodeumtecnico_2026/actions/runs/46335526897) enfileirada.
+- **Evidência de falha real:** última CI concluída [#150](https://github.com/hrq16000/precisodeumtecnico_2026/actions/runs/46333369063), SHA 2a3a491: Verify falhou com FAQ 117/120; shards 1/2/4 PASS; shard 3 falhou no clique real em “Consultar uma O.S.” (os-whatsapp-url.spec.ts:94), com trace textual apontando overlay e `smart-location-dialog` interceptando o ponteiro, inclusive no retry. Security, localidades e Lighthouse ficaram skipped. O delta posterior contém correções FAQ em três rotas e E2E de hidratação; não duplicar nem declarar homologado. O componente SmartLocationPrompt ainda não bloqueava nenhuma rota de O.S.
+- **Feito nesta intervenção:** acrescentadas as cinco rotas de abertura/consulta de O.S. e aliases ao bloqueio do popup automático, sem alterar GPS nas demais páginas, formulário, localidade informada, histórico, dados, preço, abertura ou consulta por protocolo. O formulário de abertura já possui cidade e bairro próprios; a consulta não requer localização. Os dois cenários de consulta por link continuam exigindo clique real e resultado por protocolo, agora avançam o relógio virtual além dos 5 s do popup e exigem sua ausência. Playwright 1.56 suporta a API de relógio. Nenhum skip, force click ou relaxamento dos gates.
+- **Em andamento:** nova CI da mesma PR #9; mudança candidata ainda não validada no navegador real. Não abrir PR concorrente, nem rerun indiscriminado. R7 preservada. 
+- **Pendente:** aprovar todos os gates no HEAD resultante, inclusive FAQ e orçamento inicial de JS 358.400 B; ACL runtime, Lovable e publicação continuam bloqueados nos termos acima. Sem merge principal, deploy, fila, Max, despesas Lovable ou mudanças de infraestrutura/banco. R1 aberta; 0/8 macro-rodadas integralmente homologadas.

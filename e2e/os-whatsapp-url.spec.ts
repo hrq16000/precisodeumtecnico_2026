@@ -92,9 +92,13 @@ test("conclusão gera comprovante com QR code e consulta pelo código", async ({
 
 for (const linkName of ["Consultar status da O.S.", "Consultar uma O.S."]) {
   test(`consulta uma O.S. recém-aberta pelo link ${linkName}`, async ({ page }) => {
+    await page.clock.install();
     const { protocol } = await fillOrder(page, { city: "Curitiba", neighborhood: "Portão" });
     await page.getByTestId("os-submit").click();
     await expect(page.getByTestId("os-receipt")).toBeVisible();
+    // O prompt global aparecia após 5 s e interceptava este clique real.
+    await page.clock.fastForward(6_000);
+    await expect(page.getByTestId("smart-location-dialog")).toHaveCount(0);
     await page.getByRole("link", { name: linkName, exact: true }).click();
     await expect(page).toHaveURL(/\/consultar-os$/);
     await page.getByTestId("consultar-os-input").fill(protocol);
