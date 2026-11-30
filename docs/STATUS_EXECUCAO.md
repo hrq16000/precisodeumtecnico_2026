@@ -672,3 +672,47 @@ FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 
 ### Impedimento objetivo e próxima ação
 Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 merge and Lovable publication checkpoint” e obter o erro completo do build. Corrigir a causa pelo Git, em branch pequena, integrar na main após CI e aguardar o Lovable gerar prévia atualizada. Só então executar publicação pelo Lovable.
+
+
+## Checkpoint pós-merge R1 — CI principal verde, PRs conciliadas e Lovable bloqueado | 30/11/2026
+
+**Referência:** `PDT-R1-CI241-LOVABLE-HOLD-20261130`
+
+### R1 — integração e homologação Git/CI
+- PR #9 está MERGED. Merge commit de código: `a416b59f3ed06deacf9b642a80b1c47664b72f0d`; HEAD da candidata integrada: `57bc65f9047b61f2937bca3c53446f0da66f2a39`.
+- CI #240 (`46479607026`) passou integralmente no HEAD da candidata: Verify, E2E 4/4, Lighthouse, Security e Performance localidades.
+- CI #241 (`46481893377`) no merge commit teve uma primeira tentativa Lighthouse FAIL por TBT 466 ms em `/assistencia-tecnica-curitiba`. A árvore Git do merge e da candidata é idêntica (`0024d099`); foi reexecutado somente o job Lighthouse, que passou. Resultado final #241: 11/11 jobs SUCCESS, incluindo Verify, E2E 4/4, Lighthouse, Security, Performance localidades, smoke pós-merge e submissões de sitemap.
+- Não houve alteração de código, orçamento ou assertions para contornar o TBT. A primeira falha foi transitória no laboratório; a reexecução passou.
+- **Estado:** R1 homologada e integrada em Git/CI. A macro-rodada ainda não está integralmente fechada em produção porque a sincronização/preview/publicação Lovable permanece pendente.
+
+### PR #10 — delta de teste preservado
+- Retarget para `main` e merge não destrutivo da main atual com o histórico original da PR.
+- Novo HEAD: `aed00d36738466d90d8ede5e3e5ff8000ab883d4`; pais: main `ca695f09` e histórico anterior `96a09053`.
+- Comparação com main `ca695f09`: 0 commits atrás; único delta é +27 linhas em `e2e/route-seo-ssr.spec.ts`, validando as sete tags sociais SSR/hidratadas e a imagem JPEG de `/status-os`.
+- CI #246 (`46487385480`) foi iniciada para o novo HEAD e estava em execução no último checkpoint. Não integrar antes do resultado final.
+
+### PR #19 — R7 preservada e retargetada
+- Base agora é `main`; HEAD preservado `fb47d55d929fb6b5e6bc09370698f57b7ad29738`.
+- Comparação: 17 commits à frente, 61 atrás, 23 caminhos alterados; GitHub reporta mergeable=false/dirty.
+- A comparação de árvores identificou oito caminhos já idênticos à main (skills/documentação de motion, Reveal, seções da Home e componentes de mídia). Os demais caminhos sobrepostos precisam de merge 3-way seletivo; não mesclar a branch integralmente, não force-push e não descartar commits.
+- Preservar a evolução Emil/Reanimate, reduced-motion, acessibilidade, performance e motion contextual. Há uma thread CodeRabbit não resolvida sobre formatação de `RouteMotion.tsx` e `e2e/cinematic-motion.spec.ts`; revisar durante a reconciliação.
+
+### PR #22 — supersedida
+- Fechada sem merge; commit `314aec3c42c230252ca4478475c7281ca4086baa` e branch preservados.
+- A precedência de foco `:hover:not(:focus-within)` já está na main integrada; `e2e/cinematic-motion.spec.ts` mantém a asserção de foco e CI #241 passou os quatro shards.
+
+### Lovable — bloqueio confirmado por leitura do editor
+- Projeto original: `2b500118-071b-4717-8af5-0a679643d5ee`; repo conectado documentado: `hrq16000/precisodeumtecnico_2026`, branch `main`.
+- Leitura somente: o histórico do editor mostra pushes GitHub até `1be24d41`, mas os itens exibem **Build malsucedido** e **A prévia está desatualizada**. O HEAD main atual já avançou para `ca695f09` (este último avanço é documental; recebimento desse SHA no editor não foi confirmado).
+- Editor também exibe fila com 37 mensagens, pausada, além de estado transitório “Reverting to earlier version…” / “Lovable is working…”. Não retomar, executar, reordenar ou limpar a fila; não enviar mensagem que possa substituir a operação em andamento.
+- `get_project`, `list_messages`, `list_edits` e `get_me` continuam falhando internamente no conector. A aba de navegador disponível é somente leitura e não permite abrir **Detalhes** do build. O erro completo do build não está acessível nesta sessão.
+- Nenhum deploy foi iniciado. Não publicar com preview desatualizado nem usar Vercel/Neon. Não declarar que o domínio recebeu o SHA novo.
+
+### Próximas ações
+1. Obter o erro completo em **Detalhes** do último push/build do Lovable; corrigir a causa pelo Git em micro-rodada e aguardar preview atualizado.
+2. Confirmar no Lovable o SHA exato da main, preview e somente então publicar; executar smoke no domínio e registrar evidência.
+3. Aguardar CI #246 da PR #10; integrar o delta de teste se passar.
+4. Reconciliar R7/#19 por 3-way merge seletivo contra a main atual, resolver a thread de lint e executar CI integral própria.
+5. Preservar a fila Lovable pausada e o histórico de todas as branches/PRs.
+
+**Contagem:** R1 é 1/8 com integração e gates Git/CI concluídos; 0/8 ciclos integralmente encerrados com publicação Lovable confirmada. Nenhuma outra macro-rodada foi declarada homologada.

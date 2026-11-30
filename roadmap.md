@@ -122,3 +122,19 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Publicar pelo Lovable e confirmar domínio/estado publicado.
 
 **Não confundir:** CI GitHub #240 verde = homologação do código; não significa build Lovable, preview ou publicação.
+
+
+## Checkpoint 30/11/2026 — R1 Git/CI concluída; publicação Lovable pendente
+
+- [x] PR #9 integrada à main em `a416b59f3ed06deacf9b642a80b1c47664b72f0d`.
+- [x] CI #240 verde (Verify, E2E 4/4, Lighthouse, Security e Performance localidades).
+- [x] CI #241 pós-merge: reexecução Lighthouse aprovada; 11/11 jobs verdes, incluindo smoke e sitemaps. Nenhum budget ou teste foi relaxado.
+- [x] PR #10 retargetada para main e reconciliada sem force-push; delta exclusivo de 27 linhas de regressão social SSR; CI #246 em execução.
+- [x] PR #19 retargetada para main, histórico preservado; reconciliação 3-way pendente (17 à frente, 61 atrás, 23 caminhos).
+- [x] PR #22 fechada como supersedida; foco de teclado e CSS já estão na R1 integrada; branch/commit preservados.
+- [ ] Recuperar o erro completo do build Lovable: o editor mostra builds malsucedidos e preview desatualizado; fila com 37 mensagens permanece pausada.
+- [ ] Confirmar SHA atual da main no Lovable original, atualizar preview, publicar e executar smoke no domínio.
+- [ ] Integrar #10 após CI #246 aprovado.
+- [ ] Conciliar seletivamente R7/#19, corrigir lint e executar CI própria.
+
+**Estado da rodada:** R1 = 1/8 com gates Git/CI concluídos; ciclo de publicação ainda aberto. Nenhuma macro-rodada posterior foi declarada homologada.
