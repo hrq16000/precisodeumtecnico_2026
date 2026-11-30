@@ -373,3 +373,18 @@ Antes de cada intervenção, ler AGENTS.md, roadmap e este checkpoint mais recen
 
 
 - **Revisão final de formatação:** alinhada a quebra do parágrafo JSX em `ServicesSection` e a asserção Playwright de reduced-motion ao print width padrão do Prettier. Sem mudança funcional.
+
+
+## Fechamento — micro-rodada Home integrada à main — 30/11/2026
+
+- **PR #21:** merged via squash. PR: https://github.com/hrq16000/precisodeumtecnico_2026/pull/21
+- **Commit oficial da main:** `328f32baf46d9285be18c5275d1ded785aee6498`.
+- **Conciliação paralela preservada:** a branch de entrega foi atualizada com a main até `eb5b8b7e2300392fa8f23803adb8f7a34410a49f` antes do merge. Permaneceram integrados os commits Lovable `2fdf9184` (preview auth storage) e `eb5b8b7e` (catálogo administrável, login Google e migrações).
+- **Escopo em produção de código (main):** `SLA.shortLabel` no Hero; CTA duplicado removido do SocialProofBar com estrelas e TrustStrip preservados; quatro stats compactos somente no mobile; horário `08h às 22h`; ServicesSection em `container-custom`, chip sólido e zoom/lift sob `prefers-reduced-motion: no-preference`, com foco visível.
+- **Arquivos da micro-rodada:** `pricingPolicy.ts`, `HeroSection.tsx`, `SocialProofBar.tsx`, `ServicesSection.tsx`, `cinematic-motion.css`, `e2e/cinematic-motion.spec.ts` e este documento.
+- **Preservado:** rotas, estrutura, preços, SEO/JSON-LD, atributos `data-*` do CTA principal, tracking, imagens, lazy loading, banco, integrações e dependências.
+- **Validação:** build, testes unitários, preços, claims, CTAs, sitemap, OG e JSON-LD passaram na CI da branch; o gate de metadados únicos falhou por problema preexistente na main (também observado em run `46367072645`). O E2E inicial encontrou ausência de zoom, corrigida antes do merge. As novas execuções para o merge e para a main ainda estão em andamento: `46472524065` e `46472749313`. Não declarar CI global verde até conclusão.
+- **Lovable:** após o merge, `get_project` e `list_edits` retornaram erro interno repetido no conector. Portanto, o merge Git está confirmado, mas sincronização do editor Lovable e publicação do projeto não estão confirmadas; nenhuma implantação Lovable foi iniciada às cegas.
+- **Vercel:** não utilizado para publicação nem para contornar gates.
+- **Próximo passo:** verificar o término das CIs `46472524065` e `46472749313`; quando o conector Lovable voltar, conferir `latest_commit_sha`/histórico de edições contra `328f32b`, sincronizar se necessário e publicar somente após confirmar que o projeto correto recebeu a main.
+- **Rollback:** reverter exclusivamente o squash commit `328f32b` se a micro-rodada causar regressão; preservar os commits paralelos anteriores da main.
