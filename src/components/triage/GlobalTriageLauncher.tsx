@@ -52,7 +52,7 @@ export function GlobalTriageLauncher() {
   const location = useLocation();
   const enabled = isTriageEnabled();
 
-  const openFresh = (
+  const openFresh = useCallback((
     input: TriageOpenDetail,
     href?: string,
     kind: "whatsapp" | "tel" = "whatsapp",
@@ -74,7 +74,7 @@ export function GlobalTriageLauncher() {
       city: d?.city,
       neighborhood: d?.neighborhood,
     });
-  };
+  }, [changeOpen]);
 
 
 
@@ -86,7 +86,7 @@ export function GlobalTriageLauncher() {
     };
     window.addEventListener("triage:open", onOpen);
     return () => window.removeEventListener("triage:open", onOpen);
-  }, [enabled]);
+  }, [enabled, openFresh]);
 
 
   // A auditoria continua ativa mesmo com o kill-switch da triagem.
@@ -151,11 +151,14 @@ export function GlobalTriageLauncher() {
         });
         return;
       }
-      // CTA marcado e eventos locais usam a mesma entrada do launcher.
-      // O evento nunca transporta o link completo do WhatsApp.
-      window.dispatchEvent(new CustomEvent("triage:open", {
-        detail: { source, category, symptomSlug, city, neighborhood, cityLabel, neighborhoodLabel, kind, auditDestination: sanitizeWaAuditHref(href) },
-      }));
+      // O clique delegado abre diretamente nesta instância do launcher.
+      // Evita depender de um round-trip por CustomEvent durante a captura do clique.
+      // Eventos externos continuam usando o contrato público "triage:open" acima.
+      openFresh(
+        { source, category, symptomSlug, city, neighborhood, cityLabel, neighborhoodLabel },
+        sanitizeWaAuditHref(href),
+        kind,
+      );
     };
     document.addEventListener("click", handler, true);
     document.body.setAttribute("data-wa-audit-ready", "true");
@@ -165,7 +168,7 @@ export function GlobalTriageLauncher() {
       document.body.removeAttribute("data-wa-audit-ready");
       document.body.removeAttribute("data-triage-ready");
     };
-  }, [enabled]);
+  }, [enabled, openFresh]);
 
   // Fecha o modal ao navegar entre rotas.
   useEffect(() => { changeOpen(false); }, [location.pathname, changeOpen]);
@@ -232,7 +235,7 @@ export function GlobalTriageLauncher() {
       window.removeEventListener("hashchange", onHashChange);
     };
 
-  }, [enabled, location.pathname, location.hash]);
+  }, [enabled, location.pathname, location.hash, openFresh]);
 
 
 
