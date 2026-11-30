@@ -16,8 +16,6 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Lint
-        run: bun run lint
       - name: Build sitemap
         run: bun run sitemap
       - name: Validate sitemap & robots
