@@ -1,66 +1,70 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { TriageErrorBoundary } from "@/components/triage/v2/TriageErrorBoundary";
+
+const TriageWizardV2 = lazy(() =>
+  import("@/components/triage/v2/TriageWizardV2").then((module) => ({
+    default: module.TriageWizardV2,
+  })),
+);
 import { isTriageEnabled } from "@/lib/triageFlag";
-import type { Category } from "@/components/triage/triageMachine";
-import type { logWaEvent as LogWaEvent } from "@/lib/waAudit";
+import type { WaAuditPayload } from "@/lib/waAudit";
+import { resolveDirectWaAudit, sanitizeWaAuditHref } from "@/lib/waAuditPrivacy";
 import { pushLocalAnalyticsEvent } from "@/lib/localAnalytics";
 import { persistTriageEvent, flushTriageEventBuffer } from "@/lib/triageEventBuffer";
-import {
-  resolveDeepLinkContext,
-  readDeepLinkContext,
-  saveDeepLinkContext,
-  applyContextToDraft,
-} from "@/lib/triage/deepLinkContext";
+import { normalizeTriageOpenDetail, type TriageOpenDetail } from "@/lib/triage/openDetail";
 
 
 
-const TriageWizardV2 = lazy(() => import("@/components/triage/v2/TriageWizardV2").then((module) => ({ default: module.TriageWizardV2 })));
-
-function logWaEvent(payload: Parameters<typeof LogWaEvent>[0]) {
-  void import("@/lib/waAudit").then((module) => module.logWaEvent(payload)).catch(() => {});
+function writeWaAudit(payload: WaAuditPayload): void {
+  void import("@/lib/waAudit")
+    .then(({ logWaEvent }) => logWaEvent(payload))
+    .catch(() => {
+      /* auditoria não pode interromper a navegação */
+    });
 }
 
 /**
  * Global TriageWizard launcher.
  *
  * IMPORTANTE: cada abertura força REMOUNT do <TriageWizard> via `key={openCount}`
- * — resolve o bug em que o quiz reabria no passo final (state stale) e garante
- * que todo CTA principal sempre inicia do passo 1.
+ * — evita estado React obsoleto; o rascunho válido e o contexto factual
+ * são reaproveitados pelo motor V2 sem sobrescrever respostas do visitante.
  *
  * No mobile o Dialog vira full-screen (100dvh) para foco total e sem overflow.
  */
 export function GlobalTriageLauncher() {
   const [open, setOpen] = useState(false);
+  // Uma abertura por sessão do modal, inclusive eventos CustomEvent
+  // consecutivos antes do próximo render. Fechar libera a próxima abertura.
+  const openRef = useRef(false);
+  const openVersion = useRef(0);
+  const changeOpen = useCallback((next: boolean) => {
+    if (openRef.current !== next) openVersion.current += 1;
+    openRef.current = next;
+    setOpen(next);
+  }, []);
   const [openCount, setOpenCount] = useState(0);
-  const [detail, setDetail] = useState<{
-    source?: string;
-    category?: Category;
-    symptomSlug?: string;
-    city?: string;
-    neighborhood?: string;
-  }>({});
+  const [detail, setDetail] = useState<TriageOpenDetail>({});
+  const [hashLoadFailed, setHashLoadFailed] = useState(false);
   const location = useLocation();
   const enabled = isTriageEnabled();
 
   const openFresh = (
-    d: {
-      source?: string;
-      category?: Category;
-      symptomSlug?: string;
-      city?: string;
-      neighborhood?: string;
-    },
+    input: TriageOpenDetail,
     href?: string,
     kind: "whatsapp" | "tel" = "whatsapp",
     surfaceOverride?: string,
   ) => {
-    setDetail(d ?? {});
+    if (openRef.current) return;
+    changeOpen(true);
+    const d = normalizeTriageOpenDetail(input);
+    setDetail(d);
+    setHashLoadFailed(false);
     setOpenCount((n) => n + 1); // força remount → estado zerado
-    setOpen(true);
-    logWaEvent({ source: d?.source, href: href ?? null, kind, category: d?.category ?? null, bypass: false });
+    writeWaAudit({ source: d?.source, href: href ?? null, kind, category: d?.category ?? null, bypass: false });
     pushLocalAnalyticsEvent({
       event: "triage_open",
       source: d?.source,
@@ -77,25 +81,17 @@ export function GlobalTriageLauncher() {
   useEffect(() => {
     if (!enabled) return;
     const onOpen = (e: Event) => {
-      const ce = e as CustomEvent<{
-        source?: string;
-        category?: Category;
-        symptomSlug?: string;
-        city?: string;
-        neighborhood?: string;
-      }>;
-      openFresh(ce.detail ?? {});
+      const ce = e as CustomEvent<TriageOpenDetail & { auditDestination?: string | null; kind?: "whatsapp" | "tel" }>;
+      openFresh(ce.detail ?? {}, ce.detail?.auditDestination ?? undefined, ce.detail?.kind === "tel" ? "tel" : "whatsapp");
     };
     window.addEventListener("triage:open", onOpen);
     return () => window.removeEventListener("triage:open", onOpen);
   }, [enabled]);
 
 
-  // Interceptor global (kill-switch p/ CTAs WhatsApp/telefone).
+  // A auditoria continua ativa mesmo com o kill-switch da triagem.
+  // O modo direto não impede a navegação e não abre o wizard.
   useEffect(() => {
-    if (!enabled) return;
-    // Guarda anti-duplo-clique: bloqueia cliques em < 400ms.
-    let lastClick = 0;
     const handler = (e: MouseEvent) => {
       const rawTarget = e.target as HTMLElement | null;
       const anchor = rawTarget?.closest?.("a") as HTMLAnchorElement | null;
@@ -103,6 +99,12 @@ export function GlobalTriageLauncher() {
       // wizard mesmo sem ser um <a href="wa.me/...">. Corrige CTAs de portal
       // (botões/spans) que antes não eram capturados pelo interceptor.
       const triageTrigger = rawTarget?.closest?.("[data-triage-source]") as HTMLElement | null;
+      // Um link direto ou isento deve gerar exatamente um registro de auditoria.
+      if (!enabled || anchor?.dataset.waKeep) {
+        const direct = resolveDirectWaAudit(anchor, enabled);
+        if (direct) writeWaAudit(direct);
+        return;
+      }
       const href = anchor?.getAttribute("href") || "";
       const isWhats = href.includes("wa.me") || href.includes("api.whatsapp.com") || href.startsWith("whatsapp:");
       const isTel = href.startsWith("tel:");
@@ -110,21 +112,15 @@ export function GlobalTriageLauncher() {
       if (!anchor && !triageTrigger) return;
       if (anchor && !isWhats && !isTel && !triageTrigger) return;
 
-      const el = anchor ?? triageTrigger;
-      if (!el) return;
+      const el = (anchor ?? triageTrigger)!;
       const source = el.dataset.waSource || el.dataset.triageSource || "cta-intercept";
-      const category = (el.dataset.triageCategory as Category | undefined) ?? undefined;
-      const symptomSlug = el.dataset.triageSymptom || undefined;
-      const city = el.dataset.triageCity || undefined;
-      const neighborhood = el.dataset.triageNeighborhood || undefined;
+      const category = el.dataset.triageCategory || undefined;
+      const symptomSlug = el.dataset.triageSymptom || el.dataset.symptomSlug || undefined;
+      const city = el.dataset.triageCity || el.dataset.city || undefined;
+      const neighborhood = el.dataset.triageNeighborhood || el.dataset.neighborhood || undefined;
+      const cityLabel = el.dataset.triageCityLabel || undefined;
+      const neighborhoodLabel = el.dataset.triageNeighborhoodLabel || undefined;
       const kind: "whatsapp" | "tel" = isTel ? "tel" : "whatsapp";
-
-      // data-wa-keep marca fluxos que já coletaram o contexto (rodapé,
-      // abertura de O.S.) e devem seguir direto para o WhatsApp.
-      if (anchor?.dataset.waKeep) {
-        logWaEvent({ source: source || "footer-keep", href, kind, bypass: true });
-        return;
-      }
 
       // Telemetria: registra CADA clique interceptado antes de qualquer
       // early-return por dedupe — facilita diagnosticar botões "sem efeito".
@@ -147,8 +143,7 @@ export function GlobalTriageLauncher() {
 
       e.preventDefault();
       e.stopPropagation();
-      const now = Date.now();
-      if (now - lastClick < 400) {
+      if (openRef.current) {
         pushLocalAnalyticsEvent({
           event: "triage_cta_dedupe_skip",
           source,
@@ -156,15 +151,24 @@ export function GlobalTriageLauncher() {
         });
         return;
       }
-      lastClick = now;
-      openFresh({ source, category, symptomSlug, city, neighborhood }, href, kind);
+      // CTA marcado e eventos locais usam a mesma entrada do launcher.
+      // O evento nunca transporta o link completo do WhatsApp.
+      window.dispatchEvent(new CustomEvent("triage:open", {
+        detail: { source, category, symptomSlug, city, neighborhood, cityLabel, neighborhoodLabel, kind, auditDestination: sanitizeWaAuditHref(href) },
+      }));
     };
     document.addEventListener("click", handler, true);
-    return () => document.removeEventListener("click", handler, true);
+    document.body.setAttribute("data-wa-audit-ready", "true");
+    if (enabled) document.body.setAttribute("data-triage-ready", "true");
+    return () => {
+      document.removeEventListener("click", handler, true);
+      document.body.removeAttribute("data-wa-audit-ready");
+      document.body.removeAttribute("data-triage-ready");
+    };
   }, [enabled]);
 
   // Fecha o modal ao navegar entre rotas.
-  useEffect(() => { setOpen(false); }, [location.pathname]);
+  useEffect(() => { changeOpen(false); }, [location.pathname, changeOpen]);
 
   // Deep-link de agendamento: qualquer URL com #agendamento / #triagem /
   // #triage abre a triagem direto (usado nos links de agendamento do Google
@@ -178,41 +182,52 @@ export function GlobalTriageLauncher() {
   useEffect(() => {
     if (!enabled) return;
     const HASHES = ["#agendamento", "#triagem", "#triage"];
-    const tryOpen = (fromRestore = false) => {
-      const hash = window.location.hash.toLowerCase();
-      if (!fromRestore && !HASHES.includes(hash)) return;
-      const params = new URLSearchParams(window.location.search);
-      const context = resolveDeepLinkContext({
-        params,
-        pathname: window.location.pathname,
-        fallback: readDeepLinkContext() ?? undefined,
-      });
-      saveDeepLinkContext(context);
-      applyContextToDraft(context);
-      openFresh(
-        {
-          source: context.source,
-          category: context.equipment as Category | undefined,
-          symptomSlug: context.symptom,
-          city: context.city,
-          neighborhood: context.neighborhood,
-        },
-        undefined,
-        "whatsapp",
-        "deeplink_hash",
-      );
-      if (!fromRestore) {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search,
-        );
-      }
+    let active = true;
+    let request = 0;
+    const onHashChange = () => {
+      const id = ++request;
+      if (!HASHES.includes(window.location.hash.toLowerCase()) || openRef.current) return;
+      const href = window.location.href;
+      const version = openVersion.current;
+      // A página comum não precisa do catálogo de perguntas nem do motor.
+      // Descartar imports que terminem após navegar, fechar ou abrir outro CTA.
+      const isCurrent = () => active && request === id && window.location.href === href
+        && openVersion.current === version && !openRef.current;
+      void import("@/lib/triage/deepLinkContext")
+        .then(({ resolveDeepLinkContext, readDeepLinkContext, saveDeepLinkContext, applyContextToDraft }) => {
+          if (!isCurrent()) return;
+          const context = resolveDeepLinkContext({
+            params: new URLSearchParams(window.location.search),
+            pathname: window.location.pathname,
+            fallback: readDeepLinkContext() ?? undefined,
+          });
+          saveDeepLinkContext(context);
+          applyContextToDraft(context);
+          openFresh(
+            {
+              source: context.source,
+              category: context.equipment,
+              symptomSlug: context.symptom,
+              city: context.city,
+              neighborhood: context.neighborhood,
+            },
+            undefined,
+            "whatsapp",
+            "deeplink_hash",
+          );
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        })
+        .catch(() => {
+          if (!isCurrent()) return;
+          // Preservar URL/contexto para retry, sem simular abertura bem-sucedida.
+          setHashLoadFailed(true);
+          changeOpen(true);
+        });
     };
-    const onHashChange = () => tryOpen(false);
     const id = window.setTimeout(onHashChange, 0);
     window.addEventListener("hashchange", onHashChange);
     return () => {
+      active = false;
       window.clearTimeout(id);
       window.removeEventListener("hashchange", onHashChange);
     };
@@ -242,7 +257,7 @@ export function GlobalTriageLauncher() {
   if (!enabled) return null;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
@@ -262,15 +277,25 @@ export function GlobalTriageLauncher() {
             Assistente guiado para triagem obrigatória do seu equipamento em 7 etapas.
           </DialogDescription>
         </VisuallyHidden>
-        <TriageErrorBoundary onReset={() => { setOpen(false); setTimeout(() => setOpenCount((n) => n + 1), 50); setTimeout(() => setOpen(true), 100); }}>
-          <Suspense fallback={<div role="status" className="bg-background text-foreground p-8 text-center">Carregando atendimento…</div>}>
-          <TriageWizardV2
-            key={openCount}
-            source={detail.source || "global-launcher"}
-            onClose={() => setOpen(false)}
-          />
-          </Suspense>
-        </TriageErrorBoundary>
+        {open && hashLoadFailed && (
+          <div role="alert" className="space-y-4 rounded-lg bg-background p-6 text-center">
+            <p>Não foi possível carregar a triagem. Seu link foi preservado.</p>
+            <button type="button" className="underline" onClick={() => window.location.reload()}>Tentar novamente</button>
+            <button type="button" className="ml-4 underline" onClick={() => changeOpen(false)}>Fechar</button>
+          </div>
+        )}
+        {open && !hashLoadFailed && (
+          <TriageErrorBoundary onReset={() => { changeOpen(false); setTimeout(() => setOpenCount((n) => n + 1), 50); setTimeout(() => changeOpen(true), 100); }}>
+            <Suspense fallback={<div role="status" className="p-6 text-center text-sm text-muted-foreground">Carregando triagem técnica…</div>}>
+              <TriageWizardV2
+                key={openCount}
+                source={detail.source || "global-launcher"}
+                openingDetail={detail}
+                onClose={() => changeOpen(false)}
+              />
+            </Suspense>
+          </TriageErrorBoundary>
+        )}
       </DialogContent>
     </Dialog>
   );

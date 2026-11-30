@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { suppressLocationPrompt } from "./utils/triage";
 
 /**
  * B.3.b — Tracking de Curitiba por origem factual.
@@ -6,22 +7,44 @@ import { test, expect, type Page } from "@playwright/test";
  * Contrato:
  *  - o legacy `whatsapp_click` (dataLayer) carrega `source` exatamente
  *    como definido em `data-wa-source` do elemento clicado;
- *  - utm_* + gclid presentes em todos os eventos;
+ *  - canal categórico no dataLayer, nunca UTM/gclid, URL ou dados privados;
+ *  - atribuição UTM limitada no POST de auditoria (mockado, sem escrita real);
  *  - cada superfície tem sua origem própria (hero, service card,
  *    header, footer, float, matriz nacional) — não há coerção regex.
  */
 
 const UTM_QS =
-  "utm_source=google&utm_medium=cpc&utm_campaign=assist_cwb&utm_term=ps5&utm_content=hero&gclid=TESTGCLID123";
+  "utm_source=google&utm_medium=cpc&utm_campaign=assist_cwb&utm_term=ps5&utm_content=hero&gclid=TESTGCLID123&description=FIXTURE_TEXT";
 const CURITIBA_URL = `/assistencia-tecnica-curitiba?${UTM_QS}`;
 const NACIONAL_URL = `/atendimento-nacional?${UTM_QS}`;
 
 async function seedDataLayer(page: Page) {
+  const auditRows: Array<Record<string, unknown>> = [];
   await page.addInitScript(() => {
     (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
   });
-  await page.route("**/wa.me/**", (route) => route.fulfill({ status: 200, body: "ok" }));
-  await page.route("**/api.whatsapp.com/**", (route) => route.fulfill({ status: 200, body: "ok" }));
+  // QA não deve enviar conversões fictícias aos sistemas externos.
+  await page.context().route(/^https:\/\/[^/]*(?:googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net)\//, (route) => route.abort());
+  // Contexto também intercepta a primeira navegação de popups do rodapé.
+  await page.context().route("**/wa.me/**", (route) => route.fulfill({ status: 200, body: "ok" }));
+  await page.context().route("**/api.whatsapp.com/**", (route) => route.fulfill({ status: 200, body: "ok" }));
+  await page.context().route("**/rest/v1/wa_bypass_events**", async (route) => {
+    if (route.request().method() === "POST") {
+      const payload = route.request().postDataJSON();
+      auditRows.push(...(Array.isArray(payload) ? payload : [payload]));
+    }
+    const headers = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": route.request().headers()["access-control-request-headers"] ?? "*",
+    };
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers });
+    } else {
+      await route.fulfill({ status: 201, headers, contentType: "application/json", body: "[]" });
+    }
+  });
+  return auditRows;
 }
 
 async function whatsappEvents(page: Page) {
@@ -37,25 +60,41 @@ async function clickAnchor(page: Page, sel: string) {
   });
 }
 
-function expectUtm(ev: Record<string, unknown>) {
-  expect(ev.utm_source).toBe("google");
-  expect(ev.utm_medium).toBe("cpc");
-  expect(ev.utm_campaign).toBe("assist_cwb");
-  expect(ev.utm_term).toBe("ps5");
-  expect(ev.utm_content).toBe("hero");
-  expect(ev.gclid).toBe("TESTGCLID123");
+function expectSafeTracking(ev: Record<string, unknown>) {
+  expect(ev.traffic_channel).toBe("google_ads");
+  const allowedKeys = new Set([
+    "event", "source", "service", "city", "bairro", "has_full_address",
+    "source_component", "device_category", "traffic_channel",
+  ]);
+  expect(Object.keys(ev).filter((key) => !allowedKeys.has(key))).toEqual([]);
+  expect(JSON.stringify(ev)).not.toMatch(/TESTGCLID123|FIXTURE_TEXT|wa\.me\//);
+}
+
+async function expectPrivateAudit(
+  rows: Array<Record<string, unknown>>,
+  source: string,
+  bypass: boolean,
+) {
+  await expect.poll(() => rows.find((row) => row.source === source)).toMatchObject({
+    source, bypass, kind: "whatsapp", channel: "pago",
+    utm_source: "google", utm_medium: "cpc", utm_campaign: "assist_cwb",
+    page_path: "/assistencia-tecnica-curitiba",
+    href: "https://wa.me/",
+  });
+  expect(JSON.stringify(rows)).not.toMatch(/TESTGCLID123|FIXTURE_TEXT|utm_term|gclid/);
 }
 
 test.describe("Curitiba LP — tracking por superfície", () => {
-  test("hero CTA emite whatsapp_click com source=landing-curitiba + utm/gclid", async ({ page }) => {
-    await seedDataLayer(page);
+  test("hero CTA emite whatsapp_click com source=landing-curitiba + canal pago seguro", async ({ page }) => {
+    const auditRows = await seedDataLayer(page);
     await page.goto(CURITIBA_URL);
     await page.waitForLoadState("networkidle");
 
     await clickAnchor(page, 'a[data-wa-source="landing-curitiba"]');
     const ev = (await whatsappEvents(page)).find((e) => e.source === "landing-curitiba");
     expect(ev, "evento com source=landing-curitiba").toBeTruthy();
-    expectUtm(ev!);
+    expectSafeTracking(ev!);
+    await expectPrivateAudit(auditRows, "landing-curitiba", false);
   });
 
   test("card de serviço emite source=curitiba-lp-service-card com service preservado", async ({ page }) => {
@@ -66,9 +105,12 @@ test.describe("Curitiba LP — tracking por superfície", () => {
     await clickAnchor(page, 'a[data-wa-source="curitiba-lp-service-card"]');
     const ev = (await whatsappEvents(page)).find((e) => e.source === "curitiba-lp-service-card");
     expect(ev, "evento com source=curitiba-lp-service-card").toBeTruthy();
-    expectUtm(ev!);
-    // service card carrega city Curitiba (data-city ou payload)
-    if (typeof ev!.city === "string") expect(ev!.city).toMatch(/curitiba/i);
+    expectSafeTracking(ev!);
+    // O contexto factual do card deve estar presente, não apenas quando conveniente.
+    expect(ev!.city).toBe("Curitiba");
+    const service = await page.locator('a[data-wa-source="curitiba-lp-service-card"]').first().getAttribute("data-service");
+    expect(service).toBeTruthy();
+    expect(ev!.service).toBe(service);
   });
 
   test("header CTA emite source=header em contexto Curitiba", async ({ page }) => {
@@ -79,18 +121,19 @@ test.describe("Curitiba LP — tracking por superfície", () => {
     await clickAnchor(page, 'a[data-wa-source="header"]');
     const ev = (await whatsappEvents(page)).find((e) => e.source === "header");
     expect(ev, "evento com source=header").toBeTruthy();
-    expectUtm(ev!);
+    expectSafeTracking(ev!);
   });
 
   test("footer (data-wa-keep=footer) emite source=footer sem abrir triagem", async ({ page }) => {
-    await seedDataLayer(page);
+    const auditRows = await seedDataLayer(page);
     await page.goto(CURITIBA_URL);
     await page.waitForLoadState("networkidle");
 
     await clickAnchor(page, 'a[data-wa-source="footer"]');
     const ev = (await whatsappEvents(page)).find((e) => e.source === "footer");
     expect(ev, "evento com source=footer").toBeTruthy();
-    expectUtm(ev!);
+    expectSafeTracking(ev!);
+    await expectPrivateAudit(auditRows, "footer", true);
   });
 
   test("float CTA emite source=float com origem própria", async ({ page }) => {
@@ -104,7 +147,7 @@ test.describe("Curitiba LP — tracking por superfície", () => {
     });
     const ev = (await whatsappEvents(page)).find((e) => e.source === "float");
     expect(ev, "evento com source=float").toBeTruthy();
-    expectUtm(ev!);
+    expectSafeTracking(ev!);
   });
 });
 
@@ -118,7 +161,7 @@ test.describe("Matriz nacional — tracking próprio (não herda Curitiba)", () 
     const events = await whatsappEvents(page);
     const ev = events.find((e) => e.source === "national-service");
     expect(ev, "evento com source=national-service").toBeTruthy();
-    expectUtm(ev!);
+    expectSafeTracking(ev!);
     // nenhum evento aqui pode usar origem Curitiba
     for (const e of events) {
       expect(String(e.source ?? "")).not.toMatch(/curitiba/);
@@ -126,8 +169,8 @@ test.describe("Matriz nacional — tracking próprio (não herda Curitiba)", () 
   });
 });
 
-test.describe("Contrato invariante: 1 evento local por clique + utm em todos", () => {
-  test("todos os wa.me da LP Curitiba carregam utm_* + gclid", async ({ page }) => {
+test.describe("Contrato invariante: pelo menos um evento legado por clique + canal seguro", () => {
+  test("todos os wa.me da LP Curitiba mantêm canal categórico sem identificadores", async ({ page }) => {
     await seedDataLayer(page);
     await page.goto(CURITIBA_URL);
     await page.waitForLoadState("networkidle");
@@ -142,9 +185,32 @@ test.describe("Contrato invariante: 1 evento local por clique + utm em todos", (
     }
     const events = await whatsappEvents(page);
     expect(events.length).toBeGreaterThanOrEqual(count);
-    for (const ev of events) expectUtm(ev);
+    for (const ev of events) expectSafeTracking(ev);
     // origens factuais reais (não regex): pelo menos uma variação além da padrão
     const distinctSources = new Set(events.map((e) => String(e.source)));
-    expect(distinctSources.size).toBeGreaterThanOrEqual(1);
+    expect(distinctSources.size).toBeGreaterThanOrEqual(2);
   });
+});
+
+
+test("kill-switch: clique real direto registra uma origem, sem abrir triagem", async ({ page }) => {
+  const auditRows = await seedDataLayer(page);
+  await suppressLocationPrompt(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("pdt_cookie_consent_v1", "denied");
+    localStorage.setItem("triage", "0");
+  });
+  await page.goto(CURITIBA_URL + "&triage=0");
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
+  const hero = page.locator('a[data-wa-source="landing-curitiba"]').first();
+  await expect(hero).toBeVisible();
+  // A navegação externa é interceptada no contexto, mas o clique é real.
+  await hero.click();
+  const events = await whatsappEvents(page);
+  expect(events).toHaveLength(1);
+  expect(events[0]).toMatchObject({ source: "landing-curitiba", service: "assistência técnica", city: "Curitiba" });
+  expectSafeTracking(events[0]);
+  await expectPrivateAudit(auditRows, "landing-curitiba", true);
+  expect(auditRows.filter((row) => row.source === "landing-curitiba")).toHaveLength(1);
+  await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toHaveCount(0);
 });

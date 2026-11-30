@@ -1,24 +1,9 @@
 # Roadmap
 
-## Integração visual e desempenho móvel — 30/11/2026 06:12 UTC
-
-- [x] Conciliar os deltas visuais da R7 e otimizações focais da R1 na versão local, preservando byte a byte a proteção das mídias; não promover a árvore R1 completa ainda reprovada.
-- [x] Medir a Home com dados reais e diagnóstico móvel; otimizar fontes, marca, carregamento de autenticação/triagem e CSS decorativo sem relaxar budgets.
-- [x] Validar triagem, pesquisa, SEO, reduced-motion em 390/768/1440 e os nove testes de mídia; confirmar ACL runtime do RPC legado revogada para visitantes.
-- [ ] Concluir integração completa da R1/#9 e conflitos remotos da #19; bloqueio: CI da candidata ainda reprovada, incluindo entrega de imagens.
-- [ ] Homologar Lighthouse móvel na saída compilada e publicar; bloqueio: medição local 2,668–2,736 s ainda acima de 2,5 s e suite JS Playwright sem binário compatível (fallback Python validado).
-
 ## Segurança das mídias administrativas — dois achados selecionados
 
 - [x] Substituir links assinados de leads e auditoria por busca autenticada com verificação administrativa no servidor a cada pedido e sem cache.
 - [x] Validar revogação, limpeza das prévias e ambos os caminhos (9 testes + navegador com conta temporária); atualizar somente os dois achados selecionados.
-
-## Evolução visual solicitada — 30/11/2026
-
-- [x] Ler os anexos e conciliar a solicitação com a estabilização R1 e a frente visual R7/#19 existente.
-- [x] Reconciliar o novo anexo de 06:09 UTC: main/local `dd0ddd5`, R1 `9942737` com CI enfileirada e R7 com 23 arquivos reservados; registrar a correção de segurança exclusiva da main antes de qualquer integração.
-- [x] Aplicar os deltas de animações da Home já existentes na #19, conciliados localmente sem duplicar o pacote e com QA Python em três tamanhos.
-- [ ] Publicar no Lovable e confirmar produção somente após os gates vigentes e a revisão elegível na main.
 
 - [x] Ampliar o sistema global de animações para todas as rotas, inclusive conteúdo dinâmico.
 - [x] Intensificar entradas de seções, cartões, navegação, rodapé e transições de rota com estilo marcante.
@@ -39,6 +24,10 @@
 - [x] Auditar entradas genéricas, PDF/QR, consulta oficial, polling e funções atuais do banco; preservar registros e permissões.
 - [x] Oferecer comprovante local após consulta oficial vazia/indisponível sem substituir status oficial (15/15 E2E).
 
+## Ciclo Evolução 360° (29/11/2026)
+O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, sem reiniciar as rodadas históricas. E360-R1 em andamento; demais etapas planejadas. Consultar os checkpoints e os contratos antes de implementar ou publicar.
+
+
 ## Proteção da integração MCP
 
 - [x] Ativar autorização OAuth e exigir tokens verificados, preservando as ferramentas.
@@ -46,6 +35,31 @@
 - [x] Verificar recusa anônima em todos os caminhos, consentimento aprovado/negado, falhas recuperáveis e manifesto (16 testes).
 - [x] Publicar e verificar a revisão protegida: sete caminhos recusam acesso anônimo, descoberta funciona e consentimento retorna ao login com autorização preservada.
 - [x] Retirar o endpoint antigo sem proteção e encerrar o alerta: a função legada `mcp` foi excluída do backend e passou a responder 404 (`Requested function was not found`); a fonte dela já não existia no repositório.
+
+
+## Evolução visual solicitada — 30/11/2026
+
+- [x] Ler os anexos e conciliar a solicitação com a estabilização R1 e a frente visual R7/#19 existente.
+- [x] Reconciliar o novo anexo de 06:09 UTC: main/local `dd0ddd5`, R1 `9942737` com CI enfileirada e R7 com 23 arquivos reservados; registrar a correção de segurança exclusiva da main antes de qualquer integração.
+- [x] Aplicar evolução visual da Home na main pelo commit `be25728c`; reutilizar os componentes/motion já integrados, sem duplicar a #19.
+- [ ] Reconciliar o delta exclusivo da #19 contra `be25728c` e concluir a homologação R1 antes de publicar no Lovable.
+- [ ] Publicar no Lovable e confirmar produção somente após os gates vigentes e a revisão elegível na main.
+
+
+## Fechamento R1 — conciliação e performance visual | 30/11/2026
+
+- [x] Incorporar a evolução cinematográfica da main `be25728c` à candidata R1 sem descartar os deltas funcionais e de segurança.
+- [x] Corrigir metadados SSR da Home (og:image, twitter:image e WebPage).
+- [x] Ajustar transição SPA para não movimentar o main da Home e preservar movimento nas demais rotas.
+- [x] Corrigir expectativa de host do E2E mobile; CI #216 E2E 4/4 e Verify PASS.
+- [x] Identificar as três imagens responsáveis pelo bloqueio Lighthouse e preparar variantes WebP sem novas dependências.
+- [ ] Integrar variantes WebP e srcSet para logo e galeria Smart TV; retirar artifact temporário da CI.
+- [ ] Aprovar Lighthouse desktop/mobile e concluir CI integral.
+- [ ] Integrar PR #9 à main; depois conciliar o delta residual da PR #10 e #19.
+- [ ] Confirmar sincronização no Lovable original, revisar preview, publicar e executar smoke de produção.
+
+- [ ] Otimizar a variante da logo do cabeçalho para eliminar desperdício residual de 4,3 KB no Lighthouse sem reduzir qualidade nem relaxar budgets; depois repetir CI integral.
+
 
 ## Pedido 30/11/2026 17:11 UTC
 - [x] Publicar Home otimizada (publicação solicitada)
@@ -60,3 +74,6 @@
 - [x] Painel de contatos: botão WhatsApp direto por contato
 - [x] QA 390/768/1440 e publicação
 - [ ] Medir LCP real da Home (aguarda visitas)
+
+
+- [ ] Confirmar no Lovable o SHA da main e a publicação efetiva; o registro de pedido/QA no roadmap não substitui confirmação do editor e smoke.

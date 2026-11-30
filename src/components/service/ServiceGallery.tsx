@@ -2,6 +2,7 @@ import { ImageIcon } from "lucide-react";
 
 export interface GalleryItem {
   src: string;
+  srcSet?: string;
   alt: string;
   caption: string;
   width: number;
@@ -44,6 +45,7 @@ export function ServiceGallery({ title, intro, items }: Props) {
               <figure>
                 <img
                   src={item.src}
+                  srcSet={item.srcSet}
                   alt={item.alt}
                   width={item.width}
                   height={item.height}

@@ -1,3 +1,4 @@
+import { useHydrated } from "@/hooks/useHydrated";
 import { Helmet } from "@/lib/helmet-compat";
 import { Layout } from "@/components/layout/Layout";
 import { TriageWizardV2 } from "@/components/triage/v2/TriageWizardV2";
@@ -14,6 +15,7 @@ import { OfferHighlight } from "@/components/marketing/OfferHighlight";
  * `noindex` no robots — não queremos que crawlers indexem este sandbox.
  */
 export default function TriagemPreview() {
+  const hydrated = useHydrated();
   return (
     <Layout>
       <Helmet>
@@ -41,7 +43,11 @@ export default function TriagemPreview() {
             <OfferHighlight region="Curitiba" />
           </div>
 
-          <TriageWizardV2 source="triagem-preview" />
+          {hydrated ? <TriageWizardV2 source="triagem-preview" /> : (
+            <p role="status" className="mx-auto max-w-2xl rounded-lg border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+              Preparando a triagem técnica…
+            </p>
+          )}
         </div>
       </section>
     </Layout>

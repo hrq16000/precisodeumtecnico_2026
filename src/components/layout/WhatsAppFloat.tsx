@@ -1,23 +1,20 @@
-import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { isTriageEnabled, openTriage } from "@/lib/triageFlag";
-import { useWhatsAppLink } from "@/hooks/useWhatsAppLink";
-import { readStoredLocation } from "@/lib/whatsapp";
+import { useWhatsAppLink, useWhatsAppLocation } from "@/hooks/useWhatsAppLink";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export function WhatsAppFloat() {
-  const triageOn = isTriageEnabled();
+  const hydrated = useHydrated();
+  const triageOn = isTriageEnabled(hydrated);
   const whatsappLink = useWhatsAppLink();
 
-  // SSR-safe: localStorage só após a hidratação (evita mismatch de atributos).
-  const [loc, setLoc] = useState<{ city?: string; neighborhood?: string }>({});
-  useEffect(() => {
-    setLoc(readStoredLocation());
-  }, []);
+  const loc = useWhatsAppLocation();
 
   if (triageOn) {
     return (
       <button
         type="button"
+        disabled={!hydrated}
         onClick={() => openTriage({ source: "float" })}
         className="whatsapp-float"
         aria-label="Solicitar atendimento (triagem técnica)"

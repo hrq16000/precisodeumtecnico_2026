@@ -1,17 +1,26 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "@/lib/router-compat";
 
-/** Entrada por navegação com fallback SSR e cancelamento por foco/reduced-motion. */
+/** Entrada por navegação sem modificar o HTML SSR ou envolver o layout. */
 export function RouteMotion() {
   const location = useLocation();
+  const lastPath = useRef(location.pathname);
 
   useEffect(() => {
+    // SSR already painted this route; never hide its main content on hydration.
+    // Preserve the deliberate transition on subsequent SPA navigation.
+    if (lastPath.current === location.pathname) return;
+    lastPath.current = location.pathname;
     const main = document.querySelector<HTMLElement>("main");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!main || reduced.matches || !("animate" in HTMLElement.prototype)) return;
-    // The home has its own CSS entrance. Avoid hiding its H1 or moving the
-    // primary CTA during hydration, including when navigating back to it.
-    if (main.querySelector("[data-cinema-hero]")) return;
+    if (
+      !main ||
+      reduced.matches ||
+      !("animate" in HTMLElement.prototype) ||
+      location.pathname === "/"
+    ) {
+      return;
+    }
 
     const animation = main.animate(
       [
@@ -24,9 +33,8 @@ export function RouteMotion() {
         fill: "backwards",
       },
     );
-    const onPreferenceChange = () => {
-      if (reduced.matches) animation.cancel();
-    };
+
+    const onPreferenceChange = () => { if (reduced.matches) animation.cancel(); };
     const onFocus = () => animation.cancel();
     reduced.addEventListener("change", onPreferenceChange);
     main.addEventListener("focusin", onFocus);

@@ -106,10 +106,12 @@ test("C: IP não sobrescreve GPS persistido e WhatsApp usa cidade/bairro", async
   expect(stored.city).toBe("Curitiba");
 
   // Ao menos um link wa.me carrega cidade E bairro.
-  const hrefs = await page.locator('a[href*="wa.me"]').evaluateAll((els) =>
-    els.map((e) => decodeURIComponent((e as HTMLAnchorElement).href).toLowerCase()),
-  );
-  expect(hrefs.some((h) => h.includes("curitiba") && h.includes("batel"))).toBe(true);
+  await expect.poll(async () => {
+    const hrefs = await page.locator('a[href*="wa.me"]').evaluateAll((els) =>
+      els.map((e) => decodeURIComponent((e as HTMLAnchorElement).href).toLowerCase()),
+    );
+    return hrefs.some((h) => h.includes("curitiba") && h.includes("batel"));
+  }).toBe(true);
 });
 
 // ─── D ────────────────────────────────────────────────────────────────────────
@@ -144,11 +146,28 @@ test("E1: WhatsApp float com cidade/bairro no storage inclui ambos no link", asy
   });
   const page = await context.newPage();
   await page.goto("/", { waitUntil: "networkidle" });
-  const href = decodeURIComponent(
-    (await page.locator('a[data-wa-source="float"]').first().getAttribute("href"))!,
-  ).toLowerCase();
-  expect(href).toContain("pinhais");
-  expect(href).toContain("centro");
+  const float = page.locator('a[data-wa-source="float"]').first();
+  const readHref = async () => decodeURIComponent((await float.getAttribute("href"))!).toLowerCase();
+  await expect.poll(async () => {
+    const href = await readHref();
+    return href.includes("pinhais") && href.includes("centro");
+  }).toBe(true);
+  await expect(float).toHaveAttribute("data-city", "Pinhais");
+  await expect(float).toHaveAttribute("data-neighborhood", "Centro");
+
+  // Alteração confirmada na mesma aba não deixa o href ou metadados obsoletos.
+  await page.evaluate(() => {
+    localStorage.setItem("user_location_full_v1", JSON.stringify({
+      city: "Curitiba", neighborhood: "Batel", source: "manual",
+    }));
+    window.dispatchEvent(new Event("user-location-updated"));
+  });
+  await expect.poll(async () => {
+    const href = await readHref();
+    return href.includes("curitiba") && href.includes("batel") && !href.includes("pinhais");
+  }).toBe(true);
+  await expect(float).toHaveAttribute("data-city", "Curitiba");
+  await expect(float).toHaveAttribute("data-neighborhood", "Batel");
   await context.close();
 });
 
@@ -165,9 +184,12 @@ test("E2: WhatsApp float sem cidade/bairro não fabrica localização", async ({
   });
   const page = await context.newPage();
   await page.goto("/", { waitUntil: "networkidle" });
-  const href = decodeURIComponent(
-    (await page.locator('a[data-wa-source="float"]').first().getAttribute("href"))!,
-  ).toLowerCase();
+  const float = page.locator('a[data-wa-source="float"]').first();
+  // A URL com origem da página só existe após a hidratação; o fallback SSR
+  // genérico por si só não comprova ausência de localização inventada.
+  await expect.poll(async () => decodeURIComponent((await float.getAttribute("href"))!))
+    .toContain("source=/");
+  const href = decodeURIComponent((await float.getAttribute("href"))!).toLowerCase();
   expect(href).not.toContain("batel");
   expect(href).not.toContain("pinhais");
   expect(href).not.toContain("região aproximada");

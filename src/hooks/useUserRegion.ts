@@ -54,6 +54,7 @@ function readStored(): UserRegion | null {
 function writeStored(region: UserRegion) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(region));
+    window.dispatchEvent(new Event(LOCATION_UPDATED_EVENT));
   } catch { /* noop */ }
 }
 
@@ -132,7 +133,8 @@ export function useUserRegion() {
     fetchByIp()
       .then((r) => {
         if (cancelled) return;
-        if (r) {
+        const latest = readStored();
+        if (r && latest?.source !== "gps" && latest?.source !== "manual") {
           setRegion((cur) =>
             cur.source === "gps" || cur.source === "manual" ? cur : r,
           );

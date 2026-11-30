@@ -36,10 +36,11 @@ test.describe("hero geo status e menu desktop", () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/");
     const trigger = page.getByRole("button", { name: /Serviços/i }).first();
-    if ((await trigger.count()) === 0) test.skip();
-    await trigger.click();
-    await expect.poll(async () => page.locator('[data-state="open"]').count()).toBeGreaterThan(0);
+    await expect(trigger).toBeEnabled();
+    await trigger.focus();
+    await trigger.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await page.mouse.click(700, 900);
-    await expect.poll(async () => page.locator('[data-state="open"]').count()).toBe(0);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });

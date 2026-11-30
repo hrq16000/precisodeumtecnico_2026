@@ -1,6 +1,5 @@
 import { resolveOgImage } from "@/lib/seo/ogImage";
 import { Helmet } from "@/lib/helmet-compat";
-import { motion } from "framer-motion";
 import { Link } from "@/lib/router-compat";
 import {
   Gamepad2,
@@ -30,7 +29,6 @@ import {
 } from "@/components/ui/accordion";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
-import { trackWhatsAppClick } from "@/lib/analytics";
 import { buildWhatsAppUrl, buildWhatsAppUrlFromText } from "@/lib/whatsapp";
 import { PublicPhotoBand } from "@/components/media/PublicPhotoBand";
 import { pickServicePhotos } from "@/data/publicPhotos";
@@ -40,17 +38,6 @@ const waLink = (text?: string) =>
   text
     ? buildWhatsAppUrlFromText(text)
     : buildWhatsAppUrl({ service: "assistência técnica nacional", sourcePage: "/assistencia-tecnica" });
-const waClick = (source: string, service?: string) => () =>
-  trackWhatsAppClick({ source: `brasil_lp_${source}`, service });
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] as const },
-  }),
-};
 
 const services = [
   { icon: Gamepad2, title: "Consoles & Videogames", desc: "PS5, PS4, Xbox Series, Xbox One, Nintendo Switch — reparo completo com peças de qualidade." },
@@ -192,46 +179,31 @@ export default function AssistenciaTecnica() {
       <section className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/10 border-b">
         <div className="container-custom relative py-16 md:py-24 grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
           <div>
-            <motion.span
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
+            <span data-reveal
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary"
             >
               <Globe2 className="w-3.5 h-3.5" /> Atendimento em todo o Brasil
-            </motion.span>
+            </span>
 
-            <motion.h1
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              custom={1}
+            <h1 data-reveal
               className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-foreground"
             >
               Assistência Técnica Especializada{" "}
               <span className="text-primary">em Todo o Brasil</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              custom={2}
+            <p data-reveal
               className="mt-5 text-lg text-muted-foreground max-w-2xl leading-relaxed"
             >
               Reparo de <strong className="text-foreground">consoles, placas de vídeo, computadores, notebooks, smartphones, TVs e equipamentos de som</strong>.
               Central em Curitiba e rede de parceiros certificados em todos os estados, com logística rastreada e garantia.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              custom={3}
+            <div data-reveal
               className="mt-8 flex flex-wrap gap-3"
             >
               <Button variant="whatsapp" size="lg" asChild>
-                <a href={waLink()} onClick={waClick("hero")} target="_blank" rel="noopener noreferrer" data-wa-source="landing-brasil" data-service="assistência técnica nacional" aria-label="Solicitar orçamento pelo WhatsApp">
+                <a href={waLink()} target="_blank" rel="noopener noreferrer" data-wa-source="landing-brasil" data-service="assistência técnica nacional" aria-label="Solicitar orçamento pelo WhatsApp">
                   <MessageCircle className="w-5 h-5" />
                   Solicitar Orçamento no WhatsApp
                   <ArrowRight className="w-4 h-4" />
@@ -240,13 +212,9 @@ export default function AssistenciaTecnica() {
               <Button variant="outline" size="lg" asChild>
                 <a href="#servicos">Ver Serviços</a>
               </Button>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              custom={4}
+            <div data-reveal
               className="mt-8 flex flex-wrap gap-2.5 text-xs"
             >
               {["Logística Nacional", "Garantia 90 dias", "Nota Fiscal", "Orçamento Grátis"].map((b) => (
@@ -258,13 +226,10 @@ export default function AssistenciaTecnica() {
                   {b}
                 </span>
               ))}
-            </motion.div>
+            </div>
           </div>
 
-          <motion.aside
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          <aside data-reveal
             className="relative mx-auto w-full max-w-sm"
           >
             <div className="absolute -inset-1 bg-gradient-to-tr from-primary/30 via-accent/30 to-primary/20 blur-2xl rounded-3xl" />
@@ -291,33 +256,28 @@ export default function AssistenciaTecnica() {
                 ))}
               </div>
             </div>
-          </motion.aside>
+          </aside>
         </div>
       </section>
 
       {/* SERVICES */}
       <section id="servicos" className="py-16 md:py-24">
         <div className="container-custom">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={fadeUp} className="max-w-2xl">
+          <div data-reveal className="max-w-2xl">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
               Nossos <span className="text-primary">Serviços Especializados</span>
             </h2>
             <p className="mt-3 text-muted-foreground">
               Soluções completas para todos os seus dispositivos eletrônicos, com envio rastreado de qualquer cidade do Brasil.
             </p>
-          </motion.div>
+          </div>
 
           <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {services.map((s, i) => {
+            {services.map((s) => {
               const Icon = s.icon;
               return (
-                <motion.article
+                <article data-reveal
                   key={s.title}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-60px" }}
-                  variants={fadeUp}
-                  custom={i}
                   className="group rounded-2xl bg-card border border-border p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl"
                 >
                   <div className="inline-grid place-items-center w-12 h-12 rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:rotate-3">
@@ -327,7 +287,6 @@ export default function AssistenciaTecnica() {
                   <p className="mt-1.5 text-sm text-muted-foreground">{s.desc}</p>
                   <a
                     href={waLink(`Olá! Quero um orçamento nacional para: ${s.title}.`)}
-                    onClick={waClick("service_card", s.title)}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-wa-source="brasil-lp-service-card"
@@ -337,7 +296,7 @@ export default function AssistenciaTecnica() {
                   >
                     Solicitar Orçamento <ArrowRight className="w-4 h-4" />
                   </a>
-                </motion.article>
+                </article>
               );
             })}
           </div>
@@ -347,26 +306,21 @@ export default function AssistenciaTecnica() {
       {/* TRUST */}
       <section className="py-16 md:py-20 bg-muted/30 border-y border-border">
         <div className="container-custom">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="max-w-2xl">
+          <div data-reveal className="max-w-2xl">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
               Por que somos referência <span className="text-primary">em todo o Brasil</span>
             </h2>
             <p className="mt-3 text-muted-foreground">
               Mais de 500 reparos concluídos com transparência, prazos curtos e suporte direto com o técnico.
             </p>
-          </motion.div>
+          </div>
 
           <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {trustPoints.map((t, i) => {
+            {trustPoints.map((t) => {
               const Icon = t.icon;
               return (
-                <motion.div
+                <div data-reveal
                   key={t.title}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-60px" }}
-                  variants={fadeUp}
-                  custom={i}
                   className="rounded-2xl p-6 bg-card border border-border hover:border-primary/40 hover:-translate-y-1 hover:shadow-lg transition"
                 >
                   <div className="grid place-items-center w-12 h-12 rounded-xl bg-primary/10 text-primary">
@@ -374,7 +328,7 @@ export default function AssistenciaTecnica() {
                   </div>
                   <h3 className="mt-5 font-bold text-foreground text-lg">{t.title}</h3>
                   <p className="mt-1.5 text-sm text-muted-foreground">{t.desc}</p>
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -384,15 +338,11 @@ export default function AssistenciaTecnica() {
       {/* HOW IT WORKS */}
       <section className="py-16 md:py-24">
         <div className="container-custom max-w-5xl">
-          <motion.h2
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
+          <h2 data-reveal
             className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground"
           >
             Como funciona o atendimento nacional
-          </motion.h2>
+          </h2>
 
           <div className="mt-10 grid md:grid-cols-4 gap-6">
             {[
@@ -400,20 +350,15 @@ export default function AssistenciaTecnica() {
               { n: 2, t: "Envio rastreado", d: "Recebemos seu equipamento com etiqueta postal." },
               { n: 3, t: "Orçamento aprovado", d: "Reparo iniciado somente após sua confirmação." },
               { n: 4, t: "Devolução segura", d: "Equipamento volta embalado e com garantia de 90 dias." },
-            ].map((s, i) => (
-              <motion.div
+            ].map((s) => (
+              <div data-reveal
                 key={s.n}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-60px" }}
-                variants={fadeUp}
-                custom={i}
                 className="rounded-2xl bg-card border border-border p-6"
               >
                 <div className="grid place-items-center w-10 h-10 rounded-full bg-primary text-primary-foreground font-bold">{s.n}</div>
                 <h3 className="mt-4 font-bold text-foreground">{s.t}</h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">{s.d}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -422,16 +367,16 @@ export default function AssistenciaTecnica() {
       {/* FAQ */}
       <section className="py-16 md:py-24 bg-muted/30 border-t border-border">
         <div className="container-custom max-w-3xl">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={fadeUp} className="text-center">
+          <div data-reveal className="text-center">
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary">
               <HelpCircle className="w-3.5 h-3.5" /> Perguntas Frequentes
             </span>
             <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
               Dúvidas sobre <span className="text-primary">assistência técnica nacional</span>
             </h2>
-          </motion.div>
+          </div>
 
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }} variants={fadeUp} className="mt-10">
+          <div data-reveal className="mt-10">
             <Accordion type="single" collapsible className="w-full">
               {faqs.map((f, i) => (
                 <AccordionItem data-faq-item key={f.q} value={`faq-${i}`}>
@@ -440,19 +385,19 @@ export default function AssistenciaTecnica() {
                 </AccordionItem>
               ))}
             </Accordion>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* INTERNAL LINKS */}
       <section className="py-14 border-t border-border">
         <div className="container-custom">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="max-w-2xl">
+          <div data-reveal className="max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">Atendimento em destaque</h2>
             <p className="mt-2 text-muted-foreground">
               Página dedicada a Curitiba e principais capitais — envio rastreado para todos os estados.
             </p>
-          </motion.div>
+          </div>
 
           <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <li>
@@ -482,11 +427,7 @@ export default function AssistenciaTecnica() {
       {/* FINAL CTA */}
       <section className="py-16 md:py-24 bg-muted/30 border-t border-border">
         <div className="container-custom max-w-4xl">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
+          <div data-reveal
             className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-accent/10 p-10 sm:p-14 text-center"
           >
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
@@ -497,13 +438,13 @@ export default function AssistenciaTecnica() {
             </p>
             <div className="mt-8">
               <Button variant="whatsapp" size="lg" asChild>
-                <a href={waLink()} onClick={waClick("final_cta")} target="_blank" rel="noopener noreferrer" data-wa-source="landing-brasil" data-service="assistência técnica nacional" aria-label="Chamar técnico pelo WhatsApp">
+                <a href={waLink()} target="_blank" rel="noopener noreferrer" data-wa-source="landing-brasil" data-service="assistência técnica nacional" aria-label="Chamar técnico pelo WhatsApp">
                   <MessageCircle className="w-5 h-5" />
                   Chamar no WhatsApp — {WHATSAPP_DISPLAY}
                 </a>
               </Button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
       <PublicPhotoBand

@@ -15,8 +15,10 @@
 
 import { EQUIPMENTS, type EquipmentId } from "@/data/triage/config";
 import { getQuestionsForEquipment } from "@/data/triage/questions";
-import { makeInitialStateV2 } from "@/lib/triage/engine";
+import { makeInitialStateV2, type TriageStateV2 } from "@/lib/triage/engine";
 import { mergeTriageDraft, readTriageDraft, saveTriageDraft } from "@/lib/triage/draft";
+import { knownText, normalizeTriageOpenDetail, type TriageOpenDetail } from "@/lib/triage/openDetail";
+export { normalizeTriageOpenDetail, type TriageOpenDetail } from "@/lib/triage/openDetail";
 
 export const TRIAGE_DEEPLINK_KEY = "pdt_triage_deeplink_v1";
 export const TRIAGE_DEEPLINK_TTL_MS = 6 * 60 * 60 * 1000;
@@ -99,6 +101,59 @@ export function resolveSymptom(
     (o) => o.value.toLowerCase() === wanted || normalizeSlug(o.label) === normalizeSlug(wanted),
   );
   return match ? { symptom: match.value, symptomLabel: match.label } : {};
+}
+
+const LEGACY_EQUIPMENT: Record<string, EquipmentId> = {
+  pc: "pc_notebook",
+  notebook: "pc_notebook",
+  celular: "celular_tablet",
+  console: "videogame",
+  som: "som_audio",
+};
+
+/** Não inventa sintomas: só IDs canônicos ou equivalências inequívocas do catálogo antigo. */
+export function resolveTriageOpeningContext(input?: TriageOpenDetail): TriageDeepLinkContext {
+  const detail = normalizeTriageOpenDetail(input);
+  const raw = detail.category ?? "";
+  const equipment = isEquipmentId(raw) ? raw : Object.hasOwn(LEGACY_EQUIPMENT, raw) ? LEGACY_EQUIPMENT[raw] : undefined;
+  const symptom = detail.symptomSlug === "tv-tela-quebrada" && equipment === "tv"
+    ? "screen_broken"
+    : detail.symptomSlug === "celular-tela-quebrada" && equipment === "celular_tablet"
+      ? "screen_broken"
+      : detail.symptomSlug;
+  return {
+    equipment,
+    ...resolveSymptom(equipment, symptom),
+    city: detail.cityLabel ?? detail.city,
+    neighborhood: detail.neighborhoodLabel ?? detail.neighborhood,
+    source: detail.source,
+  };
+}
+
+/** Completa apenas campos vazios; não combina bairros de cidades diferentes. */
+export function mergeTriageOpeningContext(current: TriageStateV2, context?: TriageDeepLinkContext): TriageStateV2 {
+  if (!context) return current;
+  const equipment = context.equipment && isEquipmentId(context.equipment) ? context.equipment : undefined;
+  const nextEquipment = current.equipment ?? equipment;
+  const symptom = resolveSymptom(equipment, context.symptom);
+  const canFillSymptom = !!symptom.symptom && nextEquipment === equipment && !current.symptom && !current.symptomCustom?.trim();
+  const city = knownText(current.contact.city);
+  const neighborhood = knownText(current.contact.neighborhood);
+  const contextCity = knownText(context.city);
+  const contextNeighborhood = knownText(context.neighborhood);
+  // Um bairro já informado, sem cidade, não permite afirmar que pertence à nova cidade.
+  const nextCity = city ?? (!neighborhood ? contextCity : undefined);
+  const canFillNeighborhood = !neighborhood && (!city || (!!contextCity && normalizeSlug(city) === normalizeSlug(contextCity)));
+  return {
+    ...current,
+    equipment: nextEquipment,
+    ...(canFillSymptom ? symptom : {}),
+    contact: {
+      ...current.contact,
+      city: nextCity ?? current.contact.city,
+      neighborhood: neighborhood ?? (canFillNeighborhood ? contextNeighborhood : undefined) ?? current.contact.neighborhood,
+    },
+  };
 }
 
 /**
@@ -210,28 +265,11 @@ export function applyContextToDraft(context: TriageDeepLinkContext): void {
   try {
     if (typeof window === "undefined") return;
     const current = mergeTriageDraft(makeInitialStateV2(), readTriageDraft());
-    const next = { ...current };
-    let changed = false;
-
-    if (context.equipment && !current.equipment) {
-      next.equipment = context.equipment;
-      changed = true;
+    const next = mergeTriageOpeningContext(current, context);
+    if (next.equipment !== current.equipment || next.symptom !== current.symptom ||
+        next.contact.city !== current.contact.city || next.contact.neighborhood !== current.contact.neighborhood) {
+      saveTriageDraft(next);
     }
-    if (context.symptom && next.equipment === context.equipment && !current.symptom) {
-      next.symptom = context.symptom;
-      next.symptomLabel = context.symptomLabel;
-      changed = true;
-    }
-    if (context.city && !current.contact.city) {
-      next.contact = { ...next.contact, city: context.city };
-      changed = true;
-    }
-    if (context.neighborhood && !current.contact.neighborhood) {
-      next.contact = { ...next.contact, neighborhood: context.neighborhood };
-      changed = true;
-    }
-
-    if (changed) saveTriageDraft(next);
   } catch {
     /* noop */
   }

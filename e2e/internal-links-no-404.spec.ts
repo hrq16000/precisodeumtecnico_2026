@@ -51,8 +51,21 @@ function normalize(href: string): string {
   return clean.length > 1 && clean.endsWith("/") ? clean.slice(0, -1) : clean;
 }
 
+// Vite may reload once while discovering an optimized dependency. Retrying
+// only the observed aborted navigation is not a skipped destination: both
+// attempts must ultimately produce a real HTTP response and the DOM check.
+async function navigateTo(page: Page, path: string) {
+  const visit = () => page.goto(path, { waitUntil: "domcontentloaded" });
+  const response = await visit().catch((error: unknown) => {
+    if (!(error instanceof Error) || !error.message.includes("net::ERR_ABORTED")) throw error;
+    return visit();
+  });
+  expect(response, `resposta HTTP de ${path}`).not.toBeNull();
+  expect(response!.status(), `status HTTP de ${path}`).toBeLessThan(400);
+}
+
 async function collectLinks(page: Page, path: string): Promise<string[]> {
-  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await navigateTo(page, path);
   await page.waitForLoadState("networkidle");
   const hrefs = await page.$$eval("a[href]", (as) =>
     as.map((a) => a.getAttribute("href") ?? ""),
@@ -102,7 +115,7 @@ test.describe("links internos", () => {
 
     const broken: string[] = [];
     for (const path of list) {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await navigateTo(page, path);
       await page.waitForLoadState("networkidle");
       if (await isNotFound(page)) broken.push(path);
     }

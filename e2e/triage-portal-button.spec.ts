@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
 
 /**
  * Botão do portal com `data-triage-source` (não-âncora)
@@ -9,15 +10,11 @@ import { test, expect, type Page } from "@playwright/test";
  * VOLTAR (bug do auto-advance após BACK).
  */
 
-async function stubTriageStorage(page: Page) {
-  await page.route("https://ipwho.is/**", (route) => route.fulfill({ status: 503, body: "{}" }));
-  await page.route("https://ipapi.co/json/**", (route) => route.fulfill({ status: 503, body: "{}" }));
-}
-
 test.describe("Portal button (data-triage-source) abre o wizard sem reload", () => {
   test("clique em button[data-triage-source] abre o wizard sem navegar", async ({ page }) => {
-    await stubTriageStorage(page);
+    await mockTriageOpening(page);
     await page.goto("/servicos/troca-de-tela-tv-curitiba", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
 
     const initialUrl = page.url();
     let reloaded = false;
@@ -31,23 +28,22 @@ test.describe("Portal button (data-triage-source) abre o wizard sem reload", () 
 
     // Wizard aberto = Dialog do Radix com role=dialog
     await expect(page.getByRole("dialog")).toBeVisible({ timeout: 3000 });
-    // etapa 1 do wizard V2
-    await expect(page.getByRole("heading", { name: /Qual é o equipamento/i })).toBeVisible();
+    // Categoria confirmável pela rota: identificação sem perguntar TV novamente.
+    await expect(page.getByRole("heading", { name: /Identificação — TV/i })).toBeVisible();
     expect(reloaded, "não deve navegar/recarregar").toBe(false);
     expect(page.url()).toBe(initialUrl);
   });
 
   test("VOLTAR não faz o wizard avançar sozinho", async ({ page }) => {
-    await stubTriageStorage(page);
+    await mockTriageOpening(page);
     await page.goto("/servicos/troca-de-tela-tv-curitiba", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
 
     await page.locator('button[data-triage-source="servicos_troca_tela_tv_curitiba"]').first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    // Etapa 1 → clica um equipamento (auto-advance leva à etapa 2)
-    await dialog.getByRole("button", { name: /TV/i }).first().click();
-    // Aguarda transição para etapa 2 (Identificação)
+    // Equipamento pré-selecionado pela rota; aguarda avanço para identificação.
     await expect(dialog.getByRole("heading", { name: /Identificação/i })).toBeVisible({ timeout: 2000 });
 
     // Clica VOLTAR → deve retornar para etapa 1

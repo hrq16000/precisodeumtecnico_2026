@@ -19,7 +19,10 @@ async function robotsMetas(page: import("@playwright/test").Page) {
 
 test.describe("NotFound — robots/canonical", () => {
   test("rota inexistente direta: noindex + canonical não é home", async ({ page }) => {
-    await page.goto("/rota-que-nao-existe-b3b");
+    const response = await page.goto("/rota-que-nao-existe-b3b?origem=teste");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByTestId("not-found")).toBeVisible();
+    await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute("content", "noindex, nofollow");
     await page.waitForLoadState("domcontentloaded");
 
     const metas = await robotsMetas(page);
@@ -28,12 +31,9 @@ test.describe("NotFound — robots/canonical", () => {
     expect(content.toLowerCase()).toContain("noindex");
     expect(content.toLowerCase()).toContain("nofollow");
 
-    const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-    if (canonical) {
-      expect(canonical).not.toBe("https://precisodeumtecnico.com");
-      expect(canonical).not.toBe("https://precisodeumtecnico.com/");
-      expect(canonical).toContain("/rota-que-nao-existe-b3b");
-    }
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(canonical).toHaveCount(1);
+    await expect(canonical).toHaveAttribute("href", "https://precisodeumtecnico.com/rota-que-nao-existe-b3b");
 
     // zero schemas comerciais falsos e nenhum Service top-level específico de
     // página (Service aninhado em LocalBusiness.hasOfferCatalog do baseline
@@ -54,14 +54,17 @@ test.describe("NotFound — robots/canonical", () => {
   });
 
   test("navegação SPA para rota inexistente: canonical atualizado (não vaza da anterior)", async ({ page }) => {
-    await page.goto("/");
-    const home = await page.locator('link[rel="canonical"]').getAttribute("href");
+    await page.addInitScript(() => localStorage.setItem("pdt_cookie_consent_v1", "denied"));
     await page.goto("/outra-rota-inexistente-xyz");
-    await page.waitForLoadState("domcontentloaded");
-    const c404 = await page.locator('link[rel="canonical"]').getAttribute("href");
-    expect(c404).not.toBe(home);
-    const metas = await robotsMetas(page);
-    expect((await metas[0].getAttribute("content"))?.toLowerCase()).toContain("noindex");
+    await expect(page.getByTestId("not-found")).toBeVisible();
+    await page.getByRole("link", { name: "Voltar ao Início" }).click();
+    await page.waitForURL("**/");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://precisodeumtecnico.com");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^(index, follow)/);
+    await page.goBack();
+    await expect(page.getByTestId("not-found")).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://precisodeumtecnico.com/outra-rota-inexistente-xyz");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   });
 
   test("voltar do NotFound restaura pathname anterior", async ({ page }) => {

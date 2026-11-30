@@ -10,8 +10,8 @@ import { test, expect, type Page } from "@playwright/test";
  *                                    coerente (LocalBusiness/Service opcional
  *                                    conforme fonte da verdade). Não exigimos
  *                                    Service específico, mas verificamos
- *                                    ausência de ratings fabricados e de
- *                                    FAQPage template.
+ *                                    ausência de ratings fabricados e paridade
+ *                                    da FAQ local curada com as respostas visíveis.
  *  C. /regioes/:city/:neighborhood → cobre CTA com bairro.
  */
 
@@ -76,19 +76,35 @@ test.describe("A. Serviço em cidade — /servico-em/curitiba/informatica", () =
 });
 
 test.describe("B. Região genérica — /regioes/curitiba", () => {
-  test("emite schema institucional coerente sem FAQ template nem rating fabricado", async ({ page }) => {
+  test("emite schema institucional coerente, FAQ local 1:1 e sem rating fabricado", async ({ page }) => {
     // NOTA: contrato antigo exigia Service em toda região; removido em B.3.b
     // porque a página é hub regional genérico e o schema Service específico
     // deve viver em /servico-em/:city/:service. A implementação atual
-    // ainda emite Service via SEOHead — validamos apenas que o schema é
-    // parseável e não contém template proibido.
+    // ainda emite Service via SEOHead; a FAQ é curada na Rodada 32.
     await page.goto("/regioes/curitiba");
     await page.waitForLoadState("networkidle");
     const items = await jsonLds(page);
     expect(items.length).toBeGreaterThan(0);
 
-    // zero FAQPage template
-    expect(byType(items, "FAQPage").length).toBe(0);
+    // Rodada 32 reintroduziu a FAQ da cidade a partir de cobertura real.
+    // Não aceitar FAQ oculta, duplicada ou simplesmente zerar o schema.
+    const faqs = byType<{ mainEntity: { name: string; acceptedAnswer: { text: string } }[] }>(items, "FAQPage");
+    expect(faqs).toHaveLength(1);
+    const questions = page.locator("[data-faq-item]");
+    expect(await questions.count()).toBeGreaterThan(0);
+    expect(faqs[0].mainEntity).toHaveLength(await questions.count());
+    const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+    for (const [index, entry] of faqs[0].mainEntity.entries()) {
+      const item = questions.nth(index);
+      const question = item.locator("[data-faq-question]");
+      await expect(question).toBeVisible();
+      expect(normalize(await question.innerText())).toBe(normalize(entry.name));
+      await question.click();
+      const answer = item.locator("[data-faq-answer]");
+      await expect(answer).toBeVisible();
+      expect(normalize(await answer.innerText())).toBe(normalize(entry.acceptedAnswer.text));
+    }
+    expect(faqs[0].mainEntity.some(({ name }) => name.includes("bairros de Curitiba"))).toBe(true);
 
     // BreadcrumbList opcional; se presente, itemListElement é array
     const bl = byType<Record<string, unknown>>(items, "BreadcrumbList");

@@ -1,18 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Wait for the existing post-hydration route effect before using SSR controls. */
-export async function openOsStatus(page: Page) {
+/** Wait for the real interactive state, independently of animation or reduced motion. */
+export async function openOsStatus(page: Page, path = "/status-os") {
   await page.addInitScript(() => {
     sessionStorage.setItem("user_location_prompted_v2", "1");
-    const state = window as typeof window & { __osStatusReady?: boolean };
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (keyframes, options) {
-      if (this.tagName === "MAIN") state.__osStatusReady = true;
-      return animate.call(this, keyframes, options);
-    };
   });
-  await page.goto("/status-os", { waitUntil: "domcontentloaded" });
-  await expect.poll(() => page.evaluate(() =>
-    (window as typeof window & { __osStatusReady?: boolean }).__osStatusReady === true,
-  )).toBe(true);
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#os-input")).toBeEnabled();
+  await expect(page.locator("#os-consent")).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Consultar", exact: true })).toBeEnabled();
 }

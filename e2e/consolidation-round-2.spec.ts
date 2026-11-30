@@ -1,3 +1,4 @@
+import { mockTriageOpening } from "./utils/triage";
 import { test, expect, type Page } from "@playwright/test";
 
 /**
@@ -107,11 +108,28 @@ test.describe("SEO essentials", () => {
     expect(all.length).toBeLessThanOrEqual(1);
   });
 
-  test("região genérica /regioes/curitiba: zero FAQPage template", async ({ page }) => {
+  test("região /regioes/curitiba: FAQPage corresponde ao conteúdo visível", async ({ page }) => {
     await page.goto("/regioes/curitiba");
-    await page.waitForLoadState("domcontentloaded");
+    // The route and FAQ schema are SSR; wait for the root's client effect before
+    // testing Radix interaction, otherwise a pre-hydration click only focuses the button.
+    await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true", { timeout: 15_000 });
+    const questions = page.getByTestId("faq-question");
+    await expect(questions).toHaveCount(5);
+    await expect.poll(async () => (await collectFaqPageSchemas(page)).length).toBe(1);
+
     const all = await collectFaqPageSchemas(page);
-    expect(all.length, "sem FAQPage artificial em região genérica").toBe(0);
+    expect(all).toHaveLength(1);
+    const entities = all[0].mainEntity as Array<{ name: string; acceptedAnswer?: { text?: string } }>;
+    expect(entities).toHaveLength(5);
+    await expect(questions).toHaveText(entities.map((item) => item.name));
+
+    for (let i = 0; i < entities.length; i++) {
+      const question = questions.nth(i);
+      await question.click();
+      await expect(question).toHaveAttribute("data-state", "open");
+      await expect(question.locator("xpath=ancestor::*[@data-faq-item]").locator("[data-faq-answer]"))
+        .toHaveText(entities[i].acceptedAnswer?.text ?? "");
+    }
   });
 
   test("matriz nacional /atendimento-nacional: zero FAQPage artificial", async ({ page }) => {
@@ -123,27 +141,35 @@ test.describe("SEO essentials", () => {
 });
 
 test.describe("Quiz — anti-duplicação", () => {
-  test("dois cliques rápidos em CTA WhatsApp abrem apenas UM dialog", async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
+    await mockTriageOpening(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/?triage=1");
-    const cta = page.locator('a[href*="wa.me"]:not([data-wa-keep="footer"]), button[data-wa-source]').first();
-    await cta.waitFor({ state: "visible", timeout: 10_000 });
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 20_000 });
+  });
+
+  test("dois cliques rápidos em CTA WhatsApp abrem apenas UM dialog", async ({ page }) => {
+    const cta = page.locator('a[data-wa-source="header"]:visible').first();
     await cta.click({ clickCount: 2, delay: 50 });
-    await page.waitForTimeout(500);
-    // exclui o banner de consentimento de cookies (também role=dialog)
-    const dialogs = await page
-      .locator('[role="dialog"]:not([aria-label="Consentimento de cookies"])')
-      .count();
-    expect(dialogs).toBe(1);
+    const dialog = page.getByRole("dialog", { name: "Triagem técnica" });
+    await expect(dialog).toHaveCount(1);
+    await expect(dialog.getByText(/Qual é o equipamento/i)).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "duplicado" } })));
+    await expect.poll(() => page.evaluate(() =>
+      ((window as unknown as { __PDT_ANALYTICS_QUEUE__?: Array<{ event?: string }> }).__PDT_ANALYTICS_QUEUE__ ?? [])
+        .filter(e => e.event === "triage_open").length
+    )).toBe(1);
   });
 
   test("fechar e reabrir volta ao primeiro passo (categoria)", async ({ page }) => {
-    await page.goto("/?triage=1");
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "e2e" } })));
-    await expect(page.getByText(/Qual é o (aparelho|equipamento)/i)).toBeVisible();
+    const cta = page.locator('a[data-wa-source="header"]:visible').first();
+    const dialog = page.getByRole("dialog", { name: "Triagem técnica" });
+    await cta.click();
+    await expect(dialog.getByText(/Qual é o equipamento/i)).toBeVisible();
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(300);
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "e2e" } })));
-    await expect(page.getByText(/Qual é o (aparelho|equipamento)/i)).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    await cta.click();
+    await expect(dialog.getByText(/Qual é o equipamento/i)).toBeVisible();
   });
 });
 

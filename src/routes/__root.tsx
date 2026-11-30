@@ -32,9 +32,11 @@ import NotFound from "@/pages/NotFound";
 // listeners, WhatsApp CTA click delegation). Guarded so SSR never executes it.
 import { initWebVitals } from "@/lib/webVitals";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import { primeWaAttribution } from "@/lib/waAttribution";
 import { initSentry, captureHandledError } from "@/lib/sentry";
 
 if (typeof window !== "undefined") {
+  primeWaAttribution();
   initSentry();
 
   window.addEventListener("error", (event) => {
@@ -75,7 +77,7 @@ if (typeof window !== "undefined") {
           ...(service !== undefined && { service }),
           ...(city !== undefined && { city }),
           ...(neighborhood !== undefined && { bairro: neighborhood }),
-          source_component: el.tagName.toLowerCase(),
+          source_component: el.dataset.waComponent || el.tagName.toLowerCase(),
           cta_id,
           ...(surface !== undefined && { surface }),
           ...(isWhatsAnchor && { destination: "whatsapp" }),
@@ -210,6 +212,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "msapplication-TileImage", content: "/icon-144.png" },
     ],
     links: [
+      // Start the two already-used local fonts alongside CSS, not after CSS discovery.
+      { rel: "preload", href: "/fonts/inter-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: "/fonts/plus-jakarta-sans-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       { rel: "dns-prefetch", href: "https://www.googletagmanager.com" },
       { rel: "dns-prefetch", href: "https://www.google-analytics.com" },
@@ -257,17 +262,26 @@ function RoutePageviewTracker() {
   return null;
 }
 
+function RouteScopedAuthProvider({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const requiresAuth =
+    pathname === "/auth" ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/");
+
+  if (!requiresAuth) return <>{children}</>;
+
+  return (
+    <Suspense fallback={null}>
+      <LazyAuthProvider>{children}</LazyAuthProvider>
+    </Suspense>
+  );
+}
+
 const LazyAuthProvider = lazy(() =>
   import("@/hooks/useAuth").then((module) => ({ default: module.AuthProvider })),
 );
-
-function RouteScopedAuthProvider({ children }: { children: React.ReactNode }) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const needsSession = pathname === "/auth" || pathname.startsWith("/auth/") ||
-    pathname === "/admin" || pathname.startsWith("/admin/");
-  if (!needsSession) return <>{children}</>;
-  return <Suspense fallback={null}><LazyAuthProvider>{children}</LazyAuthProvider></Suspense>;
-}
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();

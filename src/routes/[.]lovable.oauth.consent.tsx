@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/.lovable/oauth/consent")({
@@ -19,6 +18,7 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   ] }),
   beforeLoad: async ({ search, location }) => {
     if (!search.authorization_id) throw new Error("invalid_authorization");
+    const { supabase } = await import("@/integrations/supabase/client");
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
     if (!data.session) throw redirect({ to: "/auth", search: {
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   loader: async ({ location }) => {
     const id = new URLSearchParams(location.searchStr).get("authorization_id");
     if (!id) throw new Error("invalid_authorization");
+    const { supabase } = await import("@/integrations/supabase/client");
     const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(id);
     if (error) throw error;
     if (!data) throw new Error("invalid_authorization");
@@ -57,6 +58,7 @@ function Consent() {
     setBusy(true);
     setError(null);
     try {
+      const { supabase } = await import("@/integrations/supabase/client");
       const result = approve
         ? await supabase.auth.oauth.approveAuthorization(authorization_id)
         : await supabase.auth.oauth.denyAuthorization(authorization_id);

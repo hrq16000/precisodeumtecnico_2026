@@ -3,7 +3,7 @@ import { Layout } from "@/components/layout/Layout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Helmet } from "@/lib/helmet-compat";
+import { useSearchParams } from "@/lib/router-compat";
 
 interface SchemaEntry {
   raw: string;
@@ -411,10 +411,11 @@ async function auditRobots(): Promise<RobotsAudit> {
 
 export default function Diagnostics() {
   const [schemas, setSchemas] = useState<SchemaEntry[]>([]);
-  const [target, setTarget] = useState<string>(() => {
-    const p = new URLSearchParams(window.location.search).get("path");
-    return p ?? "/";
-  });
+  // Router snapshot is available during SSR and client hydration. Browser-only
+  // scanning and iframe loading remain in the existing effect/handlers.
+  const [params] = useSearchParams();
+  const [target, setTarget] = useState<string>(() => params.get("path") ?? "/");
+  const initialTarget = useRef(params.get("path"));
   const [loadedFor, setLoadedFor] = useState<string>("/diagnostics");
   const [meta, setMeta] = useState<Record<string, string | null>>({});
   const [audit, setAudit] = useState<AuditCheck[]>([]);
@@ -606,18 +607,16 @@ export default function Diagnostics() {
   };
 
   useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get("path");
-    const t = setTimeout(() => {
-      if (initial && initial !== "/" && !initial.startsWith("/diagnostic")) {
-        setTarget(initial);
-        auditPath(initial);
-      } else {
-        refresh();
-      }
-    }, 50);
+    // Use the same route snapshot that initializes the SSR input. Do not
+    // re-read the mutable browser URL or defer initialization to a timer.
+    const initial = initialTarget.current;
+    if (initial && initial !== "/" && !initial.startsWith("/diagnostic")) {
+      auditPath(initial);
+    } else {
+      refresh();
+    }
     // Also auto-run robots audit.
     runRobotsAudit();
-    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -634,10 +633,6 @@ export default function Diagnostics() {
 
   return (
     <Layout>
-      <Helmet>
-        <title>Diagnóstico SEO | Schemas & Open Graph</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
       <section className="section-padding">
         <div className="container-custom max-w-4xl">
           <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">Diagnóstico SEO</h1>
@@ -652,6 +647,7 @@ export default function Diagnostics() {
               <input
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
+                aria-label="Rota para auditar"
                 placeholder="/blog/algum-post"
                 className="flex-1 px-3 py-2 rounded-sm border border-border bg-background"
               />

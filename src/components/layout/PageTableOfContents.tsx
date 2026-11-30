@@ -9,8 +9,8 @@
  *  - foco visível explícito (ring) em links e no summary;
  *  - ao ativar um item, o foco move para a seção-alvo (tabindex=-1), então
  *    leitores de tela e navegação por Tab continuam do ponto certo;
- *  - garante `scroll-margin-top` no alvo marcando `data-toc-anchor`, para o
- *    título não ficar sob o header fixo;
+ *  - alvos declaram `data-toc-anchor` e `tabIndex={-1}` no SSR, permitindo
+ *    foco e margem antes da hidratação e sem JS;
  *  - respeita `prefers-reduced-motion` no scroll suave.
  */
 import { ListTree } from "lucide-react";
@@ -33,6 +33,7 @@ export function PageTableOfContents({ items, title = "Nesta página", className 
   if (items.length < 2) return null;
 
   function goTo(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const target = document.getElementById(id);
     if (!target) return; // sem alvo, deixa o navegador tentar a âncora nativa
     e.preventDefault();
@@ -42,7 +43,7 @@ export function PageTableOfContents({ items, title = "Nesta página", className 
     target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     target.focus({ preventScroll: true });
     if (window.history?.replaceState) {
-      window.history.replaceState(null, "", `#${id}`);
+      window.history.replaceState(window.history.state, "", `#${encodeURIComponent(id)}`);
     }
   }
 
@@ -64,7 +65,7 @@ export function PageTableOfContents({ items, title = "Nesta página", className 
 
   return (
     <nav data-page-toc aria-label={title} className={`rounded-xl border border-border bg-card p-4 ${className}`}>
-      <details className="md:hidden" open={false}>
+      <details className="md:hidden">
         <summary
           className={`flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-card-foreground ${focusRing}`}
         >

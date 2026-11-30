@@ -1,21 +1,36 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-/**
- * Helper: abre o TermsDialog via QuickQuoteForm (única instância pública do
- * gatilho na home). Nome atual do trigger: "Termos de Orçamento Pré-Aprovado".
- */
+const TERMS_NAME = "Termos de Orçamento Pré-Aprovado";
+
+function termsDialog(page: Page) {
+  return page.getByRole("dialog", { name: TERMS_NAME, exact: true });
+}
+
+function termsTrigger(page: Page, checkboxId = "terms-quick") {
+  return page.locator(`form:has(#${checkboxId})`)
+    .getByRole("button", { name: TERMS_NAME, exact: true });
+}
+
+// Isolate the terms flow from the independent, delayed location prompt.
+// Real SSR controls may be visible before the app can process their clicks.
+async function openFormPage(page: Page, path = "/") {
+  await page.addInitScript(() => sessionStorage.setItem("user_location_prompted_v2", "1"));
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 20_000 });
+  const banner = page.locator("[data-cookie-consent]");
+  await expect(banner).toBeVisible();
+  await banner.getByRole("button", { name: "Recusar" }).click();
+  await expect(banner).toHaveCount(0);
+}
+
 async function openTermsFromQuickForm(page: Page) {
-  const trigger = page
-    .locator("label[for='terms-quick']")
-    .getByRole("button", { name: /Termos de Orçamento Pré-Aprovado/i });
-  await trigger.scrollIntoViewIfNeeded();
-  await trigger.click();
+  await termsTrigger(page).click();
 }
 
 test.describe("TermsDialog – flow + a11y", () => {
   test("Quick form: blocks submit until terms accepted", async ({ page }) => {
-    await page.goto("/");
+    await openFormPage(page);
 
     // Submit atual do QuickQuoteForm.
     const submit = page.getByRole("button", { name: "Iniciar Triagem Técnica", exact: true });
@@ -29,7 +44,7 @@ test.describe("TermsDialog – flow + a11y", () => {
     await expect(submit).toBeDisabled();
 
     await openTermsFromQuickForm(page);
-    const dialog = page.getByRole("dialog");
+    const dialog = termsDialog(page);
     await expect(dialog).toBeVisible();
 
     // Aceite fecha o dialog e marca o checkbox.
@@ -42,9 +57,9 @@ test.describe("TermsDialog – flow + a11y", () => {
   });
 
   test("TermsDialog exibe R$ 99,99 e R$ 299,99 e nunca R$ 90", async ({ page }) => {
-    await page.goto("/");
+    await openFormPage(page);
     await openTermsFromQuickForm(page);
-    const dialog = page.getByRole("dialog");
+    const dialog = termsDialog(page);
     await expect(dialog).toBeVisible();
 
     const body = await dialog.innerText();
@@ -76,29 +91,22 @@ test.describe("TermsDialog – flow + a11y", () => {
 
 
   test("ESC closes the dialog and focus is trapped inside", async ({ page }) => {
-    await page.goto("/");
+    await openFormPage(page);
     await openTermsFromQuickForm(page);
 
-    const dialog = page.getByRole("dialog");
+    const dialog = termsDialog(page);
     await expect(dialog).toBeVisible();
 
     // Foco inicial dentro do dialog.
-    const activeIsInside = await page.evaluate(() => {
-      const d = document.querySelector("[role='dialog']");
-      return !!d && d.contains(document.activeElement);
-    });
-    expect(activeIsInside).toBe(true);
+    await expect.poll(() => dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
 
     // Foco não escapa ao tabular.
     for (let i = 0; i < 8; i++) await page.keyboard.press("Tab");
-    const stillInside = await page.evaluate(() => {
-      const d = document.querySelector("[role='dialog']");
-      return !!d && d.contains(document.activeElement);
-    });
-    expect(stillInside).toBe(true);
+    await expect.poll(() => dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
+    await expect(termsTrigger(page)).toBeFocused();
   });
 
   test("dataLayer receives terms_open / terms_accept / terms_full_page_click", async ({
@@ -107,10 +115,10 @@ test.describe("TermsDialog – flow + a11y", () => {
     await page.addInitScript(() => {
       (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
     });
-    await page.goto("/");
+    await openFormPage(page);
 
     await openTermsFromQuickForm(page);
-    const dialog = page.getByRole("dialog");
+    const dialog = termsDialog(page);
     await expect(dialog).toBeVisible();
 
     // Impede navegação real ao clicar em "página completa".
@@ -130,30 +138,23 @@ test.describe("TermsDialog – flow + a11y", () => {
         ((window as unknown as { dataLayer: Array<{ event?: string; source?: string }> })
           .dataLayer ?? []).map((e) => ({ event: e.event, source: e.source })),
     );
-    const names = events.map((e) => e.event);
-    expect(names).toContain("terms_open");
-    expect(names).toContain("terms_full_page_click");
-    expect(names).toContain("terms_accept");
-
-    const allowed = new Set([
-      "hero",
-      "contact_form",
-      "quick_form",
-      "quiz",
-      "bairro_page",
-      "footer",
-      undefined,
+    expect(events.filter((e) => e.event?.startsWith("terms_"))).toEqual([
+      { event: "terms_open", source: "quick_form" },
+      { event: "terms_full_page_click", source: "quick_form" },
+      { event: "terms_accept", source: "quick_form" },
     ]);
-    for (const e of events) expect(allowed.has(e.source)).toBe(true);
+    // Commercial acceptance must not silently grant analytics/ads consent.
+    expect(await page.evaluate(() => localStorage.getItem("pdt_cookie_consent_v1"))).toBe("denied");
+    await expect(page.locator('script[src*="googletagmanager.com"], script[src*="pagead2.googlesyndication.com"]')).toHaveCount(0);
   });
 
   test("axe: no critical a11y violations on open dialog", async ({ page }) => {
-    await page.goto("/");
+    await openFormPage(page);
     await openTermsFromQuickForm(page);
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(termsDialog(page)).toBeVisible();
 
     const results = await new AxeBuilder({ page })
-      .include("[role='dialog']")
+      .include("[role='dialog'][aria-describedby='terms-dialog-description']")
       .withTags(["wcag2a", "wcag2aa"])
       .analyze();
 
@@ -166,3 +167,49 @@ test.describe("TermsDialog – flow + a11y", () => {
     ).toEqual([]);
   });
 });
+
+
+// The trigger and the legal checkbox must be independent; the dialog must
+// fit the viewport, remain scrollable and return keyboard focus on dismissal.
+for (const width of [390, 768, 1440]) {
+  for (const { path, checkboxId } of [
+    { path: "/", checkboxId: "terms-quick" },
+    { path: "/contato", checkboxId: "terms-contact" },
+  ]) {
+    test(`Termos: ${path} ${width}px — teclado, scroll e aceite explícito`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width < 768 ? 780 : 900 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await openFormPage(page, path);
+      const trigger = termsTrigger(page, checkboxId);
+      const checkbox = page.locator(`#${checkboxId}`);
+      await expect(checkbox).not.toBeChecked();
+      await expect(page.locator(`label[for="${checkboxId}"] button`)).toHaveCount(0);
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      const dialog = termsDialog(page);
+      await expect(dialog).toBeVisible();
+      await expect.poll(() => dialog.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+      })).toBe(true);
+      const content = dialog.getByRole("region", { name: "Conteúdo dos termos" });
+      await expect.poll(() => content.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+      await content.focus();
+      await page.keyboard.press("End");
+      await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await expect(checkbox).not.toBeChecked();
+      await trigger.click();
+      await expect(dialog).toBeVisible();
+      await dialog.getByTestId("terms-accept").click();
+      await expect(dialog).toBeHidden();
+      await expect(checkbox).toBeChecked();
+      await expect(trigger).toBeFocused();
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(checkbox).toBeChecked();
+      await expect(page.locator("[data-cookie-consent]")).toHaveCount(0);
+    });
+  }
+}

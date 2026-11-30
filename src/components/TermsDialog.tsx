@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { COMMERCIAL_TERMS } from "@/data/commercialTerms";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   FileText,
   Truck,
@@ -101,10 +100,10 @@ export function TermsDialog({
       </DialogTrigger>
 
       <DialogContent
-        className="max-w-3xl p-0 gap-0 overflow-hidden"
+        className="flex max-w-3xl w-[calc(100%-1rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0 sm:w-full motion-reduce:animate-none motion-reduce:transition-none"
         aria-describedby="terms-dialog-description"
       >
-        <DialogHeader className="px-6 pt-6 pb-4 border-b border-border bg-gradient-to-br from-primary/10 via-background to-accent/5">
+        <DialogHeader className="shrink-0 px-4 pt-6 pb-4 pr-10 sm:px-6 sm:pr-10 border-b border-border bg-gradient-to-br from-primary/10 via-background to-accent/5">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-semibold w-fit mb-2">
             <Shield className="h-3.5 w-3.5" />
             Transparência e Segurança
@@ -120,7 +119,12 @@ export function TermsDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[70vh]">
+        <div
+          role="region"
+          aria-label="Conteúdo dos termos"
+          tabIndex={0}
+          className="min-h-0 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-ring"
+        >
           <div className="px-6 py-6 space-y-8">
             {/* 1 */}
             <section>
@@ -346,7 +350,7 @@ export function TermsDialog({
                   onClick={() =>
                     trackEvent("whatsapp_click", { source: `terms_${source}` })
                   }
-                  className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20BD5A] text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+                  className="inline-flex items-center gap-2 bg-[#15803D] hover:bg-[#116932] text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
                 >
                   <Phone className="h-4 w-4" />
                   Tirar dúvidas no WhatsApp
@@ -354,7 +358,7 @@ export function TermsDialog({
               </div>
             </div>
           </div>
-        </ScrollArea>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -4,11 +4,10 @@ test.describe("/busca — busca interna", () => {
   test("filtra por bairro + serviço e leva a página existente", async ({ page }) => {
     await page.goto("/busca");
     await page.fill("[data-testid=busca-input]", "wifi batel");
-    await page.waitForTimeout(800);
+    await expect(page).toHaveURL(/q=wifi(?:%20|\+)batel/);
     const first = page.locator("[data-testid=busca-results] a").first();
     await expect(first).toBeVisible();
-    const href = await first.getAttribute("href");
-    expect(href).toBe("/servicos/configuracao-wifi/curitiba/batel");
+    await expect(first).toHaveAttribute("href", "/servicos/configuracao-wifi/curitiba/batel");
     await first.click();
     await expect(page.locator("h1")).toContainText("Wi-Fi");
   });
@@ -39,6 +38,7 @@ test.describe("/busca — busca interna", () => {
 
   test("estado vazio oferece caminhos acessíveis", async ({ page }) => {
     await page.goto("/busca");
+    await expect(page.getByTestId("busca-input")).toBeEnabled();
     await page.fill("[data-testid=busca-input]", "zzzzqqq");
     await expect(page.locator("[data-testid=busca-empty]")).toBeVisible();
   });

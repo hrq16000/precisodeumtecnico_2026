@@ -7,7 +7,6 @@
  * cada mount; usuários reais nunca acionam este componente.
  */
 import { useEffect } from "react";
-import { buildTriageWaUrlSynthetic, buildTriageContextSuffix, parseCityBairroFromPathname } from "@/lib/triage/engine";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 
 declare global {
@@ -32,18 +31,26 @@ function isE2E(): boolean {
 export function E2ETriageBridge() {
   useEffect(() => {
     if (!isE2E()) return;
-    window.__PDT_E2E__ = {
-      buildTriageWaUrl: ({ equipment, symptomSlug, pathname }) =>
-        buildTriageWaUrlSynthetic({
-          equipment,
-          symptomSlug,
-          pathname: pathname ?? window.location.pathname,
-          whatsappNumber: WHATSAPP_NUMBER,
-        }),
-      parseCityBairro: parseCityBairroFromPathname,
-      contextSuffix: buildTriageContextSuffix,
-    };
-    return () => { delete window.__PDT_E2E__; };
+    let active = true;
+    void import("@/lib/triage/engine")
+      .then(({ buildTriageWaUrlSynthetic, buildTriageContextSuffix, parseCityBairroFromPathname }) => {
+        if (!active) return;
+        window.__PDT_E2E__ = {
+          buildTriageWaUrl: ({ equipment, symptomSlug, pathname }) =>
+            buildTriageWaUrlSynthetic({
+              equipment,
+              symptomSlug,
+              pathname: pathname ?? window.location.pathname,
+              whatsappNumber: WHATSAPP_NUMBER,
+            }),
+          parseCityBairro: parseCityBairroFromPathname,
+          contextSuffix: buildTriageContextSuffix,
+        };
+      })
+      .catch(() => {
+        if (active) console.warn("[triage] E2E bridge unavailable");
+      });
+    return () => { active = false; delete window.__PDT_E2E__; };
   }, []);
   return null;
 }

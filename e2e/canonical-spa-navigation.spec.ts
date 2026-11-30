@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { suppressLocationPrompt } from "./utils/triage";
 
 /**
  * Rodada 25.1 · B.3.a — Canonical em navegação SPA.
@@ -22,6 +23,10 @@ async function expectSingleCanonical(page: import("@playwright/test").Page, expe
 }
 
 test.describe("Canonical SPA navigation", () => {
+  test.beforeEach(async ({ page }) => {
+    await suppressLocationPrompt(page);
+    await page.addInitScript(() => localStorage.setItem("pdt_cookie_consent_v1", "denied"));
+  });
   test("/servicos direto: 1 canonical apontando para /servicos", async ({ page }) => {
     await page.goto("/servicos");
     await expectSingleCanonical(page, `${BASE}/servicos`);
@@ -30,17 +35,23 @@ test.describe("Canonical SPA navigation", () => {
   test("SPA: home → /servicos substitui canonical", async ({ page }) => {
     await page.goto("/");
     await expectSingleCanonical(page, `${BASE}/`);
-    await page.locator('a[href="/servicos"]').first().click();
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true");
+    const started = await page.evaluate(() => performance.timeOrigin);
+    await page.locator('a[href="/servicos"]:visible').first().click();
     await page.waitForURL("**/servicos");
     await expectSingleCanonical(page, `${BASE}/servicos`);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(started);
   });
 
   test("SPA: /servicos → /sobre substitui canonical", async ({ page }) => {
     await page.goto("/servicos");
     await expectSingleCanonical(page, `${BASE}/servicos`);
-    await page.locator('a[href="/sobre"]').first().click();
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true");
+    const started = await page.evaluate(() => performance.timeOrigin);
+    await page.locator('a[href="/sobre"]:visible').first().click();
     await page.waitForURL("**/sobre");
     await expectSingleCanonical(page, `${BASE}/sobre`);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(started);
   });
 
   test("Combinação inválida de /servico-em-nacional aponta para /atendimento-nacional", async ({ page }) => {

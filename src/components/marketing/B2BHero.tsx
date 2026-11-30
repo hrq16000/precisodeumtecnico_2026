@@ -8,7 +8,6 @@
  */
 import { ArrowRight, Building2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { trackWhatsAppClick } from "@/lib/analytics";
 
 interface Props {
   kicker: string;
@@ -106,16 +105,8 @@ export function B2BHero({
                   data-service={waService}
                   aria-label="Falar no WhatsApp com a equipe empresarial"
                   data-wa-tracked="b2b_hero"
-                  onClick={() =>
-                    trackWhatsAppClick({
-                      source: waSource,
-                      service: waService,
-                      city: triage?.city,
-                      source_component: `b2b_hero_${variant}`,
-                      cta_label: "Descrever o cenário no WhatsApp",
-                    })
-                  }
-                  
+                  data-wa-component={`b2b_hero_${variant}`}
+                  data-city={triage?.city}
                   className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted ${isService ? "sm:w-auto" : ""}`}
                 >
                   <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
