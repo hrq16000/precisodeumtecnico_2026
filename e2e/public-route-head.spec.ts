@@ -35,3 +35,20 @@ test("home, hubs, obrigado e 404: head no HTML cru, sem JavaScript", async ({ re
     }
   }
 });
+
+test("fontes locais críticas são descobertas no head SSR sem duplicidade", async ({ request }) => {
+  for (const path of ["/", "/assistencia-tecnica", "/servicos/reparo-smart-tv-curitiba"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+    const links = [...head.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]);
+    for (const font of ["/fonts/inter-latin.woff2", "/fonts/plus-jakarta-sans-latin.woff2"]) {
+      const preloads = links.filter(link => link.includes('rel="preload"') && link.includes(`href="${font}"`));
+      expect(preloads, path + font).toHaveLength(1);
+      expect(preloads[0]).toContain('as="font"');
+      expect(preloads[0]).toContain('type="font/woff2"');
+      expect(preloads[0]).toMatch(/\bcrossorigin="anonymous"/i);
+    }
+  }
+});
