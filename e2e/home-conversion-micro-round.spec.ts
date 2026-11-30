@@ -58,6 +58,15 @@ for (const viewport of VIEWPORTS) {
     await expect(benefits).toContainText("Maior Rede do Brasil");
     await expect(benefits).toContainText("Rede de prestadores parceiros para atendimento em Curitiba, região metropolitana e nacional");
     await expect(benefits).toContainText("O.S. rastreável");
+    if (viewport.width === 390) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      const heroCta = await page.locator("[data-cinema-cta]").boundingBox();
+      expect(heroCta).not.toBeNull();
+      expect(heroCta!.y).toBeGreaterThanOrEqual(0);
+      expect(heroCta!.y + heroCta!.height).toBeLessThanOrEqual(viewport.height);
+    }
+
     const orderStatusLink = benefits.locator('a[href="/consultar-os"]');
     await expect(orderStatusLink).toBeVisible();
     await orderStatusLink.focus();
@@ -71,12 +80,6 @@ for (const viewport of VIEWPORTS) {
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(viewport.width + 2);
-
-    if (viewport.width === 390) {
-      const heroCta = await page.locator("[data-cinema-cta]").boundingBox();
-      expect(heroCta).not.toBeNull();
-      expect(heroCta!.y + heroCta!.height).toBeLessThan(viewport.height);
-    }
 
     if (viewport.width === 1440) {
       const serviceCards = page.locator("#servicos [data-cinema-service]");
