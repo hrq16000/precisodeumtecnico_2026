@@ -90,6 +90,13 @@ jobs:
           echo "::error::O preview Nitro não respondeu na porta 4173."
           exit 1
 
+      # Diagnostic only; the unchanged Lighthouse assertions remain the release gate.
+      - name: Profile mobile LCP element on two routes
+        continue-on-error: true
+        run: bun scripts/profile-mobile-lcp.ts
+        env:
+          PROFILE_BASE_URL: http://localhost:4173
+
       - name: Verify preview Brotli compression
         run: |
           set -euo pipefail
