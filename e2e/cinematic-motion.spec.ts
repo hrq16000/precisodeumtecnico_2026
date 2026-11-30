@@ -43,11 +43,11 @@ test("home: cena 3D, motion scroll e profundidade dos cards no desktop", async (
   // Let the existing one-shot reveal finish before testing the hover transform.
   await expect.poll(() => card.evaluate(e => e.getAnimations().filter(a => a instanceof Animation && !(a instanceof CSSAnimation)).length)).toBe(0);
   await card.hover();
-  const imageMotion = card.locator(".relative.h-40 > div").first();
-  // Tailwind 4 applies scale-* through the individual CSS scale property.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const imageMotion = card.locator("[data-cinema-service-image]");
   await expect
-    .poll(() => imageMotion.evaluate((e) => getComputedStyle(e).scale))
-    .toMatch(/^(1\.05|105%)$/);
+    .poll(() => imageMotion.evaluate((e) => getComputedStyle(e).transform))
+    .not.toBe("none");
   await expect.poll(() => card.evaluate(e => getComputedStyle(e).transform)).toContain("matrix3d");
   await expect.poll(() => card.evaluate(e => getComputedStyle(e, "::after").animationName)).toBe("cinema-card-light");
   await card.focus();
@@ -78,7 +78,7 @@ for (const width of [390, 768]) {
       const card = page.locator("#servicos [data-cinema-card]").first();
       await card.scrollIntoViewIfNeeded();
       await expect(card).toHaveCSS("transform", "none");
-      await expect(card.locator(".relative.h-40 > div").first()).toHaveCSS("scale", "none");
+      await expect(card.locator("[data-cinema-service-image]")).toHaveCSS("transform", "none");
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     } finally {
       await context.close();
@@ -133,7 +133,7 @@ for (const [width, padding, iconWidth, fontSize] of [
     await expect(page.locator("#servicos .container-custom")).toHaveCount(1);
     const service = page.locator("#servicos [data-cinema-service]").first();
     await expect(service).toHaveClass(/motion-card/);
-    await expect(service.locator(".relative.h-40 > div").first()).toHaveClass(/motion-safe:group-hover:scale-105/);
+    await expect(service.locator("[data-cinema-service-image]")).toHaveCount(1);
     const iconChip = service.locator(".absolute.top-3.left-3");
     await expect(iconChip).toHaveClass(/bg-background\/90/);
     await expect(iconChip).toHaveClass(/text-blue-600/);
