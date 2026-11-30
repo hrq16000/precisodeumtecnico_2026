@@ -80,9 +80,11 @@ export function SmartLocationPrompt() {
 
     window.addEventListener("home-location:open", openFromHome);
     document.body.setAttribute("data-location-prompt-ready", "true");
+    window.dispatchEvent(new Event("home-location:ready"));
     return () => {
       window.removeEventListener("home-location:open", openFromHome);
       document.body.removeAttribute("data-location-prompt-ready");
+      window.dispatchEvent(new Event("home-location:ready"));
     };
   }, [region.city, region.region, region.source]);
 
