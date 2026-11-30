@@ -117,3 +117,12 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 
 ### Próximo passo
 Obter o erro completo em **Detalhes** do último build malsucedido no editor Lovable original; corrigir a causa por micro-rodada Git; aguardar preview atualizado; confirmar o SHA; publicar no Lovable e executar smoke no domínio.
+
+## Micro-rodada de triagem — 30/11/2026
+
+- Baseline main: `d4d4b281de066322c0bd52fb2d426aa252b88d1c`.
+- CI run `46490731920` apresentou falhas intermitentes de abertura do diálogo em três cenários E2E do shard 4. A execução anterior `46488362224` passou os mesmos cenários com o mesmo blob de `GlobalTriageLauncher.tsx`.
+- Branch corretiva: `fix/triage-launcher-direct-open-20261130`, commit `86b5646bb6d2379cdb80074d63b4539a6452dbc6`.
+- Caminho delegado passa a chamar `openFresh` diretamente; eventos externos continuam usando `triage:open`. A alteração aguarda PR/CI e não foi integrada à main.
+- Lovable continua recebendo pushes, mas o histórico observado mostra **Build malsucedido** e **A prévia está desatualizada**. Sem detalhes do erro, sem SHA publicado confirmado e sem deploy nesta rodada.
+- Fila de 37 mensagens permanece pausada e intocada. Não usar Vercel/Neon.
