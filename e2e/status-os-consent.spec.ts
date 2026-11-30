@@ -50,7 +50,9 @@ for (const vp of VIEWPORTS) {
       await page.fill("#os-input", protocol);
       await page.getByRole("button", { name: /consultar/i }).click();
       await expect(page.locator("[data-os-result]")).toContainText("Serviço concluído QA");
-      const reviewLink = page.getByRole("link", { name: "Reenviar link de avaliação" });
+      const reviewLink = page.getByRole("link", {
+  name: "Reenviar link de avaliação",
+});
       await expect(reviewLink).toBeVisible();
       const reviewHref = await reviewLink.getAttribute("href");
       const reviewUrl = new URL(reviewHref!);
