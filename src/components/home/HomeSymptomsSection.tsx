@@ -5,10 +5,15 @@
  * ("como podemos atender"). Usa exclusivamente rotas já existentes e
  * canônicas — nenhuma URL nova é criada aqui.
  */
-import { Link, useLocation, useNavigate } from "@/lib/router-compat";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, Activity } from "lucide-react";
 import { trackCtaClick } from "@/lib/analytics";
-import { isTriageEnabled } from "@/lib/triageFlag";
+import {
+  applyContextToDraft,
+  resolveDeepLinkContext,
+  saveDeepLinkContext,
+} from "@/lib/triage/deepLinkContext";
+import { isTriageEnabled, openTriage } from "@/lib/triageFlag";
 
 interface SymptomEntry {
   label: string;
@@ -63,16 +68,20 @@ export const HOME_SYMPTOMS: SymptomEntry[] = [
 ];
 
 export function HomeSymptomsSection() {
-  const navigate = useNavigate();
-  const location = useLocation();
-
   return (
-    <section className="section-padding" aria-labelledby="home-sintomas" data-home-symptoms>
+    <section
+      className="section-padding"
+      aria-labelledby="home-sintomas"
+      data-home-symptoms
+    >
       <div className="container-custom max-w-5xl">
         <p className="text-sm font-semibold uppercase tracking-wide text-primary mb-2">
           Comece pelo que está acontecendo
         </p>
-        <h2 id="home-sintomas" className="font-display text-2xl md:text-3xl font-bold mb-6">
+        <h2
+          id="home-sintomas"
+          className="font-display text-2xl md:text-3xl font-bold mb-6"
+        >
           Qual problema você está enfrentando?
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -101,10 +110,15 @@ export function HomeSymptomsSection() {
                     destination: s.to,
                   });
 
-                  // Reaproveita o deep-link canônico do SmartSearchWidget.
-                  // UTMs e localidade explícita da URL são preservados.
+                  // Resolve e valida o contexto sem mudar a rota de origem.
+                  // UTMs e localidade explícita são preservadas; aliases de
+                  // serviço antigos não podem sobrepor a seleção deste card.
                   const params = new URLSearchParams(window.location.search);
                   params.set("equipamento", s.equipment);
+                  params.delete("equipment");
+                  params.delete("categoria");
+                  params.delete("servico");
+                  params.delete("service");
                   if (s.symptom) {
                     params.set("sintoma", s.symptom);
                     params.delete("symptom");
@@ -112,21 +126,40 @@ export function HomeSymptomsSection() {
                     params.delete("sintoma");
                     params.delete("symptom");
                   }
-                  if (!params.has("utm_source")) params.set("utm_source", "home-symptoms");
+                  if (!params.get("utm_source")) {
+                    params.set("utm_source", "home-symptoms");
+                  }
 
-                  navigate(`${location.pathname}?${params.toString()}#triagem`);
+                  const context = resolveDeepLinkContext({
+                    params,
+                    pathname: window.location.pathname,
+                  });
+                  saveDeepLinkContext(context);
+                  applyContextToDraft(context);
+                  openTriage({
+                    source: "home-symptoms",
+                    category: context.equipment,
+                    symptomSlug: context.symptom,
+                    city: context.city,
+                    neighborhood: context.neighborhood,
+                  });
                 }}
                 data-cinema-symptom-card
                 className="group flex h-full min-h-11 items-start gap-3 rounded-2xl border-l-4 border-l-primary border border-border bg-card p-4 sm:p-5 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <span data-cinema-symptom-icon className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span
+                  data-cinema-symptom-icon
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                >
                   <Activity className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold text-card-foreground group-hover:text-primary">
                     {s.label}
                   </span>
-                  <span className="mt-1 block text-sm text-muted-foreground">{s.hint}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">
+                    {s.hint}
+                  </span>
                 </span>
                 <ArrowRight
                   data-cinema-symptom-arrow
