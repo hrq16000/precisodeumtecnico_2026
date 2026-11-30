@@ -171,8 +171,22 @@ export function GlobalTriageLauncher() {
     };
   }, [enabled, openFresh]);
 
-  // Fecha o modal ao navegar entre rotas.
-  useEffect(() => { changeOpen(false); }, [location.pathname, changeOpen]);
+  // Fecha o modal apenas quando a URL realmente muda.
+  // O router pode concluir a hidratação da localização depois dos efeitos
+  // iniciais; comparar com window.location evita fechar uma abertura válida
+  // por uma atualização tardia do pathname durante o primeiro mount.
+  const lastWindowPathname = useRef(
+    typeof window !== "undefined" ? window.location.pathname : location.pathname,
+  );
+  useEffect(() => {
+    const currentPathname = typeof window !== "undefined"
+      ? window.location.pathname
+      : location.pathname;
+    if (lastWindowPathname.current !== currentPathname) {
+      lastWindowPathname.current = currentPathname;
+      changeOpen(false);
+    }
+  }, [location.pathname, changeOpen]);
 
   // Deep-link de agendamento: qualquer URL com #agendamento / #triagem /
   // #triage abre a triagem direto (usado nos links de agendamento do Google
