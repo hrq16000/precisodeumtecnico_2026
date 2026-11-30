@@ -107,3 +107,15 @@ test("revogação durante consulta impede reaparecimento do resultado", async ({
   await expect(page.getByTestId("os-local-record")).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("pdt_os_lookup_consent_v1"))).toBe("denied");
 });
+
+test.describe("status-os SSR sem JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("mantém conteúdo visível, mas não habilita consulta antes da hidratação", async ({ page }) => {
+    await page.goto("/status-os", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Status da Ordem de Serviço" })).toBeVisible();
+    await expect(page.locator("#os-input")).toBeDisabled();
+    await expect(page.locator("#os-consent")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Consultar", exact: true })).toBeDisabled();
+  });
+});
