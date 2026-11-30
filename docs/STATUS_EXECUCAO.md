@@ -865,3 +865,26 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Qualquer alteração de preços, claims, rotas ou SEO não autorizada.
 
 **Próximo checkpoint:** aguardar CI da PR desta rodada; corrigir somente falhas reais sem relaxar gates; integrar após aprovação; depois confirmar SHA/preview/publicação no Lovable original.
+
+
+## MICRO-RODADA 2 — correções após CI inicial | 30/11/2026
+
+**Base:** PR #23, branch `feat/home-conversion-micro-round-2-20261130`; HEAD `fc5933503202b668b4efd3123b29da47fd14d599`.
+
+### Diagnóstico e correções aplicadas
+- CI inicial `46494843773`: o gate novo `bun run lint` executou `eslint .` e reprovou por milhares de erros Prettier em arquivos preexistentes do repositório, não apenas nos arquivos desta rodada. O gate global foi removido da PR; nenhum gate que já existia na main foi relaxado. `check:prices` e `check:layout` permanecem.
+- E2E shard 4: seis testes dos cards da Home encontraram `pdt_triage_deeplink_v1` nulo porque a navegação via hash abriu o launcher sem persistir o contexto de forma confiável. A Home agora resolve/valida o contexto por import lazy, persiste no sessionStorage e no draft, e chama o contrato público `openTriage`/`triage:open`; não muda a rota de origem. Se o módulo falhar, mantém a navegação canônica do card.
+- Cards sem sintoma removem aliases `servico` e `service` para impedir que um filtro antigo pré-selecione sintoma incompatível. E2E atualizado para reproduzir essa colisão.
+- Relatório de funil: taxa de conversão agora é `null`/`n/d` quando não há views, em vez de mostrar 0% indevidamente. O breakdown aceita `source` e fallback para `surface` quando o evento não traz `source`.
+
+### Homologação paralela
+- PR #24 fechada sem merge após CI `46496254896`: Verify, shards 1–3, Lighthouse, Security e Performance PASS; shard 4 falhou em 16 testes que esperam o evento público `triage:open`. A abordagem de chamada direta a `openFresh()` foi encerrada como reprovada, branch preservada.
+- PR #23 recebeu novo run CI `46499448362` no HEAD `fc593350`; estava QUEUED na última consulta. Não integrar até todos os gates obrigatórios concluírem.
+
+### Riscos/pendências não escondidos
+- A fusão do contexto com um draft já preenchido ainda prioriza respostas anteriores; decidir explicitamente se a escolha de um card da Home deve reiniciar equipamento/sintoma ou preservar o draft em andamento. Não limpar o draft automaticamente sem decisão de produto.
+- O agrupamento de superfície usa `source ?? surface`; algumas chamadas existentes ainda podem enviar `source` diferente do `data-wa-source` do elemento. Fazer inventário e alinhar os emissores reais antes de afirmar que o relatório é uma reprodução perfeita do atributo DOM.
+- Link de avaliação está implementado em `/status-os`, mas o envio ativo de pedido pela empresa via WhatsApp continua sem handler/sender de conclusão de O.S. no repositório.
+- Preview/publicação Lovable permanece bloqueado por build malsucedido e prévia desatualizada; fila antiga de 37 mensagens pausada e intocada. Nenhum deploy foi iniciado; não usar Vercel/Neon.
+
+**Próximo checkpoint:** observar CI `46499448362`; corrigir apenas falhas específicas introduzidas pela PR #23. Se falhas forem comprovadamente preexistentes, comparar com a CI da main e documentar sem mascarar. Depois homologar preview Lovable no projeto original e confirmar SHA antes de publicar.
