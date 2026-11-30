@@ -411,10 +411,9 @@ async function auditRobots(): Promise<RobotsAudit> {
 
 export default function Diagnostics() {
   const [schemas, setSchemas] = useState<SchemaEntry[]>([]);
-  const [target, setTarget] = useState<string>(() => {
-    const p = new URLSearchParams(window.location.search).get("path");
-    return p ?? "/";
-  });
+  // SSR and initial hydration must use the same value. The existing mount
+  // effect reads the requested path in the browser and starts the audit.
+  const [target, setTarget] = useState<string>("/");
   const [loadedFor, setLoadedFor] = useState<string>("/diagnostics");
   const [meta, setMeta] = useState<Record<string, string | null>>({});
   const [audit, setAudit] = useState<AuditCheck[]>([]);

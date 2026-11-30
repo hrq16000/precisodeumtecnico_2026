@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { suppressLocationPrompt } from "./utils/triage";
 
 /**
  * Botão do portal com `data-triage-source` (não-âncora)
@@ -35,6 +36,36 @@ test.describe("Portal button (data-triage-source) abre o wizard sem reload", () 
     await expect(page.getByRole("heading", { name: /Qual é o equipamento/i })).toBeVisible();
     expect(reloaded, "não deve navegar/recarregar").toBe(false);
     expect(page.url()).toBe(initialUrl);
+  });
+
+  test("primeiro clique SSR antes do JavaScript abre um único wizard", async ({ page, baseURL }) => {
+    await stubTriageStorage(page);
+    await suppressLocationPrompt(page);
+    const origin = new URL(baseURL!).origin;
+    let release!: () => void;
+    const scriptsReady = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/*", async (route) => {
+      const req = route.request();
+      if (req.resourceType() === "script" && new URL(req.url()).origin === origin) {
+        await scriptsReady;
+      }
+      await route.continue();
+    });
+    const path = "/servicos/troca-de-tela-tv-curitiba?triage=1";
+    try {
+      await page.goto(path, { waitUntil: "commit" });
+      const trigger = page.locator('button[data-triage-source="servicos_troca_tela_tv_curitiba"]').first();
+      await expect(trigger).toBeVisible();
+      await trigger.click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(page.getByRole("dialog")).toHaveCount(1, { timeout: 15_000 });
+    await expect(page).toHaveURL(new URL(path, baseURL).href);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
   test("VOLTAR não faz o wizard avançar sozinho", async ({ page }) => {

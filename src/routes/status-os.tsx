@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import StatusOrdemServico from "@/pages/StatusOrdemServico";
+import { buildSocialImageMeta } from "@/lib/seo/ogImage";
 
 export const Route = createFileRoute("/status-os")({
   head: () => ({
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/status-os")({
       { property: "og:title", content: "Status da Ordem de Serviço | Preciso de Um Técnico" },
       { property: "og:description", content: "Acompanhe etapas, prazos e observações da sua Ordem de Serviço com privacidade." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      ...buildSocialImageMeta("/status-os", "Status da Ordem de Serviço | Preciso de Um Técnico"),
     ],
   }),
   component: StatusOrdemServico,

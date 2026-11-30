@@ -43,10 +43,24 @@ function nonEmptyString(v: unknown): v is string {
 for (const svc of SERVICES) {
   for (const b of BAIRROS_PINHAIS) {
     test(`bairro Pinhais: ${svc.key} × ${b.slug}`, async ({ page }) => {
-      const res = await page.goto(`/servicos/${svc.key}/pinhais/${b.slug}`, {
+      const res = await page.goto(`/servicos/${svc.key}/pinhais/${b.slug}?e2e=1`, {
         waitUntil: "domcontentloaded",
       });
       expect(res?.status(), "http status").toBe(200);
+      // Parse the actual document response, not the hydrated DOM: crawlers
+      // must receive these three route-specific schemas with JS disabled.
+      const html = await res!.text();
+      const ssrSchemas = await page.evaluate((source) => {
+        const document = new DOMParser().parseFromString(source, "text/html");
+        return Array.from(document.querySelectorAll('script[type="application/ld+json"][data-bairro-schema]'))
+          .map((node) => JSON.parse(node.textContent ?? ""));
+      }, html);
+      expect(ssrSchemas.map((schema) => schema["@type"]).sort()).toEqual(["BreadcrumbList", "FAQPage", "Service"]);
+      const ssrService = ssrSchemas.find((schema) => schema["@type"] === "Service");
+      expect(ssrService?.areaServed?.name).toContain(b.nome);
+      expect(ssrService?.areaServed?.name).toContain("Pinhais");
+      expect(ssrService?.serviceType).toContain(svc.label);
+      expect(ssrService?.url).toBe(`https://precisodeumtecnico.com/servicos/${svc.key}/pinhais/${b.slug}`);
 
       // ---- H1 ----
       const h1 = await page.locator("h1").first().textContent();
@@ -73,6 +87,13 @@ for (const svc of SERVICES) {
       expect(attrs.source, "data-triage-source").toBeTruthy();
 
       // ---- JSON-LD estrito ----
+      // O bridge existente sinaliza o mount; não basta contar markup pré-hidratação.
+      await page.waitForFunction(() => Boolean(window.__PDT_E2E__));
+      // O React mantém exatamente os mesmos três blocos após hidratação.
+      const routeSchemas = page.locator('script[type="application/ld+json"][data-bairro-schema]');
+      await expect(routeSchemas).toHaveCount(3);
+      expect(await routeSchemas.evaluateAll((nodes) => nodes.map((node) => JSON.parse(node.textContent ?? ""))))
+        .toEqual(ssrSchemas);
       const blocks = await getJsonLdBlocks(page);
       const service = findByType<Record<string, unknown>>(blocks, "Service");
       const breadcrumb = findByType<Record<string, unknown>>(blocks, "BreadcrumbList");

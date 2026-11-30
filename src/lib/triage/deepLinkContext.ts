@@ -14,8 +14,9 @@
  */
 
 import { EQUIPMENTS, type EquipmentId } from "@/data/triage/config";
+import { getCidadeRegiao } from "@/data/cidadesRegiao";
 import { getQuestionsForEquipment } from "@/data/triage/questions";
-import { makeInitialStateV2 } from "@/lib/triage/engine";
+import { makeInitialStateV2, type TriageStateV2 } from "@/lib/triage/engine";
 import { mergeTriageDraft, readTriageDraft, saveTriageDraft } from "@/lib/triage/draft";
 
 export const TRIAGE_DEEPLINK_KEY = "pdt_triage_deeplink_v1";
@@ -99,6 +100,53 @@ export function resolveSymptom(
     (o) => o.value.toLowerCase() === wanted || normalizeSlug(o.label) === normalizeSlug(wanted),
   );
   return match ? { symptom: match.value, symptomLabel: match.label } : {};
+}
+
+/** Converte apenas categorias/sintomas inequívocos do CTA para o catálogo V2. */
+export function resolveCtaContext(input: {
+  category?: string;
+  symptomSlug?: string;
+  city?: string;
+  neighborhood?: string;
+}): TriageDeepLinkContext {
+  const legacy: Record<string, EquipmentId> = {
+    pc: "pc_notebook", notebook: "pc_notebook", celular: "celular_tablet",
+    console: "videogame", som: "som_audio",
+  };
+  const raw = input.category ?? "";
+  const equipment = isEquipmentId(raw) ? raw :
+    Object.prototype.hasOwnProperty.call(legacy, raw) ? legacy[raw] : undefined;
+  const symptom = input.symptomSlug === "tv-tela-quebrada" && equipment === "tv"
+    ? "screen_broken" : input.symptomSlug;
+  const city = input.city?.trim();
+  return {
+    equipment,
+    ...resolveSymptom(equipment, symptom),
+    city: city ? getCidadeRegiao(city)?.nome ?? city : undefined,
+    neighborhood: input.neighborhood?.trim() || undefined,
+  };
+}
+
+/** Preenche apenas lacunas; a escolha anterior do visitante tem precedência. */
+export function mergeTriageContext(
+  state: TriageStateV2,
+  context: TriageDeepLinkContext,
+): TriageStateV2 {
+  const equipment = state.equipment ?? context.equipment;
+  const symptom = !state.symptom && !state.symptomCustom && equipment === context.equipment
+    ? resolveSymptom(equipment, context.symptom) : {};
+  const cityConflict = Boolean(state.contact.city && context.city &&
+    normalizeSlug(state.contact.city) !== normalizeSlug(context.city));
+  return {
+    ...state,
+    equipment,
+    ...symptom,
+    contact: {
+      ...state.contact,
+      city: state.contact.city || context.city || state.contact.city,
+      neighborhood: state.contact.neighborhood || (!cityConflict ? context.neighborhood : undefined) || "",
+    },
+  };
 }
 
 /**

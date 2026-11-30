@@ -32,12 +32,15 @@ import {
 import { persistTriageEvent } from "@/lib/triageEventBuffer";
 import { readTriageDraft, saveTriageDraft, clearTriageDraft, mergeTriageDraft } from "@/lib/triage/draft";
 
+import { mergeTriageContext, type TriageDeepLinkContext } from "@/lib/triage/deepLinkContext";
+
 import { trackWhatsAppClick } from "@/lib/analytics";
 import { logWaEvent } from "@/lib/waAudit";
 import { captureTriageQualification } from "@/lib/sentry";
 
 interface Props {
   source?: string;
+  initialContext?: TriageDeepLinkContext;
   onClose?: () => void;
 }
 
@@ -55,9 +58,9 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function TriageWizardV2({ source = "triagem", onClose }: Props) {
+export function TriageWizardV2({ source = "triagem", initialContext, onClose }: Props) {
   const [state, rawDispatch] = useReducer(reducerV2, undefined, () =>
-    mergeTriageDraft(makeInitialStateV2(), readTriageDraft()),
+    mergeTriageContext(mergeTriageDraft(makeInitialStateV2(), readTriageDraft()), initialContext ?? {}),
   );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -152,11 +155,12 @@ export function TriageWizardV2({ source = "triagem", onClose }: Props) {
     if (!nb && !ct) return;
     if (state.contact.neighborhood.trim() && (state.contact.city ?? "").trim()) return;
     geoAppliedRef.current = true;
-    if (nb && !state.contact.neighborhood.trim()) {
-      rawDispatch({ type: "SET_CONTACT", field: "neighborhood", value: nb });
+    const merged = mergeTriageContext(state, { city: ct, neighborhood: nb });
+    if (merged.contact.neighborhood !== state.contact.neighborhood) {
+      rawDispatch({ type: "SET_CONTACT", field: "neighborhood", value: merged.contact.neighborhood });
     }
-    if (ct && !(state.contact.city ?? "").trim()) {
-      rawDispatch({ type: "SET_CONTACT", field: "city", value: ct });
+    if (merged.contact.city !== state.contact.city && merged.contact.city) {
+      rawDispatch({ type: "SET_CONTACT", field: "city", value: merged.contact.city });
     }
     pushLocalAnalyticsEvent({
       event: "triage_geo_prefill",

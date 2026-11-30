@@ -1,4 +1,5 @@
 import { resolveOgImage } from "@/lib/seo/ogImage";
+import { serializeJsonLd } from "@/lib/seo/serializeJsonLd";
 import { Helmet } from "@/lib/helmet-compat";
 import { Link, useParams, Navigate } from "@/lib/router-compat";
 import { ArrowRight, MapPin, ShieldCheck, Clock, HelpCircle, ChevronRight } from "lucide-react";
@@ -122,10 +123,18 @@ export default function ServicoBairroCuritiba({ service }: Props) {
         <meta property="og:description" content={clampDescription(description)} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonical} />
-        <script type="application/ld+json">{JSON.stringify(breadcrumb)}</script>
-        <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
+
+      {/* JSON-LD não executável, emitido pelo SSR e mantido pelo React.
+          O Helmet legado não serializa estes scripts no HTML inicial. */}
+      {[breadcrumb, serviceSchema, faqSchema].map((schema) => (
+        <script
+          key={schema["@type"]}
+          type="application/ld+json"
+          data-bairro-schema={schema["@type"]}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+        />
+      ))}
 
       {/* Breadcrumb */}
       <nav aria-label="Trilha de navegação" className="container-custom max-w-5xl pt-6 text-sm text-muted-foreground">

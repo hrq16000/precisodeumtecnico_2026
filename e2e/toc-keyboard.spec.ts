@@ -77,3 +77,42 @@ for (const vp of VIEWPORTS) {
     });
   }
 }
+
+/** Native fragment navigation must work while the JS bundle is still loading. */
+test.describe("Sumário — fallback sem JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  const fallbackPages = [
+    "/guias/organizacao-de-ti-para-pequenos-escritorios",
+    "/conserto-de-notebook-curitiba",
+  ];
+  for (const vp of VIEWPORTS) {
+    for (const path of fallbackPages) {
+      test(`${vp.name} ${path}: Enter focaliza âncora no HTML inicial`, async ({ page }) => {
+        await page.setViewportSize(vp.size);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+        expect(response?.status()).toBe(200);
+        const toc = page.locator("[data-page-toc]").first();
+        const summary = toc.locator("summary:visible").first();
+        if (await summary.count()) {
+          await summary.focus();
+          await page.keyboard.press("Enter");
+        }
+        const link = toc.locator("a:visible").first();
+        await expect(link).toBeVisible();
+        const href = await link.getAttribute("href");
+        expect(href).toMatch(/^#/);
+        const id = href!.slice(1);
+        const target = page.locator(`[id="${id}"]`);
+        await expect(target).toHaveAttribute("tabindex", "-1");
+        expect(await target.getAttribute("data-toc-anchor")).not.toBeNull();
+        await link.focus();
+        await page.keyboard.press("Enter");
+        await expect(target).toBeFocused();
+        expect(new URL(page.url()).hash).toBe(href);
+        const margin = await target.evaluate((el) => parseFloat(getComputedStyle(el).scrollMarginTop));
+        expect(margin).toBeGreaterThanOrEqual(64);
+      });
+    }
+  }
+});
