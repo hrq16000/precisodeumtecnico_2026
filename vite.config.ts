@@ -6,6 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
+import { bundleBreakdown } from "./scripts/vite-bundle-breakdown";
 
 export default defineConfig({
   tanstackStart: {
@@ -14,7 +15,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [mcpPlugin()],
+    plugins: [mcpPlugin(), bundleBreakdown()],
     build: {
       chunkSizeWarningLimit: 1200,
       // Sem manualChunks: split manual anterior causava erros de ordem de chunks;
