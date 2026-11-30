@@ -80,7 +80,7 @@ test.describe("Termos comerciais — alinhamento global", () => {
       const services = page.locator("#servicos");
       await expect(services.locator(".container-custom")).toHaveCount(1);
       const iconChip = services.locator("[data-cinema-service]").first().locator(".absolute.top-3.left-3");
-      await expect(iconChip).toHaveClass(/bg-background\\/90/);
+      await expect(iconChip).toHaveClass(/bg-background\/90/);
       await expect(iconChip).toHaveClass(/text-blue-600/);
     }
   });
