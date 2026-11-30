@@ -110,3 +110,40 @@ Preservar rotas, SEO, dados, privacidade, consentimento, preços, triagem, formu
 - Vercel proibido; não usar Vercel para build, preview, publicação, DNS ou gates.
 - Lovable Cloud existente preservado; sem Supabase dedicado, Neon ou migração de banco.
 - Sem fila/Max Mode ou consumo de créditos de geração presumido.
+
+## 9. Referências complementares — Emil Kowalski e Reanimate
+
+**Decisão permanente do proprietário:** o portal inteiro deve transmitir uma experiência viva, dinâmica, responsiva e interativa — em 100% das superfícies aplicáveis, sem transformar cada elemento em animação permanente. Movimento é uma camada progressiva de resposta à intenção real: conteúdo, feedback, navegação e estados, preservando a identidade do Preciso de um Técnico. Não sacrificar rapidez, estabilidade, SEO ou acessibilidade. Em busca, triagem, OS, consentimento, autenticação e administração, preferir feedback curto e funcional; não obrigar movimento decorativo.
+
+### 9.1 Engenharia de interação (Emil Kowalski)
+
+- Fonte: [emilkowalski/skills](https://github.com/emilkowalski/skills), módulo [emil-design-eng](https://github.com/emilkowalski/skills/blob/main/skills/emil-design-eng/SKILL.md). Reutilizar a análise histórica já realizada na [PR #5](https://github.com/hrq16000/precisodeumtecnico_2026/pull/5), preservada em [docs/skills/EMIL_DESIGN_ENGINEERING.md](skills/EMIL_DESIGN_ENGINEERING.md). O estado histórico desse documento não é o estado atual de release.
+- Adotar decisão por propósito e frequência; interação frequente é rápida ou imediata. Usar duração curta, easing de saída para entradas, transições interrompíveis, feedback tátil/visual, origem correta dos popovers, continuidade espacial, foco e conteúdo disponível. Preferir tokens locais, não criar outro sistema de motion.
+- Não obrigar fade-in em todos os menus, listas ou seções. Estados importantes não dependem de animação. Hover é melhoria opcional em ponteiro preciso; touch e teclado mantêm o fluxo completo. Usar CSS/WAAPI antes de adicionar biblioteca.
+- Estado: referência estudada na #5; princípios já parcialmente presentes na R7 (CSS/WAAPI, stagger com teto, reduced-motion, movimento contextual). Documento original incorporado à candidata #19 nesta micro-rodada, não instalado como plugin/CLI. Nenhuma publicação confirmada.
+
+### 9.2 Engenharia de motion por referência (Reanimate)
+
+- Fonte: [NiazMorshed2007/reanimate](https://github.com/NiazMorshed2007/reanimate), [SKILL.md](https://github.com/NiazMorshed2007/reanimate/blob/main/skills/reanimate/SKILL.md). O projeto externo propõe observar, especificar, implementar e comparar animações, inclusive sequências de scroll, gestos e efeitos 3D.
+- Adaptar somente o método à criação **autoral**: identificar superfície e trigger; registrar ordem, duração, easing, stagger, amplitudes, direção, interrupção, fallback e propriedades; implementar solução própria na stack existente; comparar o comportamento com o objetivo do brief e a versão anterior do nosso portal. Não reproduzir interface, composição, identidade, textos, imagens, fontes, shaders, ativos ou código proprietário de terceiros. Não prometer fidelidade pixel a pixel.
+- Quando uma referência visual autorizada existir, analisar somente padrões abstratos de movimento (sem copiar). Usar gravação/frames de forma pontual na superfície que precisa do refinamento, com viewport e trigger equivalentes, e documentar diferenças relevantes, não acumular artefatos pesados. Sem referência fornecida, a especificação é autoral e não se reivindica captura ou comparação realizada.
+- Estado: método documentado nesta R7.2c; CLI, scripts, ffmpeg/Chromium e as dependências do Reanimate **não foram instalados ou executados**. Não baixar binários nem ampliar o bundle de produção. Qualquer uso futuro da ferramenta de captura depende de autorização e necessidade comprovada; reusar a infraestrutura de QA existente quando viável.
+
+### 9.3 Cobertura por superfície — evolução incremental
+
+| Superfície | Movimento e interação desejados | Situação na R7 |
+| --- | --- | --- |
+| Home / landing | cena 3D CSS, tipografia, scroll, cards e CTA com feedback finito | implementado na candidata; não publicado |
+| Catálogo, localidades, serviços, conteúdo e galerias | reveal contextual, progresso de leitura, microinterações, imagens com profundidade | base global e galerias implementadas; expansão localizada por intenção |
+| Header, desktop/mobile e menus | navegação responsiva e imediata, abertura curta com foco visível, indicação de página atual | R7.2c: três listas compartilhadas refinadas, sem opacidade zero |
+| Busca, filtros e assistente | resultados vivos, sugestão/seleção contextual, estados de interação compreensíveis | evoluir componentes existentes com R2/R3; não duplicar lógica |
+| Formulários, triagem, OS e autenticação | feedback de seleção, carregando, erro e sucesso; foco estável, sem animação bloqueante | motion funcional por contexto; não alterar regras nem dados |
+| Admin | resposta a filtros, seleção e ações, transições discretas | evolução conforme R6 e permissão real |
+| Todas as superfícies | fallback estático, SSR, teclado/touch, reduced-motion, orçamento vigente | conservar; não confundir projeto vivo com movimento constante |
+
+### 9.4 Especificação focal R7.2c — menus públicos
+
+- Destino: Header (desktop Serviços/Regiões e sheet mobile); trigger: abertura do menu; técnica: CSS progressiva opt-in.
+- Animação própria: deslocamento vertical de 3 px para repouso, duração 140 ms, curva `--motion-ease-out`, escalonamento de 16 ms limitado a 80 ms; opacidade sempre disponível. Nenhum temporizador, listener, wrapper ou dependência nova. Se o item receber foco, cancelar seu movimento de entrada; reduced-motion/sem suporte permanece legível.
+- Retirar `opacity-0 animate-fade-in` das três listas: o CSS global desabilita animações em reduced-motion, logo o estado anterior podia deixar itens invisíveis. Adicionar foco visível e indicação semântica de página/local ativo nos links principais. Preservar todos os destinos, controles Radix, eventos, rotas, CTA/WhatsApp e regra comercial.
+- Esta micro-rodada não executa suite manual ou nova captura; reaproveitar a CI automática já definida, sem reruns em massa nem redução de critérios. A implementação não equivale a homologação/publicação.

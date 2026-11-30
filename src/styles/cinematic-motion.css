@@ -307,3 +307,30 @@
     [data-cinema-service]:hover:not(:focus-within) [data-cinema-arrow] { transform: translateX(3px); }
   }
 }
+
+/* R7.2c — Navigation is interactive immediately, even without motion.
+ * Menu contents can be portalled by Radix, so opt in on the rows, not on Layout.
+ * Keep high-frequency interaction short; do not hide content during a stagger.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-cinema-nav-row]:not([data-no-motion], [data-no-motion] *) {
+    animation: cinema-nav-arrival 140ms var(--motion-ease-out) backwards;
+  }
+
+  @keyframes cinema-nav-arrival {
+    from { translate: 0 3px; }
+    to { translate: 0 0; }
+  }
+
+  [data-cinema-nav-row]:focus-within {
+    animation: none;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cinema-nav-row] {
+    animation: none !important;
+    translate: none !important;
+  }
+}

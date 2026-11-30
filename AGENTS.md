@@ -83,3 +83,9 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Reutilizar CSS 3D, WAAPI, Intersection Observer e recursos existentes antes de avaliar bibliotecas. Não instalar Motion/GSAP/Three.js/Lenis automaticamente. Preservar SSR visível, reduced-motion, teclado, touch, SEO, formulários, triagem e budgets de performance.
 - Para páginas de atendimento, autenticação e admin, priorizar clareza e velocidade; não impor efeitos pesados. Validar 390/768/1440, JavaScript desabilitado, foco, movimento reduzido, navegação e Web Vitals.
 - Esta skill não autoriza Vercel, mudança de banco, nova infraestrutura, fila/Max Mode ou gasto de créditos Lovable. As regras específicas deste projeto continuam prevalecendo.
+
+## Diretriz de motion autoral — Emil + Reanimate (R7.2c)
+
+- O portal deve ser vivo, dinâmico e interativo em todas as superfícies aplicáveis, por meio de estados úteis e movimento proporcional ao contexto, sem loops gratuitos ou atraso na tarefa. Aplicar as seções 9 e 9.3 de [SKILL_CINEMATIC_MOTION_ENGINE.md](docs/SKILL_CINEMATIC_MOTION_ENGINE.md).
+- Consultar o registro existente [EMIL_DESIGN_ENGINEERING.md](docs/skills/EMIL_DESIGN_ENGINEERING.md), recuperado da #5, antes de refinar interações. Reanimate (https://github.com/NiazMorshed2007/reanimate) complementa o método de especificar timing/easing/stagger e comparar movimento autoral; não instalar CLI/binários nem copiar UI/ativos/código de terceiros. Não criar nova skill/autodependência em runtime.
+- Reutilizar os componentes canônicos e trabalhar nas superfícies ainda pendentes, conciliando #9/#19 e demais PRs. Sem testes redundantes ou reruns indiscriminados; conservar gates vigentes e exigir evidência real para declarar publicação.
