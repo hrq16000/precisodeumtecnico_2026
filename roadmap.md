@@ -210,3 +210,6 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [x] E2E distingue o diálogo “Triagem técnica” do prompt de localização e suprime o prompt antes da navegação.
 - [x] E2E de movimento amostra a altura real do Hero.
 - [ ] Novo CI verde; validar contexto pré-selecionado no wizard e persistência.
+
+
+- [x] Link da O.S. com foco visível; E2E verifica navegação por teclado e indicador de foco.

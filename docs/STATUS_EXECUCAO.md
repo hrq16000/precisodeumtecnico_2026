@@ -898,3 +898,9 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - [x] O E2E de movimento da câmera mede metade da altura real do Hero, sem limite fixo de 450px.
 - [ ] Aguardar novo CI após este commit; execução 46499448362 estava enfileirada no HEAD anterior 4f31d99.
 - [ ] Validar o wizard e os dados pré-selecionados no preview; não considerar a abertura do diálogo isoladamente como prova de persistência do contexto.
+
+
+### Acessibilidade do novo link de O.S. — 30/11/2026
+
+- [x] Link “Consultar status da O.S.” recebeu indicador explícito de foco visível por teclado.
+- [x] E2E da Home agora verifica foco no link e presença do anel de foco, além de visibilidade.

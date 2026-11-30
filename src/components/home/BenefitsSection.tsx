@@ -61,7 +61,7 @@ export function BenefitsSection() {
                     {" "}
                     <Link
                       to={benefit.linkTo}
-                      className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
+                      className="rounded-sm font-semibold text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       {benefit.linkLabel}
                     </Link>

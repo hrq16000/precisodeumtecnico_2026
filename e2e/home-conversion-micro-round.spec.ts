@@ -58,7 +58,15 @@ for (const viewport of VIEWPORTS) {
     await expect(benefits).toContainText("Maior Rede do Brasil");
     await expect(benefits).toContainText("Rede de prestadores parceiros para atendimento em Curitiba, região metropolitana e nacional");
     await expect(benefits).toContainText("O.S. rastreável");
-    await expect(benefits.locator('a[href="/consultar-os"]')).toBeVisible();
+    const orderStatusLink = benefits.locator('a[href="/consultar-os"]');
+    await expect(orderStatusLink).toBeVisible();
+    await orderStatusLink.focus();
+    await expect(orderStatusLink).toBeFocused();
+    await expect
+      .poll(() =>
+        orderStatusLink.evaluate((element) => getComputedStyle(element).boxShadow),
+      )
+      .not.toBe("none");
     await expect(benefits).not.toContainText(/Centenas de técnicos|Milhares de clientes/);
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
