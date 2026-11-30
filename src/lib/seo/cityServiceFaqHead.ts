@@ -2,8 +2,8 @@ import { citiesData } from "@/data/regions";
 import { servicesData } from "@/data/services";
 
 /**
- * O FAQ de /servico-em/:city/:service é o catálogo curado do serviço.
- * Emiti-lo no head nativo garante disponibilidade no HTML SSR sem Helmet.
+ * Emite exclusivamente FAQs fornecidas pelo catálogo ou conteúdo real da rota.
+ * O head nativo garante disponibilidade no HTML SSR sem Helmet.
  */
 export function faqPageHead(faqs: readonly { question: string; answer: string }[]) {
   if (faqs.length === 0) return {};

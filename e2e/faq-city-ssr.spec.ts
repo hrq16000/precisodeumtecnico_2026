@@ -58,3 +58,30 @@ test("CFTV Campo Largo: FAQ único no SSR, hidratação e mudança de serviço",
   await expect(page.getByTestId("faq-question")).toHaveText(cftv.mainEntity.map((q) => q.name));
   await expect.poll(() => readDomFaq(page)).toEqual([cftv]);
 });
+
+
+// A amostra rotativa de localidades pode passar sem visitar estas duas rotas.
+// A regressão exige o FAQ no head inicial, único após hidratação e com
+// perguntas/respostas idênticas ao acordeão existente — sem alterar a copy.
+for (const path of ["/regioes/colombo", "/servicos/tvs/curitiba"]) {
+  test(`${path}: FAQ no head SSR e paridade com conteúdo após hidratação`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(() => sessionStorage.setItem("user_location_prompted_v2", "1"));
+    const serverFaq = await rawFaq(page, path);
+
+    await page.goto(path, { waitUntil: "networkidle" });
+    const questions = page.getByTestId("faq-question");
+    await expect(questions).toHaveText(serverFaq.mainEntity.map((q) => q.name));
+    await expect.poll(() => readDomFaq(page)).toEqual([serverFaq]);
+
+    for (let i = 0; i < serverFaq.mainEntity.length; i++) {
+      const question = questions.nth(i);
+      await question.click();
+      await expect(question.locator("xpath=ancestor::*[@data-faq-item]").locator("[data-faq-answer]"))
+        .toHaveText(serverFaq.mainEntity[i].acceptedAnswer.text);
+    }
+
+    // Revalidar após interagir com o DOM; não permitir segunda FAQ via Helmet.
+    await expect.poll(() => readDomFaq(page)).toEqual([serverFaq]);
+  });
+}
