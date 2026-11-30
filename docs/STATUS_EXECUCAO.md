@@ -866,3 +866,25 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 2. Se todos os gates aprovarem, integrar seletivamente a correção e conciliar com PR #23 sem sobrescrever seus commits.
 3. Depois da integração, sincronizar Lovable e diagnosticar o build malsucedido a partir dos detalhes reais.
 4. Publicar somente após confirmar build/preview e integridade de produção.
+
+
+## MICRO-RODADA — localização voluntária na Home | 30/11/2026
+
+**Base:** main `d4d4b281de066322c0bd52fb2d426aa252b88d1c`; extração seletiva da antiga PR #3, sem trazer o Hero/Index antigos.
+
+- [x] `SmartLocationPrompt` não abre automaticamente na Home; o comportamento de 5 s permanece nas demais rotas elegíveis e o blocklist atual (admin/auth/diagnostics/pricing/OS) foi preservado.
+- [x] `GeoStatusChip` virou botão acessível com foco visível, área mínima de toque e rótulo “Alterar”; dispara `home-location:open`.
+- [x] `SmartLocationPrompt` escuta o evento, preenche com localização salva ou detecção aproximada e abre o diálogo; `data-location-prompt-ready` comprova que o listener está instalado.
+- [x] E2E verifica ausência do popup automático após 5,5 s, abertura voluntária pelo chip e os fluxos GPS/manual existentes com acionamento explícito.
+- [ ] Aguardar CI integral desta PR; sem merge enquanto houver gate vermelho/pendente.
+- [ ] Depois do merge, o Lovable precisa receber o SHA e gerar preview atualizado; publicação permanece condicionada ao build saudável no projeto original.
+
+**Escopo:** somente localização na Home; não altera triagem, preços, SEO, dados, banco, infra, Vercel ou fila Lovable.
+
+### Conciliação Git — PR #26 e atualização da PR #25 — 30/11/2026
+
+- PR #26 (triage launcher) foi integrada à main após Verify, E2E 4/4, Lighthouse, Security, Performance localidades e CodeRabbit aprovados.
+- Main de referência para esta conciliação: `c5d2b35bd8c886403580fd1912bc4d22bf3037b8`.
+- PR #25 está sendo atualizada como merge commit de dois pais (main + HEAD original da PR), preservando todos os commits e os arquivos da micro-rodada de localização voluntária.
+- CI da PR #25 no HEAD original `c16fbad5e4c0fe7369a8fd3f756e5c92f097a9ed`: Verify, E2E 4/4, Lighthouse, Security, Performance localidades e CodeRabbit SUCCESS. Os gates de deploy/sitemap foram SKIPPED, pois esta é validação pré-merge.
+- O novo HEAD será submetido novamente ao CI integral antes de merge. Nenhuma publicação Lovable foi iniciada.

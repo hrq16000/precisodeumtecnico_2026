@@ -175,3 +175,10 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Obter o erro completo em **Detalhes** do build Lovable e corrigir somente pelo Git. Vercel/Neon permanecem proibidos.
 
 **Estado:** R1 integrada e homologada no Git/CI; publicação do HEAD atual ainda não confirmada. Evolução visual R7 seletivamente presente na main; seguir a execução R1–R5 sem reimportar a PR #19.
+
+## MICRO-RODADA — localização voluntária na Home | 30/11/2026
+
+- [x] Extração seletiva da antiga PR #3: localização detalhada voluntária na Home, acessível pelo chip do Hero.
+- [x] Preservar auto-prompt de 5 s apenas nas rotas elegíveis fora da Home e manter blocklist de operação/OS.
+- [x] Adicionar readiness marker e E2E para abertura manual e fluxos GPS.
+- [ ] Homologar CI e integrar em main; depois confirmar sincronização/preview/publicação no Lovable.
