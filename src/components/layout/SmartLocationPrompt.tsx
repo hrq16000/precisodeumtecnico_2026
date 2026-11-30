@@ -66,6 +66,7 @@ export function SmartLocationPrompt() {
   const [form, setForm] = useState<StoredLocation>({});
   const gpsRequestIdRef = useRef(0);
   const homeOpenerRef = useRef<HTMLElement | null>(null);
+  const locationWasResetRef = useRef(false);
   const cancelPendingGps = useCallback(() => {
     gpsRequestIdRef.current += 1;
     setGpsLoading(false);
@@ -81,7 +82,8 @@ export function SmartLocationPrompt() {
       setGpsWarning(null);
       setGpsSuccess(false);
       setConfirmReset(false);
-      setForm(readStored() ?? { city: region.city, uf: region.region, source: "ip" });
+      const stored = readStored();
+      setForm(stored ?? (locationWasResetRef.current ? { source: "ip" } : { city: region.city, uf: region.region, source: "ip" }));
       setOpen(true);
       trackLocationEvent("prompt_shown", { source: region.source });
       try {
@@ -122,6 +124,7 @@ export function SmartLocationPrompt() {
   }, [pathname, region.city, region.region, region.source]);
 
   const persist = (payload: StoredLocation) => {
+    locationWasResetRef.current = false;
     try { localStorage.setItem(KEY, JSON.stringify(payload)); } catch { /* noop */ }
     try { window.dispatchEvent(new Event(LOCATION_UPDATED_EVENT)); } catch { /* noop */ }
     trackLocationEvent("location_persisted", {
@@ -233,6 +236,7 @@ export function SmartLocationPrompt() {
   };
 
   const resetLocation = () => {
+    locationWasResetRef.current = true;
     cancelPendingGps();
     try { localStorage.removeItem(KEY); } catch { /* noop */ }
     try { localStorage.removeItem(REGION_KEY); } catch { /* noop */ }
