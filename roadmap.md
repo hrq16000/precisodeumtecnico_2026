@@ -110,3 +110,15 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [x] PR #22: correção de foco já absorvida pela R1; não duplicar.
 
 **Regra:** merge Git não é publicação. A etapa Lovable só fecha após SHA confirmado, preview atualizado, publicação concluída e domínio verificado.
+
+
+## Bloqueio real de publicação Lovable — 30/11/2026
+
+- [x] Confirmar visualmente no editor que os pushes da main chegam como “Pushed from GitHub”.
+- [x] Identificar que o build Lovable falha e a prévia permanece desatualizada nos commits recebidos.
+- [ ] Obter o erro completo em **Detalhes** do último build malsucedido.
+- [ ] Corrigir a causa pelo Git, sem executar a fila antiga (37 mensagens, pausada).
+- [ ] Confirmar build e prévia atualizada no Lovable original.
+- [ ] Publicar pelo Lovable e confirmar domínio/estado publicado.
+
+**Não confundir:** CI GitHub #240 verde = homologação do código; não significa build Lovable, preview ou publicação.

@@ -91,3 +91,16 @@ Este registro substitui os estados antigos das PRs #9/#10/#19/#22 descritos acim
 2. Publicar pelo Lovable e verificar domínio.
 3. Smoke pós-publicação e documentação.
 4. Retomar a conciliação seletiva R7/#19.
+
+
+## Evidência direta do editor Lovable — 30/11/2026
+
+- A aba do projeto original `2b500118-071b-4717-8af5-0a679643d5ee` foi lida em modo somente leitura.
+- O histórico do editor lista os commits recentes como **“Pushed from GitHub”**, incluindo o commit de merge R1 `a416b59f`, o checkpoint documental `d99bd65c` e o último push `1be24d41`. Isso confirma que os eventos de push GitHub estão chegando ao projeto Lovable.
+- Para esses pushes, o editor exibe **“Build malsucedido”** e **“A prévia está desatualizada”**. Logo, a sincronização de eventos ocorre, mas o build do editor não conclui e a prévia não acompanha a main.
+- O editor mostra a fila pausada com 37 mensagens. **Não retomar, executar nem limpar a fila** nesta ordem; as mensagens antigas não fazem parte da homologação R1.
+- As chamadas do conector Lovable (`get_project`, `get_me`, `list_workspaces`, `list_edits`, `read_file`, `get_diff`, `deploy_project`) continuam retornando erro interno. A aba permite apenas leitura do conteúdo; não há ferramenta de clique/abertura dos detalhes do build.
+- Não publicar enquanto o build estiver falhando e a prévia estiver desatualizada. O CI GitHub #240 verde não substitui o build do editor Lovable.
+
+### Impedimento objetivo e próxima ação
+Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 merge and Lovable publication checkpoint” e obter o erro completo do build. Corrigir a causa pelo Git, em branch pequena, integrar na main após CI e aguardar o Lovable gerar prévia atualizada. Só então executar publicação pelo Lovable.
