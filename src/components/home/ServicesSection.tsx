@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/Reveal";
+import { Link } from "@/lib/router-compat";
 import {
   Monitor,
   Laptop,
