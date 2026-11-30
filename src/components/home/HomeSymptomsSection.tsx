@@ -8,11 +8,6 @@
 import { Link } from "@/lib/router-compat";
 import { ArrowRight, Activity } from "lucide-react";
 import { trackCtaClick } from "@/lib/analytics";
-import {
-  applyContextToDraft,
-  resolveDeepLinkContext,
-  saveDeepLinkContext,
-} from "@/lib/triage/deepLinkContext";
 import { isTriageEnabled, openTriage } from "@/lib/triageFlag";
 
 interface SymptomEntry {
@@ -89,7 +84,7 @@ export function HomeSymptomsSection() {
             <li key={s.to}>
               <Link
                 to={s.to}
-                onClick={(event) => {
+                onClick={async (event) => {
                   if (
                     event.defaultPrevented ||
                     event.button !== 0 ||
@@ -130,19 +125,29 @@ export function HomeSymptomsSection() {
                     params.set("utm_source", "home-symptoms");
                   }
 
-                  const context = resolveDeepLinkContext({
-                    params,
-                    pathname: window.location.pathname,
-                  });
-                  saveDeepLinkContext(context);
-                  applyContextToDraft(context);
-                  openTriage({
-                    source: "home-symptoms",
-                    category: context.equipment,
-                    symptomSlug: context.symptom,
-                    city: context.city,
-                    neighborhood: context.neighborhood,
-                  });
+                  try {
+                    const {
+                      applyContextToDraft,
+                      resolveDeepLinkContext,
+                      saveDeepLinkContext,
+                    } = await import("@/lib/triage/deepLinkContext");
+                    const context = resolveDeepLinkContext({
+                      params,
+                      pathname: window.location.pathname,
+                    });
+                    saveDeepLinkContext(context);
+                    applyContextToDraft(context);
+                    openTriage({
+                      source: "home-symptoms",
+                      category: context.equipment,
+                      symptomSlug: context.symptom,
+                      city: context.city,
+                      neighborhood: context.neighborhood,
+                    });
+                  } catch {
+                    // Se o módulo de contexto falhar, mantém a rota canônica.
+                    window.location.assign(s.to);
+                  }
                 }}
                 data-cinema-symptom-card
                 className="group flex h-full min-h-11 items-start gap-3 rounded-2xl border-l-4 border-l-primary border border-border bg-card p-4 sm:p-5 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
