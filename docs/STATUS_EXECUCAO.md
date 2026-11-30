@@ -888,3 +888,13 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Preview/publicação Lovable permanece bloqueado por build malsucedido e prévia desatualizada; fila antiga de 37 mensagens pausada e intocada. Nenhum deploy foi iniciado; não usar Vercel/Neon.
 
 **Próximo checkpoint:** observar CI `46499448362`; corrigir apenas falhas específicas introduzidas pela PR #23. Se falhas forem comprovadamente preexistentes, comparar com a CI da main e documentar sem mascarar. Depois homologar preview Lovable no projeto original e confirmar SHA antes de publicar.
+
+### Ajuste de robustez da triagem Home — 30/11/2026
+
+- [x] O contrato de openTriage agora usa o tipo canônico TriageOpenDetail; preserva cidade/bairro explícitos no evento e elimina incompatibilidade de tipos.
+- [x] O card “Trava com muitos programas abertos” pré-preenche somente PC/Notebook. O card não identifica inequivocamente um sintoma do catálogo e não deve forçar virus_slow.
+- [x] Os testes de triagem agora suprimem o SmartLocationPrompt e aguardam o diálogo nomeado “Triagem técnica”; o prompt “Onde você está?” não pode mais gerar falso positivo.
+- [x] O E2E da Home usa a mesma supressão do prompt para medições determinísticas.
+- [x] O E2E de movimento da câmera mede metade da altura real do Hero, sem limite fixo de 450px.
+- [ ] Aguardar novo CI após este commit; execução 46499448362 estava enfileirada no HEAD anterior 4f31d99.
+- [ ] Validar o wizard e os dados pré-selecionados no preview; não considerar a abertura do diálogo isoladamente como prova de persistência do contexto.

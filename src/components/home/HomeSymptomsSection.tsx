@@ -58,7 +58,6 @@ export const HOME_SYMPTOMS: SymptomEntry[] = [
     hint: "Memória insuficiente para a rotina de uso",
     to: "/upgrade-memoria-ram-curitiba",
     equipment: "pc_notebook",
-    symptom: "virus_slow",
   },
 ];
 

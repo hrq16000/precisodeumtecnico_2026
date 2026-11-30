@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { COMMERCIAL, PRICING } from "../src/data/pricingPolicy";
+import { suppressLocationPrompt } from "./utils/triage";
 
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
@@ -10,6 +11,7 @@ const VIEWPORTS = [
 for (const viewport of VIEWPORTS) {
   test(`jornada e faixa de preços da Home sem overflow — ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await suppressLocationPrompt(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const quickQuote = page

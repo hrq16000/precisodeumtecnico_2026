@@ -31,7 +31,7 @@ test("home: cena 3D, motion scroll e profundidade dos cards no desktop", async (
   // Sample within the hero's actual exit range, not a fixed page offset.
   const target = await hero.evaluate((e) => {
     const rect = e.getBoundingClientRect();
-    return Math.ceil(window.scrollY + rect.top + Math.min(rect.height / 2, 450));
+    return Math.ceil(window.scrollY + rect.top + rect.height / 2);
   });
   await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), target);
   await expect.poll(scrollY).toBeGreaterThanOrEqual(target - 1);

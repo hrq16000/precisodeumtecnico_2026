@@ -202,3 +202,11 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Aguardar CI `46499448362` no HEAD `fc593350`; não mergear com gate vermelho/pendente.
 - [ ] Decidir política de draft existente ao escolher novo sintoma na Home; alinhar os emissores de `source` com `data-wa-source` antes de declarar breakdown plenamente fiel.
 - [ ] Resolver build/preview/publicação Lovable no projeto original; sem Vercel/Neon e sem retomar a fila de 37 mensagens.
+
+### Triagem contextual — ajuste de tipagem e QA | 30/11/2026
+
+- [x] openTriage tipado pelo contrato TriageOpenDetail, mantendo cidade/bairro explícitos.
+- [x] Removido symptom virus_slow do card de memória insuficiente; equipamento PC/Notebook é o único dado inequívoco.
+- [x] E2E distingue o diálogo “Triagem técnica” do prompt de localização e suprime o prompt antes da navegação.
+- [x] E2E de movimento amostra a altura real do Hero.
+- [ ] Novo CI verde; validar contexto pré-selecionado no wizard e persistência.

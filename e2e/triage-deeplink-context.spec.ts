@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { suppressLocationPrompt } from "./utils/triage";
 
 /**
  * Rodada 4J — Pré-seleção de contexto no deep-link #agendamento.
@@ -7,8 +8,10 @@ import { test, expect } from "@playwright/test";
  */
 
 test("deep-link pré-seleciona equipamento/sintoma pela rota do cluster", async ({ page }) => {
+  await suppressLocationPrompt(page);
   await page.goto("/formatacao-de-computador-curitiba#agendamento");
-  await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("smart-location-dialog")).toHaveCount(0);
 
   const ctx = await page.evaluate(() =>
     JSON.parse(window.sessionStorage.getItem("pdt_triage_deeplink_v1") ?? "null"),
@@ -25,8 +28,10 @@ test("deep-link pré-seleciona equipamento/sintoma pela rota do cluster", async 
 });
 
 test("querystring define cidade/bairro e o contexto sobrevive ao reload", async ({ page }) => {
+  await suppressLocationPrompt(page);
   await page.goto("/?cidade=Curitiba&bairro=Merc%C3%AAs&servico=virus#triagem");
-  await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("smart-location-dialog")).toHaveCount(0);
 
   const ctx = await page.evaluate(() =>
     JSON.parse(window.sessionStorage.getItem("pdt_triage_deeplink_v1") ?? "null"),
@@ -44,8 +49,10 @@ test("querystring define cidade/bairro e o contexto sobrevive ao reload", async 
 });
 
 test("abertura por deep-link registra analytics com superfície própria", async ({ page }) => {
+  await suppressLocationPrompt(page);
   await page.goto("/precos#agendamento");
-  await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("smart-location-dialog")).toHaveCount(0);
 
   const events = await page.evaluate(
     () =>
@@ -64,11 +71,12 @@ const HOME_SYMPTOM_CASES = [
   { label: "Vírus ou programas indesejados", to: "/remocao-de-virus-curitiba", equipment: "pc_notebook", symptom: "virus_slow" },
   { label: "Sistema instável após atualização", to: "/formatacao-de-computador-curitiba", equipment: "pc_notebook", symptom: "windows_system" },
   { label: "Internet ou Wi-Fi instável", to: "/servicos/configuracao-wifi-curitiba", equipment: "pc_notebook", symptom: "install_config" },
-  { label: "Trava com muitos programas abertos", to: "/upgrade-memoria-ram-curitiba", equipment: "pc_notebook", symptom: "virus_slow" },
+  { label: "Trava com muitos programas abertos", to: "/upgrade-memoria-ram-curitiba", equipment: "pc_notebook" },
 ] as const;
 
 for (const item of HOME_SYMPTOM_CASES) {
   test(`card de sintoma "${item.label}" abre a triagem com contexto validado`, async ({ page }) => {
+    await suppressLocationPrompt(page);
     await page.goto(
       item.symptom
         ? "/"
@@ -78,7 +86,8 @@ for (const item of HOME_SYMPTOM_CASES) {
     await expect(trigger).toHaveAttribute("href", item.to);
     await trigger.click();
 
-    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("smart-location-dialog")).toHaveCount(0);
     const readContext = () =>
       page.evaluate(() => {
         const raw = sessionStorage.getItem("pdt_triage_deeplink_v1");
