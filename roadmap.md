@@ -57,3 +57,5 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Aprovar Lighthouse desktop/mobile e concluir CI integral.
 - [ ] Integrar PR #9 à main; depois conciliar o delta residual da PR #10 e #19.
 - [ ] Confirmar sincronização no Lovable original, revisar preview, publicar e executar smoke de produção.
+
+- [ ] Otimizar a variante da logo do cabeçalho para eliminar desperdício residual de 4,3 KB no Lighthouse sem reduzir qualidade nem relaxar budgets; depois repetir CI integral.
