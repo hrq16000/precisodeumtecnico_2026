@@ -152,3 +152,14 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Depois do fechamento da R1 em produção, retomar R2–R8 sem reconstruir as entregas existentes.
 
 **Contagem:** R1 = 1/8 com gates Git/CI homologados; 0/8 ciclos completos com publicação Lovable confirmada.
+
+
+## Correção de estado — 30/11/2026
+
+- [x] PR #19 fechada sem merge como supersedida; branch/HEAD fb47d55d preservados. Skills/motion mais atuais e o teste SPA/Home foram conciliados seletivamente na main; não reabrir branch antiga sem delta novo.
+- [x] PR #10 integrada em fd6401dd; CI #246 Verify/E2E 4/4/Lighthouse/Security/Performance PASS.
+- [ ] CI #250 no código pós-PR10: Verify PASS; E2E e Lighthouse/Security/Performance ainda em execução/fila no último checkpoint.
+- [ ] Lovable: build falha e preview desatualizado; 37 mensagens pausadas. Abrir Detalhes do último build, obter erro, corrigir pelo Git, confirmar preview/SHA e publicar.
+- [ ] R1 só encerra após publicação Lovable e smoke do domínio; R1 Git/CI já aprovada.
+
+**Contagem:** 1/8 com gates Git/CI completos; 0/8 ciclos completos com publicação confirmada.

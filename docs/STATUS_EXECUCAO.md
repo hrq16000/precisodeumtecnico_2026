@@ -765,3 +765,14 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Nenhum deploy/publicação foi executado. Não usar Vercel/Neon. A publicação só pode avançar após o erro do build ser conhecido, preview atualizado e SHA confirmado no projeto original.
 
 **Estado:** R1 homologada e integrada em Git/CI; publicação Lovable pendente. PR #10 integrada. R7 runtime não será mesclada em versão antiga; PR #19 permanece preservada até confirmação final da conciliação. R1 é 1/8 com gates Git/CI completos; 0/8 ciclos totalmente encerrados com publicação confirmada.
+
+
+## Correção de estado após encerramento da PR #19 — 30/11/2026
+
+- **PR #19:** fechada sem merge em 2026-11-30T18:59:26Z (UTC), como supersedida pela implementação atual da main. Branch feat/r7-cinematic-motion-20261129 e HEAD fb47d55d929fb6b5e6bc09370698f57b7ad29738 continuam existentes e preservados; nenhum commit apagado ou force-push.
+- Motivo: versões de Hero/SLA/CTA, Services, GlobalReveal, RouteMotion, Layout, SmartSearch, CSS e E2E na branch são anteriores à main e o merge bruto regrediria correções atuais. Skills e motor de motion já estão na main; a cobertura útil de retorno SPA/Home e o contrato Emil/Reanimate foram incorporados seletivamente em 84e9568 e 37d9063.
+- **PR #10:** integrada em fd6401dd24963ef5f567da9b697e4c0912e9d75d; CI #246 8 gates obrigatórios PASS.
+- **Main atual:** 3c8d36ca3eb34d282d0e04f552d22414386463c3 (checkpoint documental).
+- **CI #250** no commit de código fd6401dd: Verify PASS; E2E 4 shards ainda em execução no último checkpoint; Lighthouse, Security e Performance localidades aguardavam. CI #249/#251/#252 referem-se a commits anteriores/documentais; não declarar homologação do novo teste de retorno até um run final verde.
+- **Lovable:** a aba ainda mostra builds malsucedidos e preview desatualizado, fila 37 pausada e estado transitório de reversão/execução. O conector segue indisponível internamente e não permite ler o erro. Sem publicação. Próximo passo indispensável: o proprietário abrir Detalhes no último build malsucedido e compartilhar o erro completo; corrigir pelo Git, confirmar SHA/preview e publicar no projeto original.
+- **Contagem:** R1 = 1/8 com gates Git/CI da candidata integrados; 0/8 ciclos totalmente encerrados com publicação Lovable confirmada. PR #19 encerrada sem merge; seu histórico preservado.
