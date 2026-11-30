@@ -119,19 +119,33 @@ export function ServicesSection() {
             Soluções Completas em Assistência Técnica
           </h2>
           <p className="text-muted-foreground text-lg">
-            Oferecemos uma ampla gama de serviços técnicos para residências e empresas. 
+            Oferecemos uma ampla gama de serviços técnicos para residências e empresas.
             Técnicos especializados e garantia em todos os serviços.
           </p>
         </div>
 
         {/* Services Grid with Images */}
-        <Reveal stagger={45} variant="scale" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Reveal
+          stagger={45}
+          variant="scale"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
           {services.map((service) => (
             <Link
               key={service.title}
               to={service.href}
-              onClick={() => trackCtaClick({ surface: "services_section", cta_id: "service_card", label: service.title, destination: service.href, service: service.title })}
-              data-cinema-card data-cinema-service className="group motion-card bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              onClick={() =>
+                trackCtaClick({
+                  surface: "services_section",
+                  cta_id: "service_card",
+                  label: service.title,
+                  destination: service.href,
+                  service: service.title,
+                })
+              }
+              data-cinema-card
+              data-cinema-service
+              className="group motion-card bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {/* Image */}
               <div className="relative h-40 overflow-hidden bg-secondary">
@@ -143,14 +157,17 @@ export function ServicesSection() {
                     height={160}
                     loading="lazy"
                     decoding="async"
-                    data-cinema-service-image className="w-full h-full object-cover"
+                    data-cinema-service-image
+                    className="w-full h-full object-cover"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).style.display = "none";
                     }}
                   />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className={`absolute top-3 left-3 w-10 h-10 rounded-lg bg-background/90 ${service.color} flex items-center justify-center`}>
+                <div
+                  className={`absolute top-3 left-3 w-10 h-10 rounded-lg bg-background/90 ${service.color} flex items-center justify-center`}
+                >
                   <service.icon className="w-5 h-5" />
                 </div>
                 <div className="absolute bottom-3 left-3 right-3">
@@ -179,7 +196,17 @@ export function ServicesSection() {
         {/* CTA */}
         <div className="text-center mt-12">
           <Button size="lg" asChild>
-            <Link to="/servicos" onClick={() => trackCtaClick({ surface: "services_section", cta_id: "view_all_services", label: "Ver todos os serviços", destination: "/servicos" })}>
+            <Link
+              to="/servicos"
+              onClick={() =>
+                trackCtaClick({
+                  surface: "services_section",
+                  cta_id: "view_all_services",
+                  label: "Ver todos os serviços",
+                  destination: "/servicos",
+                })
+              }
+            >
               Ver todos os serviços
               <ArrowRight className="w-4 h-4 ml-2" />
             </Link>

@@ -44,7 +44,10 @@ test("home: cena 3D, motion scroll e profundidade dos cards no desktop", async (
   await expect.poll(() => card.evaluate(e => e.getAnimations().filter(a => a instanceof Animation && !(a instanceof CSSAnimation)).length)).toBe(0);
   await card.hover();
   const imageMotion = card.locator(".relative.h-40 > div").first();
-  await expect.poll(() => imageMotion.evaluate(e => getComputedStyle(e).transform)).not.toBe("none");
+  // Tailwind 4 applies scale-* through the individual CSS scale property.
+  await expect
+    .poll(() => imageMotion.evaluate((e) => getComputedStyle(e).scale))
+    .toMatch(/^(1\.05|105%)$/);
   await expect.poll(() => card.evaluate(e => getComputedStyle(e).transform)).toContain("matrix3d");
   await expect.poll(() => card.evaluate(e => getComputedStyle(e, "::after").animationName)).toBe("cinema-card-light");
   await card.focus();
@@ -75,7 +78,7 @@ for (const width of [390, 768]) {
       const card = page.locator("#servicos [data-cinema-card]").first();
       await card.scrollIntoViewIfNeeded();
       await expect(card).toHaveCSS("transform", "none");
-      await expect(card.locator(".relative.h-40 > div").first()).toHaveCSS("transform", "none");
+      await expect(card.locator(".relative.h-40 > div").first()).toHaveCSS("scale", "none");
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     } finally {
       await context.close();
@@ -108,9 +111,15 @@ for (const [width, padding, iconWidth, fontSize] of [
 
     const hero = page.locator("[data-cinema-hero]");
     const firstStatCard = hero.locator("[data-cinema-card]").first();
-    await expect.poll(() => firstStatCard.evaluate(e => getComputedStyle(e).paddingTop)).toBe(padding);
-    await expect.poll(() => firstStatCard.locator("svg").first().evaluate(e => getComputedStyle(e).width)).toBe(iconWidth);
-    await expect.poll(() => firstStatCard.locator("[data-cinema-stat]").evaluate(e => getComputedStyle(e).fontSize)).toBe(fontSize);
+    await expect
+      .poll(() => firstStatCard.evaluate((e) => getComputedStyle(e).paddingTop))
+      .toBe(padding);
+    await expect
+      .poll(() => firstStatCard.locator("svg").first().evaluate((e) => getComputedStyle(e).width))
+      .toBe(iconWidth);
+    await expect
+      .poll(() => firstStatCard.locator("[data-cinema-stat]").evaluate((e) => getComputedStyle(e).fontSize))
+      .toBe(fontSize);
 
     await expect(hero.getByText("Prazo: a partir de 3 dias úteis", { exact: true })).toBeVisible();
     await expect(hero.getByText("Atendimento presencial: 08h às 22h", { exact: true })).toBeVisible();
