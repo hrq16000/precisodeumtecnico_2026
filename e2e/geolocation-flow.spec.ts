@@ -54,6 +54,26 @@ test("Home: localização não abre automaticamente; o chip abre o diálogo comp
   await expect(chip).toBeFocused();
 });
 
+test("Home: redefinir localização não repovoa a cidade anterior ao reabrir", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("user_location_full_v1", JSON.stringify({
+      city: "Porto Alegre", uf: "RS", source: "manual",
+    }));
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("body")).toHaveAttribute("data-location-prompt-ready", "true");
+  const chip = page.getByRole("button", { name: "Alterar localização do atendimento" });
+  await chip.click();
+  await expect(page.getByTestId("smart-location-city")).toHaveValue("Porto Alegre");
+  await page.getByTestId("smart-location-reset").click();
+  await page.getByRole("button", { name: "Sim" }).click();
+  await expect(page.getByTestId("smart-location-dialog")).not.toBeVisible();
+
+  await chip.click();
+  await expect(page.getByTestId("smart-location-dialog")).toBeVisible();
+  await expect(page.getByTestId("smart-location-city")).toHaveValue("");
+});
+
 test("Home: resposta GPS antiga não sobrescreve edição manual após reabrir", async ({ context, page }) => {
   await grantGps(context);
   let releaseGeocode!: () => void;
