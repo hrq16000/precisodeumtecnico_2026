@@ -96,13 +96,20 @@ export function HomeSymptomsSection() {
                     return;
                   }
 
-                  event.preventDefault();
                   trackCtaClick({
                     surface: "quick_form",
                     cta_id: "home_symptom_triage",
                     label: s.label,
                     destination: s.to,
                   });
+
+                  // O atributo só existe depois que o listener público
+                  // triage:open foi registrado. Sem ele, mantém o href canônico.
+                  if (document.body?.dataset.triageReady !== "true") {
+                    return;
+                  }
+
+                  event.preventDefault();
 
                   // Resolve e valida o contexto sem mudar a rota de origem.
                   // UTMs e localidade explícita são preservadas; aliases de
@@ -136,6 +143,10 @@ export function HomeSymptomsSection() {
                     });
                     saveDeepLinkContext(context);
                     applyContextToDraft(context);
+                    if (document.body?.dataset.triageReady !== "true") {
+                      window.location.assign(s.to);
+                      return;
+                    }
                     openTriage({
                       source: "home-symptoms",
                       category: context.equipment,
