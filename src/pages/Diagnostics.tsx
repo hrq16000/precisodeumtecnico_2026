@@ -415,6 +415,7 @@ export default function Diagnostics() {
   // scanning and iframe loading remain in the existing effect/handlers.
   const [params] = useSearchParams();
   const [target, setTarget] = useState<string>(() => params.get("path") ?? "/");
+  const initialTarget = useRef(params.get("path"));
   const [loadedFor, setLoadedFor] = useState<string>("/diagnostics");
   const [meta, setMeta] = useState<Record<string, string | null>>({});
   const [audit, setAudit] = useState<AuditCheck[]>([]);
@@ -606,18 +607,16 @@ export default function Diagnostics() {
   };
 
   useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get("path");
-    const t = setTimeout(() => {
-      if (initial && initial !== "/" && !initial.startsWith("/diagnostic")) {
-        setTarget(initial);
-        auditPath(initial);
-      } else {
-        refresh();
-      }
-    }, 50);
+    // Use the same route snapshot that initializes the SSR input. Do not
+    // re-read the mutable browser URL or defer initialization to a timer.
+    const initial = initialTarget.current;
+    if (initial && initial !== "/" && !initial.startsWith("/diagnostic")) {
+      auditPath(initial);
+    } else {
+      refresh();
+    }
     // Also auto-run robots audit.
     runRobotsAudit();
-    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
