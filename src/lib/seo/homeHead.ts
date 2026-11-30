@@ -1,7 +1,6 @@
 import { COMPANY } from "@/data/companyInfo";
 import { PRICING } from "@/data/pricingPolicy";
 import { homeFaqs } from "@/data/homeFaqs";
-import { buildReviewsSchema } from "@/data/testimonials";
 import { buildLocalBusinessSchema } from "@/lib/schema/localBusiness";
 import { buildOrganizationSchema, buildPersonSchema } from "@/lib/schema/organization";
 
@@ -10,12 +9,10 @@ export function homeHead() {
   const title = "Preciso de Um Técnico | Assistência Técnica Curitiba 24h";
   const description = "Assistência técnica em Curitiba e região: informática, notebooks, CFTV, elétrica e ar-condicionado. Orçamento informado antes do reparo.";
   const canonical = COMPANY.website;
-  const reviews = buildReviewsSchema();
   const schemas = [
     buildLocalBusinessSchema({ url: canonical }),
     buildOrganizationSchema(),
     buildPersonSchema(),
-    ...(reviews ? [reviews] : []),
     {
       "@context": "https://schema.org", "@type": "Service",
       name: "Assistência técnica em Curitiba e Região Metropolitana",
