@@ -18,3 +18,11 @@
 - [x] Validar abertura, consulta pelos dois links e restauração após recarregar, sem envio externo.
 - [x] Auditar entradas genéricas, PDF/QR, consulta oficial, polling e funções atuais do banco; preservar registros e permissões.
 - [x] Oferecer comprovante local após consulta oficial vazia/indisponível sem substituir status oficial (15/15 E2E).
+
+## Proteção da integração MCP
+
+- [x] Ativar autorização OAuth e exigir tokens verificados, preservando as ferramentas.
+- [x] Preservar retorno após login/cadastro e adicionar consentimento explícito.
+- [x] Verificar recusa anônima em todos os caminhos, consentimento aprovado/negado, falhas recuperáveis e manifesto (16 testes).
+- [x] Publicar e verificar a revisão protegida: sete caminhos recusam acesso anônimo, descoberta funciona e consentimento retorna ao login com autorização preservada.
+- [x] Retirar o endpoint antigo sem proteção e encerrar o alerta: a função legada `mcp` foi excluída do backend e passou a responder 404 (`Requested function was not found`); a fonte dela já não existia no repositório.
