@@ -392,3 +392,5 @@ Antes de cada intervenção, ler AGENTS.md, roadmap e este checkpoint mais recen
 ## Complemento Lovable — avaliações fail-closed na Home — 30/11/2026 17:24 UTC
 - **Feito (prévia Lovable):** TestimonialsSection sem depoimentos fixos, estado vazio `data-reviews-empty-state` só após a consulta e selo apenas com avaliações publicadas; `homeHead.ts` sem reviews estáticos no JSON-LD; `shortLabel` duplicado após mesclagem removido.
 - **Gates locais:** cta-attrs, prices, claims, JSON-LD e build OK; check:layout não executou (Chromium ausente). QA visual 390/768/1440 pendente.
+
+- **Tentativa adicional Lovable (30/11):** `send_message` solicitando apenas refresh da main e rebuild de preview (sem alterações de código, sem dependências e sem Max mode) também retornou erro interno do conector. Nenhuma geração, sync ou publicação Lovable foi confirmada.
