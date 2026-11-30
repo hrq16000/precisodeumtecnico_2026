@@ -108,11 +108,24 @@ test.describe("SEO essentials", () => {
     expect(all.length).toBeLessThanOrEqual(1);
   });
 
-  test("região genérica /regioes/curitiba: zero FAQPage template", async ({ page }) => {
+  test("região /regioes/curitiba: FAQPage corresponde ao conteúdo visível", async ({ page }) => {
     await page.goto("/regioes/curitiba");
-    await page.waitForLoadState("domcontentloaded");
+    const questions = page.getByTestId("faq-question");
+    await expect(questions).toHaveCount(5);
+    await expect.poll(async () => (await collectFaqPageSchemas(page)).length).toBe(1);
+
     const all = await collectFaqPageSchemas(page);
-    expect(all.length, "sem FAQPage artificial em região genérica").toBe(0);
+    expect(all).toHaveLength(1);
+    const entities = all[0].mainEntity as Array<{ name: string; acceptedAnswer?: { text?: string } }>;
+    expect(entities).toHaveLength(5);
+    await expect(questions).toHaveText(entities.map((item) => item.name));
+
+    for (let i = 0; i < entities.length; i++) {
+      const question = questions.nth(i);
+      await question.click();
+      await expect(question.locator("xpath=ancestor::*[@data-faq-item]").locator("[data-faq-answer]"))
+        .toHaveText(entities[i].acceptedAnswer?.text ?? "");
+    }
   });
 
   test("matriz nacional /atendimento-nacional: zero FAQPage artificial", async ({ page }) => {
