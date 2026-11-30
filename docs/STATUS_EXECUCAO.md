@@ -776,3 +776,30 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - **CI #250** no commit de código fd6401dd: Verify PASS; E2E 4 shards ainda em execução no último checkpoint; Lighthouse, Security e Performance localidades aguardavam. CI #249/#251/#252 referem-se a commits anteriores/documentais; não declarar homologação do novo teste de retorno até um run final verde.
 - **Lovable:** a aba ainda mostra builds malsucedidos e preview desatualizado, fila 37 pausada e estado transitório de reversão/execução. O conector segue indisponível internamente e não permite ler o erro. Sem publicação. Próximo passo indispensável: o proprietário abrir Detalhes no último build malsucedido e compartilhar o erro completo; corrigir pelo Git, confirmar SHA/preview e publicar no projeto original.
 - **Contagem:** R1 = 1/8 com gates Git/CI da candidata integrados; 0/8 ciclos totalmente encerrados com publicação Lovable confirmada. PR #19 encerrada sem merge; seu histórico preservado.
+
+
+## Fechamento da conciliação seletiva — 30/11/2026
+
+**Base observada:** `3c8d36ca3eb34d282d0e04f552d22414386463c3`; atualização documental R1–R5: `2e7d0df8cd1df621a29e41d56a32ac02164f31d7`.
+
+### Feito e evidências
+- PR #10 integrada em `fd6401dd24963ef5f567da9b697e4c0912e9d75d`. CI #246 (`46487385480`) concluiu Verify, E2E 4/4, Lighthouse, Security e Performance localidades com SUCCESS; GSC/IndexNow e post-deploy smoke foram SKIPPED, pois não houve deploy nessa PR.
+- PR #19 fechada sem merge como supersedida. Comparação com main mostrava 17 commits exclusivos, 70 atrás e 23 caminhos divergentes. A main foi verificada diretamente: `cinematic-motion.css`, `GlobalReveal`, `RouteMotion`, Hero com cena 3D, SmartSearch com teclado/autocomplete, reduced-motion e teste de retorno SPA/Home estão em versões atuais. Skill Cinematic Motion e documento Emil/Reanimate já existem na main. Branch original preservada.
+- PR #13 fechada sem merge como supersedida pela PR #21 integrada (`328f32baf46d9285be18c5275d1ded785aee6498`). A main contém `SLA.shortLabel = "a partir de 3 dias úteis"` e a implementação atual da Home; a antiga versão da #13 não deve ser reaplicada.
+- PR #5 fechada sem merge como supersedida. `docs/skills/EMIL_DESIGN_ENGINEERING.md` já estava na main com o mesmo blob SHA da PR. Seu contrato R1–R5 foi portado e atualizado em `docs/EVOLUCAO_VIVA_360.md` (`2e7d0df8cd1df621a29e41d56a32ac02164f31d7`).
+- `AGENTS.md` passou a apontar para o plano R1–R5 e esclarecer sua relação aditiva com o ciclo de oito macro-rodadas. Commit: `1abc19912353b9fe69c714d0f18023533b3a3618`.
+- `roadmap.md` e `docs/INTEGRACAO_GITHUB_LOVABLE.md` atualizados com PRs fechadas, merge #10 e o bloqueio de publicação. Commits: `e2108ab0a4cf9bdf9d8d37eec8b53e3205017dcd`; `9091403150acf14b04c4f2f6a6d169c71f024a71`.
+
+### Em andamento / pendente
+- R1: código integrado e CI GitHub aprovada; publicação do HEAD atual da main não confirmada. Última evidência direta do editor mostra builds malsucedidos e preview desatualizado nos pushes recebidos até `020a2fe`; o commit mais novo `3c8d36c` e as atualizações desta conciliação ainda não foram confirmados no Lovable.
+- Lovable: chamadas `get_project`/`list_edits`/`read_file` falharam internamente; a aba é somente leitura e não permite abrir **Detalhes**. Erro exato do build continua desconhecido. Fila de 37 mensagens pausada; não executar, limpar, reordenar nem enviar mensagens à fila.
+- Publicação: não disparada nesta sessão; sem SHA publicado confirmado. Há registro de revisão publicada anteriormente, mas não prova publicação do HEAD atual. Verificação HTTP do domínio expirou nesta tentativa; smoke de produção não concluído.
+- Vercel: checks externos de build-rate-limit são ignorados como infraestrutura não autorizada; nenhuma ação Vercel/Neon executada.
+
+### Próxima sequência
+1. Obter o erro completo em **Detalhes** do build no projeto Lovable original.
+2. Corrigir somente a causa comprovada por micro-rodada Git e aguardar o preview atualizar.
+3. Confirmar SHA sincronizado, preview e publicação no Lovable; então executar smoke de `/`, `/status-os`, `/assistente-de-sintomas` e rotas críticas.
+4. Prosseguir R2–R5 da Evolução Viva 360° sobre a main atual, sem reconstruir a R1 nem reabrir PRs supersedidas.
+
+**Contagem:** R1 = código/CI concluídos; publicação do HEAD atual pendente. R7 runtime já foi reconciliado seletivamente na main; a antiga PR #19 está encerrada. Próximo gate é Lovable build/preview/publicação, não nova implementação de motion.
