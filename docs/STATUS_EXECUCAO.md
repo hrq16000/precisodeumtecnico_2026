@@ -716,3 +716,31 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 5. Preservar a fila Lovable pausada e o histórico de todas as branches/PRs.
 
 **Contagem:** R1 é 1/8 com integração e gates Git/CI concluídos; 0/8 ciclos integralmente encerrados com publicação Lovable confirmada. Nenhuma outra macro-rodada foi declarada homologada.
+
+
+## Reconciliação Git pós-merge — 30/11/2026
+
+### Main e integração concluída
+- **HEAD atual da main:** `fd6401dd24963ef5f567da9b697e4c0912e9d75d`.
+- **PR #10 integrada:** teste de regressão de metadados sociais SSR da rota `/status-os`, incluindo unicidade de OG/Twitter tags, dimensões/alt, hidratação e disponibilidade JPEG. Merge commit `fd6401dd24963ef5f567da9b697e4c0912e9d75d`.
+- CI do HEAD da PR #10 `aed00d36738466d90d8ede5e3e5ff8000ab883d4`: verify, E2E 4/4, Lighthouse, performance local e security SUCCESS. Submissões GSC/IndexNow e post-deploy smoke foram SKIPPED porque a PR não é uma publicação.
+- A integração #10 não altera runtime público e não fecha a publicação R1.
+
+### R1 / Lovable
+- R1 #9 continua integrada, merge de código `a416b59f3ed06deacf9b642a80b1c47664b72f0d`; CI #241 havia passado após reexecução isolada do Lighthouse.
+- A última leitura documentada do editor Lovable identificou pushes recebidos, mas **Build malsucedido** e **prévia desatualizada**. A fila de 37 mensagens continua pausada; não executar, limpar ou reordenar.
+- Não há confirmação de publicação nem smoke do domínio para o SHA atual da main. Não usar Vercel, Neon ou outro host. Próxima ação de R1: obter o erro completo em Detalhes do build Lovable, corrigir pelo Git, confirmar preview atualizado e somente então publicar no projeto Lovable original.
+
+### PRs abertas — preservar e não duplicar
+- **#19 — R7 motion cinematográfico:** HEAD `fb47d55d929fb6b5e6bc09370698f57b7ad29738`; 17 commits exclusivos e 64 atrás da main atual; GitHub reporta `mergeable=false`; 23 caminhos alterados. Sem workflows retornados para o HEAD consultado. Não fazer merge bruto. Reconciliar seletivamente por 3-way merge, preservar Home/R1 e motion já integrado, revisar os componentes de rota/estilos e os testes próprios antes de qualquer promoção.
+- **#13 — SLA Home:** HEAD `aa236b7e98768ca1960e2b8db875b53be88950e8`; 2 commits exclusivos e 155 atrás da main; `mergeable=false`; CI FAILURE em verify (unicidade de title/description/og:image) e nos quatro shards E2E. A PR altera somente HeroSection e teste comercial; **não** conclui a micro-rodada Home completa (SLA.shortLabel, CTA duplicado, ServicesSection, cards de stats mobile e padronização de horário). Não marcar como concluída nem integrar.
+- **#7 — largura responsiva**, **#8 — padrão de funil**, **#5/#4 — documentação de design/motion** permanecem no histórico de PRs; consultar seus deltas antes de criar nova implementação.
+- **#12 — Vercel/Neon** permanece fora do escopo e não deve ser usado como rota de publicação deste projeto.
+
+### Próxima sequência executável
+1. Resolver o erro do build Lovable pelo Git, sem usar outro host e sem tocar na fila pausada.
+2. Aguardar e confirmar preview atualizado no projeto Lovable original; publicar e executar smoke somente após evidência do SHA.
+3. Reconciliar R7/#19 em micro-rodadas por deltas, sem reconstruir R1.
+4. Retomar a micro-rodada completa da Home em branch pequena após conciliar #13; não reaplicar a alteração de SLA sem verificar o estado atual da main.
+
+**Estado executivo:** R1 integrada e CI GitHub homologado; publicação Lovable ainda pendente. PR #10 integrada. R7 permanece divergida. PR #13 incompleta e reprovada. Estimativa: 1 micro-rodada para recuperar build/preview/publicação R1, 1–2 para conciliar e homologar R7, e 1 para concluir a Home; estimativa condicionada à disponibilidade do editor e dos gates.
