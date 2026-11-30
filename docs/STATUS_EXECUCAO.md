@@ -609,3 +609,11 @@ FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 - Lovable: get_project, list_edits e send_message seguem retornando erro interno. O estado de sincronização e publicação do projeto correto permanece não confirmado; nenhum deploy foi iniciado.
 - Próximo: CI integral no merge SHA; Lighthouse desktop/mobile; então confirmar sync/preview Lovable e publicar apenas quando elegível. Vercel permanece fora do escopo.
 - Rollback: revert do merge commit, preservando a main e a candidata como pais; a otimização da logo é reversível pelo blob anterior.
+
+
+## CI #228 — resultados e correções consolidadas | 30/11/2026
+
+- Verify PASS integral; security PASS; performance-localidades PASS; Lighthouse desktop PASS. Lighthouse mobile FAIL por seleção da logo 450w (20.502 bytes) para exibição 193×59. O relatório confirmou desperdício de 18.593 bytes; a variante 240w foi criada a partir da arte original em 1.522 bytes e incluída no srcset entre 160w e 450w.
+- E2E shard 4 PASS. Shards 1–3 falharam em três contratos identificados: (a) hover-lift continuava ativo com foco de teclado; (b) /auth duplicava o meta robots porque Auth.tsx repetia o noindex já emitido pelo head SSR da rota; (c) o modal de localização bloqueava o clique no teste de navegação, que não isolava o sentinel de sessão.
+- Correções aplicadas nesta micro-rodada: hover apenas com :hover:not(:focus-within); removido somente o Helmet redundante de Auth.tsx, mantendo Google OAuth e o noindex SSR em src/routes/auth.tsx; navegação E2E define user_location_prompted_v2 antes do carregamento. Nenhum teste/gate foi enfraquecido.
+- Próximo: CI integral do novo HEAD; confirmar Lighthouse mobile com logo 240w; se todos os gates passarem, integrar PR #9. Lovable segue sem confirmação de sync/publicação devido a erro interno do conector.

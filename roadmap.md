@@ -77,3 +77,13 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 
 
 - [ ] Confirmar no Lovable o SHA da main e a publicação efetiva; o registro de pedido/QA no roadmap não substitui confirmação do editor e smoke.
+
+
+## Correções após CI #228 — 30/11/2026
+
+- [x] Logo responsiva: variante 240w de 1.522 bytes entre 160w e 450w, preservando original de alta densidade.
+- [x] Hover/foco: hover-lift deixa de deslocar cards com foco dentro.
+- [x] Auth SSR: um único meta robots noindex, emitido pela rota; Google OAuth preservado.
+- [x] Navegação E2E: prompt de localização neutralizado somente no setup do teste.
+- [ ] CI integral do novo HEAD verde, incluindo E2E 4/4 e Lighthouse desktop/mobile.
+- [ ] Merge R1, sincronização Lovable, publicação e smoke confirmados.

@@ -8,8 +8,9 @@ import { test, expect } from "@playwright/test";
  *  4. Forward — pathname avançado corretamente.
  */
 
-test.beforeEach(async ({ context }) => {
+test.beforeEach(async ({ context, page }) => {
   await context.clearCookies();
+  await page.addInitScript(() => sessionStorage.setItem("user_location_prompted_v2", "1"));
 });
 
 test.describe("1. Nova rota SPA", () => {
