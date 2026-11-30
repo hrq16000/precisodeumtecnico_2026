@@ -5,7 +5,7 @@ import { WA_SCRIPTS } from "@/data/waScripts";
 import { Button } from "@/components/ui/button";
 import { Copy, Check, ClipboardList, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackWhatsAppClick } from "@/lib/analytics";
 import { buildWhatsAppUrlFromText } from "@/lib/whatsapp";
 
 const CANONICAL = "https://precisodeumtecnico.com/operacao/mensagens-prontas";
@@ -87,9 +87,11 @@ const MensagensProntas = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() =>
-                          trackEvent("whatsapp_click", {
-                            surface: "wa_script",
-                            script_id: s.id,
+                          trackWhatsAppClick({
+                            source: "wa_script",
+                            surface: "mensagens-prontas",
+                            service: "mensagem pronta de atendimento",
+                            cta_id: s.id,
                           })
                         }
                       >

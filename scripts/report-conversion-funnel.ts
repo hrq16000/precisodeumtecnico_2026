@@ -1,5 +1,5 @@
 /**
- * Relatório semanal de conversão do funil — por serviço e por UTM/campanha.
+ * Relatório semanal de conversão do funil — por serviço, UTM/campanha e superfície (data-wa-source).
  *
  * Consolida eventos exportados do analytics local (virtual_page_view,
  * cta_click, whatsapp_click, triage_open, triage_complete) e produz:
@@ -21,6 +21,7 @@ interface Ev {
   service?: string;
   city?: string;
   source?: string;
+  surface?: string;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
@@ -35,7 +36,7 @@ interface Bucket {
   triage_open: number;
   triage_complete: number;
   contacts: number;
-  conversion_rate: number;
+  conversion_rate: number | null;
 }
 
 async function loadEvents(): Promise<Ev[]> {
@@ -76,7 +77,7 @@ function bucketize(events: Ev[], keyOf: (e: Ev) => string | undefined): Bucket[]
         triage_open: 0,
         triage_complete: 0,
         contacts: 0,
-        conversion_rate: 0,
+        conversion_rate: null,
       } satisfies Bucket);
     if (e.event === "virtual_page_view") b.views++;
     if (e.event === "cta_click") b.cta_clicks++;
@@ -88,10 +89,10 @@ function bucketize(events: Ev[], keyOf: (e: Ev) => string | undefined): Bucket[]
   return [...map.values()]
     .map((b) => {
       b.contacts = b.whatsapp_clicks + b.triage_complete;
-      b.conversion_rate = b.views > 0 ? Number(((b.contacts / b.views) * 100).toFixed(2)) : 0;
+      b.conversion_rate = b.views > 0 ? Number(((b.contacts / b.views) * 100).toFixed(2)) : null;
       return b;
     })
-    .sort((a, b) => b.contacts - a.contacts || b.conversion_rate - a.conversion_rate);
+    .sort((a, b) => b.contacts - a.contacts || (b.conversion_rate ?? -1) - (a.conversion_rate ?? -1));
 }
 
 const events = await loadEvents();
@@ -104,6 +105,10 @@ const byCampaign = bucketize(
     e.utm_campaign || e.utm_source
       ? `${e.utm_source ?? "(sem-source)"} / ${e.utm_medium ?? "(sem-medium)"} / ${e.utm_campaign ?? "(sem-campanha)"}`
       : undefined,
+);
+const bySource = bucketize(
+  events.filter((e) => e.event === "whatsapp_click"),
+  (e) => (e.surface ?? e.source)?.trim().replace(/_/g, "-"),
 );
 const byCity = bucketize(events, (e) => e.city ?? undefined);
 
@@ -121,6 +126,7 @@ const report = {
   totals,
   byService,
   byCampaign,
+  bySource,
   byCity,
   byPage: byPage.slice(0, 50),
 };
@@ -133,10 +139,11 @@ const csv = [
   ...[
     ...byService.map((b) => ["servico", b] as const),
     ...byCampaign.map((b) => ["campanha", b] as const),
+    ...bySource.map((b) => ["superficie", b] as const),
     ...byCity.map((b) => ["cidade", b] as const),
   ].map(
     ([dim, b]) =>
-      `${dim},"${b.key.replace(/"/g, "'")}",${b.views},${b.cta_clicks},${b.whatsapp_clicks},${b.triage_open},${b.triage_complete},${b.contacts},${b.conversion_rate}`,
+      `${dim},"${b.key.replace(/"/g, "'")}",${b.views},${b.cta_clicks},${b.whatsapp_clicks},${b.triage_open},${b.triage_complete},${b.contacts},${b.conversion_rate ?? ""}`,
   ),
 ].join("\n");
 writeFileSync("public/relatorios/funil-conversao.csv", `${csv}\n`);
@@ -152,9 +159,9 @@ const table = (title: string, rows: Bucket[]) =>
           .slice(0, 10)
           .map(
             (b) =>
-              `| ${b.key} | ${b.views} | ${b.whatsapp_clicks} | ${b.triage_complete} | ${b.contacts} | ${b.conversion_rate}% |`,
+              `| ${b.key} | ${b.views} | ${b.whatsapp_clicks} | ${b.triage_complete} | ${b.contacts} | ${b.conversion_rate === null ? "n/d" : `${b.conversion_rate}%`} |`,
           )
-      : ["| _sem dados no período_ | 0 | 0 | 0 | 0 | 0% |"]),
+      : ["| _sem dados no período_ | 0 | 0 | 0 | 0 | n/d |"]),
     "",
   ].join("\n");
 
@@ -167,10 +174,11 @@ writeFileSync(
     "",
     table("Por serviço", byService),
     table("Por UTM / campanha", byCampaign),
+    table("Por superfície (data-wa-source)", bySource),
     table("Por cidade", byCity),
   ].join("\n"),
 );
 
 console.log(
-  `[funil] ${totals.events} eventos · ${byService.length} serviços · ${byCampaign.length} campanhas · relatórios em public/relatorios/funil-conversao.{json,csv,md}`,
+  `[funil] ${totals.events} eventos · ${byService.length} serviços · ${byCampaign.length} campanhas · ${bySource.length} superfícies · relatórios em public/relatorios/funil-conversao.{json,csv,md}`,
 );
