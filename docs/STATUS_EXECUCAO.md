@@ -548,3 +548,41 @@ FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 - **Pendente:** variantes responsivas da logo/galeria; CI integral após conciliação; confirmação Lovable; publicação e smoke. R1 não homologada.
 - **Próximo checkpoint:** resolver a integração main→R1 sem perda dos deltas; depois otimizar os três ativos identificados e executar apenas a CI exigida para o SHA resultante. Estimativa mínima de duas micro-rodadas, sujeita aos resultados dos gates; não prometer quantidade fixa.
 - **Rollback:** manter main `be25728c` intacta; reverter somente o commit focal da candidata se necessário. Nunca restaurar arquivos administrativos/mídia para versões anteriores à correção de segurança.
+
+
+## Checkpoint PDT-R1 — integração da main, CI #215/#216 e otimização responsiva | 30/11/2026
+
+**Referência de continuidade:** `PDT-R1-61FE64E-CI213-LOVABLE-HOME-20261130`
+
+### Integração Git
+- Main visual `be25728c990d94241c73c0892849730727c94a35` incorporada à candidata R1 por merge commit `e8866d57184e1f00c7cf5638a6664da2f3960c45`, com os dois pais preservados. PR #9 passou a `mergeable=true`, zero commits atrás da main.
+- HEAD posterior da candidata: `d5694e980329d7cd33ae6226e550360849e1c349`.
+- Preservados na R1: guard de segurança mais restritivo (test/spec/__tests__ excluídos do scan client-capable; bundle emitido continua verificado), triagem/contexto, privacidade administrativa, telemetria categórica, lazy auth, atribuição WhatsApp e dock de suporte.
+- O pacote visual integrado inclui GlobalReveal/Reveal/RouteMotion, Home, Header, busca, galerias, CSS cinematográfico progressivo, fontes locais e testes de motion.
+
+### CI #215 — run `46370089179`
+- Verify PASS; security guard PASS; performance-localidades PASS.
+- E2E: 2/4 shards PASS; 2/4 FAIL por ausência de og:image/WebPage na Home SSR, teste de transição incompatível com o novo comportamento da Home e expectativa rígida de localhost.
+- Lighthouse desktop FAIL: image-delivery-insight em 7/7 rotas.
+
+### Correções no HEAD `d5694e98`
+- Home SSR: adicionados og:image, twitter:image e schema WebPage.
+- RouteMotion: Home não sofre animação integral do `main`; transições SPA para as demais rotas mantêm movimento.
+- Teste de URL aceita localhost e 127.0.0.1.
+- CI #216 `46371886325`: Verify PASS, E2E 4/4 PASS, performance-localidades PASS. Security PASS: guard de service role, links internos, UX do hub e RLS E2E (wa_bypass_events). Lighthouse continua FAIL exclusivamente no image-delivery-insight.
+
+### Diagnóstico e variantes responsivas
+- Lighthouse identificou a logo WebP 450×139 entregue a 142×44 (economia estimada 19 KiB por rota), Smart TV apps 1280×720 entregue a 466×262 (17,3 KiB) e Smart TV bench 1280×720 entregue a 466×262 (18,6 KiB).
+- Artifact temporário `pdt-source-image-assets` (run #216) permitiu gerar e inspecionar variantes sem instalar dependências:
+  - `logo-160.webp` — 160×49, 5,58 KiB.
+  - `smart-tv-apps-480.webp` — 480×270, 4,40 KiB.
+  - `smart-tv-bench-480.webp` — 480×270, 4,83 KiB.
+- Blobs preparados para adicionar as três variantes e `srcSet/sizes` aos componentes Logo/ServiceGallery. A remoção do upload temporário de imagens da CI também está preparada. Os três ativos ainda não foram integrados à branch neste checkpoint.
+
+### Estado e próximo passo
+- **Feito:** integração main→R1, correções de SSR/motion/testes, E2E 4/4 PASS, performance-localidades PASS, segurança do guard PASS, diagnóstico Lighthouse e variantes WebP preparadas.
+- **Em andamento:** conclusão dos gates de segurança/UX da CI #216; integração das variantes responsivas e retirada do step temporário de artifact.
+- **Pendente:** Lighthouse desktop/mobile verde no SHA final; merge da PR #9; conciliação residual da PR #10 (SEO) e #19 (motion); confirmação de sincronização Lovable, preview, publicação e smoke na URL oficial.
+- **Publicação:** nenhuma nova publicação iniciada. Os gates de CI não são substituídos por aprovação manual; não relaxar budgets.
+- **Infra:** não usar Vercel; não criar Supabase/Neon; manter Lovable Cloud e o projeto Lovable existente.
+- **Próximo checkpoint:** integrar os três ativos WebP, validar a seleção por `srcSet`, remover o artifact temporário e executar a CI final. Só depois promover a PR #9 e confirmar sincronização/publicação Lovable.

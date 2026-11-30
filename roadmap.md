@@ -44,3 +44,16 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [x] Aplicar evolução visual da Home na main pelo commit `be25728c`; reutilizar os componentes/motion já integrados, sem duplicar a #19.
 - [ ] Reconciliar o delta exclusivo da #19 contra `be25728c` e concluir a homologação R1 antes de publicar no Lovable.
 - [ ] Publicar no Lovable e confirmar produção somente após os gates vigentes e a revisão elegível na main.
+
+
+## Fechamento R1 — conciliação e performance visual | 30/11/2026
+
+- [x] Incorporar a evolução cinematográfica da main `be25728c` à candidata R1 sem descartar os deltas funcionais e de segurança.
+- [x] Corrigir metadados SSR da Home (og:image, twitter:image e WebPage).
+- [x] Ajustar transição SPA para não movimentar o main da Home e preservar movimento nas demais rotas.
+- [x] Corrigir expectativa de host do E2E mobile; CI #216 E2E 4/4 e Verify PASS.
+- [x] Identificar as três imagens responsáveis pelo bloqueio Lighthouse e preparar variantes WebP sem novas dependências.
+- [ ] Integrar variantes WebP e srcSet para logo e galeria Smart TV; retirar artifact temporário da CI.
+- [ ] Aprovar Lighthouse desktop/mobile e concluir CI integral.
+- [ ] Integrar PR #9 à main; depois conciliar o delta residual da PR #10 e #19.
+- [ ] Confirmar sincronização no Lovable original, revisar preview, publicar e executar smoke de produção.

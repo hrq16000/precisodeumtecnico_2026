@@ -18,6 +18,7 @@ import { BAIRROS_CURITIBA_SERVICO } from "@/data/bairrosCuritibaServico";
 const GALLERY = [
   {
     src: "/gallery/smart-tv-apps.webp",
+    srcSet: "/gallery/smart-tv-apps-480.webp 480w, /gallery/smart-tv-apps.webp 1280w",
     alt: "Ilustração de Smart TV na sala com ícones genéricos de aplicativos carregando corretamente",
     caption: "Após o reparo: apps abrindo sem travamento, sistema respondendo ao controle remoto.",
     width: 1280,
@@ -25,6 +26,7 @@ const GALLERY = [
   },
   {
     src: "/gallery/smart-tv-bench.webp",
+    srcSet: "/gallery/smart-tv-bench-480.webp 480w, /gallery/smart-tv-bench.webp 1280w",
     alt: "Ilustração de bancada técnica com Smart TV desmontada, multímetro e laptop mostrando diagnóstico",
     caption: "Diagnóstico em bancada com equipamento calibrado antes do orçamento fechado.",
     width: 1280,
