@@ -117,10 +117,6 @@ export function captureHandledError(err: unknown, context?: Record<string, unkno
 
 /** Registra somente IDs categóricos conhecidos; dados do contato não pertencem ao Sentry. */
 export function captureTriageQualification(q: {
-  firstName?: string;
-  neighborhood?: string;
-  symptom?: string;
-  pageUrl?: string;
   urgency?: string;
   category?: string;
   route?: string;

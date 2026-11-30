@@ -42,6 +42,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { useHydrated } from "@/hooks/useHydrated";
 
 const services = [
   { name: "Informática", href: "/servicos/informatica", description: "Manutenção e suporte em computadores", icon: Monitor },
@@ -64,12 +65,13 @@ const regions = [
 ];
 
 export function Header() {
+  const hydrated = useHydrated();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [navValue, setNavValue] = useState("");
   const desktopNavRef = React.useRef<HTMLElement | null>(null);
   const location = useLocation();
-  const whatsappLink = buildWhatsAppUrl({ service: "assistência técnica", sourcePage: typeof window !== "undefined" ? window.location.pathname : "" });
+  const whatsappLink = buildWhatsAppUrl({ service: "assistência técnica", sourcePage: location.pathname });
 
   useEffect(() => {
     let ticking = false;
@@ -176,7 +178,7 @@ export function Header() {
                       {insertDropdowns && (
                         <>
                           <NavigationMenuItem key="services-menu">
-                            <NavigationMenuTrigger className="group/trigger relative h-10 px-3 text-sm font-medium bg-transparent data-[state=open]:bg-primary/10 hover:bg-primary/5">
+                            <NavigationMenuTrigger disabled={!hydrated} className="group/trigger relative h-10 px-3 text-sm font-medium bg-transparent data-[state=open]:bg-primary/10 hover:bg-primary/5">
                               <Wrench className="w-4 h-4 mr-1.5 text-primary transition-transform duration-300 group-hover/trigger:rotate-12" />
                               Serviços
                             </NavigationMenuTrigger>
@@ -229,7 +231,7 @@ export function Header() {
                           </NavigationMenuItem>
 
                           <NavigationMenuItem key="regions-menu">
-                            <NavigationMenuTrigger className="group/trigger relative h-10 px-3 text-sm font-medium bg-transparent data-[state=open]:bg-primary/10 hover:bg-primary/5">
+                            <NavigationMenuTrigger disabled={!hydrated} className="group/trigger relative h-10 px-3 text-sm font-medium bg-transparent data-[state=open]:bg-primary/10 hover:bg-primary/5">
                               <MapPinned className="w-4 h-4 mr-1.5 text-primary transition-transform duration-300 group-hover/trigger:-translate-y-0.5" />
                               Regiões
                             </NavigationMenuTrigger>
@@ -311,6 +313,7 @@ export function Header() {
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
+                disabled={!hydrated}
                 variant="ghost"
                 size="icon"
                 className="xl:hidden relative p-2 rounded-lg hover:bg-secondary transition-all duration-300 active:scale-95"

@@ -1,21 +1,17 @@
-import { useMemo } from "react";
+import { useSearch } from "@tanstack/react-router";
+import { MODALITY_LABELS, obrigadoFaqs, parseObrigadoModality, type Modality } from "@/data/obrigadoContent";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
 import { COMMERCIAL_TERMS } from "@/data/commercialTerms";
 import { PRICING } from "@/data/pricingPolicy";
 import { CheckCircle2, Clock, Truck, Wrench, ArrowRight } from "lucide-react";
-
-const CANONICAL = "https://precisodeumtecnico.com/obrigado";
-
-type Modality = "coleta" | "visita" | "bancada" | "orcamento";
 
 const MODALITIES: Record<
   Modality,
   { label: string; headline: string; body: string; icon: typeof Truck; next: string[] }
 > = {
   coleta: {
-    label: "Coleta",
+    label: MODALITY_LABELS.coleta,
     headline: "Coleta solicitada — agora é só combinar o horário",
     body: `A coleta é feita mediante agendamento prévio, com logística e seguro inclusos. O orçamento pré-aprovado mínimo é de ${COMMERCIAL_TERMS.preApprovedBudget.minLabel} e não inclui peças, componentes, materiais ou itens adicionais.`,
     icon: Truck,
@@ -26,7 +22,7 @@ const MODALITIES: Record<
     ],
   },
   visita: {
-    label: "Visita técnica",
+    label: MODALITY_LABELS.visita,
     headline: "Visita técnica registrada — vamos confirmar a agenda",
     body: `${PRICING.technicalVisit.description} Diagnóstico em bancada: ${COMMERCIAL_TERMS.diagnosisFee.priceLabel}. Se o serviço exigir bancada, seguimos para coleta (${PRICING.pickupDelivery.priceLabel}), sempre com sua aprovação.`,
     icon: Wrench,
@@ -37,7 +33,7 @@ const MODALITIES: Record<
     ],
   },
   bancada: {
-    label: "Bancada",
+    label: MODALITY_LABELS.bancada,
     headline: "Atendimento em bancada registrado",
     body: `O diagnóstico em bancada é de ${COMMERCIAL_TERMS.diagnosisFee.priceLabel}. ${COMMERCIAL_TERMS.cancellationText}`,
     icon: Wrench,
@@ -48,7 +44,7 @@ const MODALITIES: Record<
     ],
   },
   orcamento: {
-    label: "Orçamento",
+    label: MODALITY_LABELS.orcamento,
     headline: "Recebemos sua solicitação de orçamento",
     body: COMMERCIAL_TERMS.preApprovedPolicyText,
     icon: CheckCircle2,
@@ -60,62 +56,15 @@ const MODALITIES: Record<
   },
 };
 
-const FAQ = [
-  {
-    question: "Em quanto tempo recebo retorno depois de enviar a triagem?",
-    answer: COMMERCIAL_TERMS.minimumQueueText,
-  },
-  {
-    question: "O orçamento pré-aprovado inclui peças?",
-    answer: `Não. O valor mínimo de ${COMMERCIAL_TERMS.preApprovedBudget.minLabel} não inclui peças, componentes, materiais ou itens adicionais — esses itens são informados separadamente e só seguem mediante aprovação.`,
-  },
-  {
-    question: "E se eu desistir depois do diagnóstico?",
-    answer: COMMERCIAL_TERMS.cancellationText,
-  },
-  {
-    question: "Preciso refazer a triagem se eu fechar o WhatsApp?",
-    answer:
-      "Não. O atendimento já está registrado no nosso canal. Basta voltar à conversa no WhatsApp; refazer a triagem só duplica o chamado.",
-  },
-  {
-    question: "Como acompanho o andamento do serviço?",
-    answer:
-      "Pela página de status da ordem de serviço, usando o número de protocolo e o celular informado no atendimento.",
-  },
-];
-
-function parseModality(value: string | null): Modality {
-  if (value && value in MODALITIES) return value as Modality;
-  return "orcamento";
-}
-
 const Obrigado = () => {
   const [params] = useSearchParams();
-  const modality = parseModality(params.get("modalidade"));
+  const modality = useSearch({ strict: false, select: (search) => parseObrigadoModality((search as Record<string, unknown>).modalidade) });
   const origem = params.get("origem")?.replace(/[^a-z0-9\-/_]/gi, "").slice(0, 60) ?? "";
   const data = MODALITIES[modality];
   const Icon = data.icon;
 
-  const description = useMemo(
-    () =>
-      `Solicitação enviada (${data.label.toLowerCase()}). Veja os próximos passos, prazos e as regras de orçamento pré-aprovado do atendimento técnico em Curitiba e região.`,
-    [data.label],
-  );
-
   return (
     <Layout>
-      <SEOHead
-        title="Obrigado! Recebemos sua solicitação | Preciso de Um Técnico"
-        description={description}
-        canonical={CANONICAL}
-        breadcrumbs={[
-          { name: "Início", url: "https://precisodeumtecnico.com/" },
-          { name: "Obrigado", url: CANONICAL },
-        ]}
-        faq={FAQ}
-      />
-
       <section className="bg-gradient-to-br from-primary/10 via-background to-accent/5 py-14 md:py-20">
         <div className="container mx-auto px-4 max-w-3xl">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold mb-5">
@@ -159,7 +108,7 @@ const Obrigado = () => {
           <div>
             <h2 className="text-2xl font-bold text-foreground mb-4">Perguntas frequentes</h2>
             <dl className="space-y-4">
-              {FAQ.map((f) => (
+              {obrigadoFaqs.map((f) => (
                 <div key={f.question} className="rounded-lg border border-border p-4">
                   <dt className="font-semibold text-foreground mb-1">{f.question}</dt>
                   <dd className="text-sm text-foreground/85">{f.answer}</dd>

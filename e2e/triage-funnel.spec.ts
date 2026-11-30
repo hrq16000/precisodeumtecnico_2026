@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
 
 /**
  * B.3.b — Guarda de qualidade do funil obrigatório.
@@ -11,16 +12,17 @@ import { test, expect } from "@playwright/test";
  *   - hint por campo aparece quando faltar dado.
  */
 
-test.beforeEach(async ({ context }) => {
+test.beforeEach(async ({ context, page }) => {
   await context.clearCookies();
+  await mockTriageOpening(page);
 });
 
 test.describe("Triage funnel guards", () => {
   test("clicking a WhatsApp CTA opens exactly ONE triage wizard", async ({ page }) => {
     await page.goto("/?triage=1");
-    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
     const trigger = page
-      .locator('a[href*="wa.me"]:not([data-wa-keep="footer"]), button[data-wa-source]')
+      .locator('a[data-wa-source="header"]:visible, a[href*="wa.me"]:not([data-wa-keep]):visible')
       .first();
     await trigger.waitFor({ state: "visible", timeout: 10_000 });
     await trigger.click();
@@ -29,6 +31,7 @@ test.describe("Triage funnel guards", () => {
 
   test("clique fora do dialog NÃO fecha (contrato B.3.a)", async ({ page }) => {
     await page.goto("/?triage=1");
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
     await page.evaluate(() =>
       window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "e2e" } })),
     );
@@ -41,6 +44,7 @@ test.describe("Triage funnel guards", () => {
 
   test("ESC fecha e body volta clicável", async ({ page }) => {
     await page.goto("/?triage=1");
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
     await page.evaluate(() =>
       window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "e2e" } })),
     );
@@ -54,6 +58,7 @@ test.describe("Triage funnel guards", () => {
 
   test("fechar e reabrir volta ao passo inicial", async ({ page }) => {
     await page.goto("/?triage=1");
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
     await page.evaluate(() =>
       window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "e2e" } })),
     );
@@ -68,6 +73,7 @@ test.describe("Triage funnel guards", () => {
 
   test("wizard inicia sempre no passo de equipamento", async ({ page }) => {
     await page.goto("/?triage=1");
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
     await page.evaluate(() =>
       window.dispatchEvent(new CustomEvent("triage:open", { detail: { source: "e2e" } })),
     );

@@ -33,5 +33,5 @@ test("search confirms a real place with keyboard before opening triage", async (
   await expect(place).toHaveValue(/Curitiba/);
   await page.getByTestId("smart-search-triage").click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page).toHaveURL(/localhost.*\/.*$/);
+  await expect(page).toHaveURL(/(?:localhost|127\.0\.0\.1).*\/.*$/);
 });

@@ -16,7 +16,8 @@ const SAMPLE = 14;
 
 async function collectTargets(page: Page): Promise<string[]> {
   await page.goto("/areas-atendidas", { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
+  await expect(page.locator("main h1")).toBeVisible();
+  await expect.poll(() => page.locator('main a[href^="/regioes/"], main a[href^="/atendimento-nacional/"]').count()).toBeGreaterThan(10);
   const hrefs = await page.$$eval("main a[href], section a[href]", (as) =>
     as.map((a) => a.getAttribute("href") ?? ""),
   );
@@ -31,6 +32,8 @@ for (const vp of VIEWPORTS) {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
     test("lista cidades e bairros com links sem 404", async ({ page }) => {
+      // 14 full navigations need their own budget; do not wait for nonessential requests.
+      test.setTimeout(120_000);
       const targets = await collectTargets(page);
       expect(targets.length).toBeGreaterThan(10);
 
@@ -38,10 +41,13 @@ for (const vp of VIEWPORTS) {
       const sample = targets.filter((_, i) => i % step === 0).slice(0, SAMPLE);
 
       for (const path of sample) {
-        await page.goto(path, { waitUntil: "domcontentloaded" });
-        await page.waitForLoadState("networkidle");
-        const title = await page.title();
-        expect(title, `404 em ${path}`).not.toContain("Página Não Encontrada");
+        const response = await page.goto(path, { waitUntil: "domcontentloaded", timeout: 15_000 });
+        expect(response?.status(), `HTTP de ${path}`).toBe(200);
+        expect(new URL(page.url()).pathname, `rota entregue: ${path}`).toBe(path);
+        const heading = page.locator("main h1");
+        await expect(heading, `H1 de ${path}`).toBeVisible();
+        await expect(heading, `404 lógico em ${path}`).not.toContainText(/página não encontrada/i);
+        await expect(page, `404 no title de ${path}`).not.toHaveTitle(/página não encontrada/i);
       }
     });
   });

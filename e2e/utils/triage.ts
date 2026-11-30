@@ -31,6 +31,15 @@ export async function mockTriageWrites(page: Page) {
   );
 }
 
+/** QA de abertura/CTA: não envia conversões nem navega para WhatsApp real. */
+export async function mockTriageOpening(page: Page) {
+  await mockTriageWrites(page);
+  await suppressLocationPrompt(page);
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ status: 200, body: "ok" }));
+  await page.context().route("https://api.whatsapp.com/**", (route) => route.fulfill({ status: 200, body: "ok" }));
+  await page.context().route(/^https:\/\/[^/]*(?:googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net)\//, (route) => route.abort());
+}
+
 /** Intercepta window.open e guarda as URLs em window.__WA_OPENED__. */
 export async function captureWindowOpen(page: Page) {
   await page.addInitScript(() => {
@@ -121,13 +130,15 @@ export async function acceptAllTerms(page: Page) {
 }
 
 /** Preenche os contatos obrigatórios da etapa 7. */
-export async function fillContactStep(page: Page, contact: TriageContact) {
+export async function fillContactStep(page: Page, contact: TriageContact, preserveLocation = false) {
   await waitForStep(page, 7);
   await page.locator("#triage-field-name").fill(contact.name);
   await page.locator("#triage-field-phone").fill(contact.phone);
   await page.locator("#triage-field-email").fill(contact.email);
-  if (contact.city !== undefined) await page.locator("#triage-field-city").fill(contact.city);
-  await page.locator("#triage-field-neighborhood").fill(contact.neighborhood);
+  if (!preserveLocation) {
+    if (contact.city !== undefined) await page.locator("#triage-field-city").fill(contact.city);
+    await page.locator("#triage-field-neighborhood").fill(contact.neighborhood);
+  }
 }
 
 export async function submitTriage(page: Page) {
@@ -149,7 +160,7 @@ const DEFAULT_CONTACT: TriageContact = {
  */
 export async function completeConsoleTriage(
   page: Page,
-  opts: { symptom?: string | RegExp; contact?: Partial<TriageContact>; submit?: boolean } = {},
+  opts: { symptom?: string | RegExp; contact?: Partial<TriageContact>; submit?: boolean; preserveLocation?: boolean } = {},
 ) {
   const contact = { ...DEFAULT_CONTACT, ...(opts.contact ?? {}) };
   const symptom = opts.symptom ?? "Não lê disco";
@@ -201,7 +212,7 @@ export async function completeConsoleTriage(
   await acceptAllTerms(page);
 
   // Etapa 7 — contato e envio.
-  await fillContactStep(page, contact);
+  await fillContactStep(page, contact, opts.preserveLocation);
   if (opts.submit !== false) await submitTriage(page);
 }
 

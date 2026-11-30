@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
 
 const PAGE = "/servicos/conserto-de-som-e-audio-curitiba";
 
@@ -57,9 +58,16 @@ test.describe("Conserto de som e áudio — landing", () => {
   });
 
   test("CTA abre a triagem", async ({ page }) => {
+    await mockTriageOpening(page);
     await page.goto(`${PAGE}?triage=1`, { waitUntil: "domcontentloaded" });
-    await page.locator('[data-triage-source="servicos_som_audio_curitiba"]').first().click();
-    await expect(page.getByText(/Qual é o (aparelho|equipamento)/i)).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 20_000 });
+    const trigger = page.locator('[data-triage-source="servicos_som_audio_curitiba"]').first();
+    await trigger.evaluate(el => el.scrollIntoView({ block: "center" }));
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Triagem técnica" });
+    await expect(dialog).toHaveCount(1);
+    await expect(dialog.getByRole("heading", { name: /Identificação —/ })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("pdt_triage_draft_v1") ?? "null")?.state?.equipment)).toBe("som_audio");
   });
 });
 

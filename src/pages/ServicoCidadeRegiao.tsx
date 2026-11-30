@@ -97,16 +97,6 @@ export default function ServicoCidadeRegiao({ service }: Props) {
     url: canonical,
   };
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: symptom.faq.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-
   // Sibling cities links (regional cross-linking)
   const outrasCidades = CIDADES_REGIAO.filter((c) => c.slug !== cidadeInfo.slug);
   const slaMax = symptom.triage.slaMaxDays + cidadeInfo.slaBoost;
@@ -126,7 +116,6 @@ export default function ServicoCidadeRegiao({ service }: Props) {
         <meta property="og:url" content={canonical} />
         <script type="application/ld+json">{JSON.stringify(breadcrumb)}</script>
         <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
 
       <nav aria-label="Trilha de navegação" className="container-custom max-w-5xl pt-6 text-sm text-muted-foreground">
@@ -158,6 +147,7 @@ export default function ServicoCidadeRegiao({ service }: Props) {
               data-triage-category={symptom.category}
               data-triage-symptom={symptom.slug}
               data-triage-city={cidadeInfo.slug}
+              data-triage-city-label={cidadeInfo.nome}
             >
               {meta.callToAction} <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
@@ -214,6 +204,8 @@ export default function ServicoCidadeRegiao({ service }: Props) {
                 data-triage-source={`${sourceKey}_price`}
                 data-triage-category={symptom.category}
                 data-triage-symptom={symptom.slug}
+                data-triage-city={cidadeInfo.slug}
+                data-triage-city-label={cidadeInfo.nome}
               >
                 {meta.callToAction} <ArrowRight className="w-4 h-4 ml-1" />
               </Button>

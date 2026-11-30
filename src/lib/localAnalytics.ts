@@ -10,6 +10,8 @@
  * Esse bridge NÃO existe nesta rodada.
  */
 
+import { triageQualificationTags, triageTelemetryPath, triageTelemetryToken } from "./triageTelemetry";
+
 export type CanonicalEvent =
   | "virtual_page_view"
   | "cta_click"
@@ -120,6 +122,19 @@ function isSerializable(v: unknown): v is string | number | boolean {
 }
 
 function sanitize(input: Record<string, unknown>): Record<string, unknown> {
+  // Qualificação tem contrato mais restrito: a localização de CTAs pode ser
+  // factual, mas localização/contato digitados não são dados de analytics.
+  if (input.event === "triage_qualification") {
+    const out: Record<string, unknown> = { event: input.event };
+    const source = triageTelemetryToken(input.source);
+    const path = triageTelemetryPath(input.page_path);
+    const service = triageQualificationTags({ category: input.service }).category;
+    if (source) out.source = source;
+    if (path) out.page_path = path;
+    if (service) out.service = service;
+    if (input.completion_status === "completed") out.completion_status = "completed";
+    return out;
+  }
   const out: Record<string, unknown> = {};
   for (const [rawKey, value] of Object.entries(input)) {
     const key = rawKey.trim();

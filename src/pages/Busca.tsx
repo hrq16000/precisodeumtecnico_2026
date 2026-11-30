@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
@@ -22,6 +23,7 @@ const TYPE_FILTERS: { value: SearchEntryType | "todos"; label: string }[] = [
 ];
 
 export default function Busca() {
+  const hydrated = useHydrated();
   const [params, setParams] = useSearchParams();
   const initialQuery = params.get("q") ?? "";
   const [query, setQuery] = useState(initialQuery);
@@ -35,11 +37,17 @@ export default function Busca() {
 
   // Mantém a URL compartilhável sem recarregar a rota.
   useEffect(() => {
+    if (!hydrated) return;
     const t = window.setTimeout(() => {
-      const next = new URLSearchParams(params);
-      if (query.trim()) next.set("q", query.trim());
-      else next.delete("q");
-      setParams(next, { replace: true });
+      const value = query.trim();
+      // Evita uma navegação redundante na montagem e preserva parâmetros vivos.
+      if ((params.get("q") ?? "") !== value) {
+        setParams((next) => {
+          if (value) next.set("q", value);
+          else next.delete("q");
+          return next;
+        }, { replace: true });
+      }
       if (query.trim().length >= 3) {
         trackEvent("site_search", {
           search_term_length: query.trim().length,
@@ -50,7 +58,7 @@ export default function Busca() {
     }, 600);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, type, results.length]);
+  }, [hydrated, query, type, results.length]);
 
   const waMessage = [
     "Olá! Vim pela busca do site.",
@@ -107,7 +115,7 @@ export default function Busca() {
       <section className="py-10 bg-background">
         <div className="container-custom max-w-4xl">
           <SmartSearchWidget className="mb-8" />
-          <form role="search" onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <form role="search" aria-busy={!hydrated} onSubmit={(e) => e.preventDefault()} className="space-y-4">
             <label htmlFor="busca-input" className="block text-sm font-medium">
               O que você procura?
             </label>
@@ -119,6 +127,7 @@ export default function Busca() {
               <Input
                 id="busca-input"
                 data-testid="busca-input"
+                disabled={!hydrated}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ex.: notebook, Wi-Fi no Portão, São José dos Pinhais"
@@ -134,6 +143,7 @@ export default function Busca() {
                 <button
                   key={s}
                   type="button"
+                  disabled={!hydrated}
                   onClick={() => setQuery(s)}
                   className="rounded-full border border-border px-3 py-1 text-xs hover:border-success"
                 >
@@ -147,6 +157,7 @@ export default function Busca() {
                 <button
                   key={f.value}
                   type="button"
+                  disabled={!hydrated}
                   aria-pressed={type === f.value}
                   onClick={() => setType(f.value)}
                   className={`rounded-full px-4 py-1.5 text-sm border transition-colors ${

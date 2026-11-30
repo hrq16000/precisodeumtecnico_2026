@@ -97,6 +97,9 @@ test.describe("triagem — encoding da mensagem e fallback de popup", () => {
     await captureWindowOpen(page);
     await emulateSlowNetwork(page);
     await page.goto("/triagem-preview", { waitUntil: "domcontentloaded" });
+    // Budget initial cold hydration separately from user interactions, still
+    // under the 180s end-to-end deadline and with throttling enabled throughout.
+    await expect(page.getByText("Etapa 1/7")).toBeVisible({ timeout: 90_000 });
 
     await completeConsoleTriage(page, { contact: CONTACT });
 

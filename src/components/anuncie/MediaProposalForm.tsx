@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +23,7 @@ const PERIODS = ["Mensal", "Trimestral", "Campanha pontual"] as const;
  * canal único de contato do portal.
  */
 export function MediaProposalForm() {
+  const hydrated = useHydrated();
   const [segment, setSegment] = useState("");
   const [territory, setTerritory] = useState("");
   const [adType, setAdType] = useState<string>(AD_TYPES[0]);
@@ -45,9 +47,10 @@ export function MediaProposalForm() {
     [segment, territory, adType, period, contact, notes],
   );
 
-  const valid = segment.trim().length >= 2 && territory.trim().length >= 2;
+  const valid = hydrated && segment.trim().length >= 2 && territory.trim().length >= 2;
 
   function handleSubmit() {
+    if (!valid) return;
     const channel = "whatsapp";
     trackEvent("media_proposal_submit", {
       channel,
@@ -69,6 +72,7 @@ export function MediaProposalForm() {
   return (
     <form
       id="proposta"
+      aria-busy={!hydrated}
       className="rounded-lg border border-border bg-card p-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -85,6 +89,7 @@ export function MediaProposalForm() {
         <div>
           <Label htmlFor="mp-segment">Segmento do anunciante</Label>
           <Input
+            disabled={!hydrated}
             id="mp-segment"
             value={segment}
             onChange={(e) => setSegment(e.target.value)}
@@ -100,6 +105,7 @@ export function MediaProposalForm() {
         <div>
           <Label htmlFor="mp-territory">Cidade e/ou bairro</Label>
           <Input
+            disabled={!hydrated}
             id="mp-territory"
             value={territory}
             onChange={(e) => setTerritory(e.target.value)}
@@ -115,6 +121,7 @@ export function MediaProposalForm() {
         <div>
           <Label htmlFor="mp-adtype">Tipo de anúncio</Label>
           <select
+            disabled={!hydrated}
             id="mp-adtype"
             value={adType}
             onChange={(e) => setAdType(e.target.value)}
@@ -131,6 +138,7 @@ export function MediaProposalForm() {
         <div>
           <Label htmlFor="mp-period">Período desejado</Label>
           <select
+            disabled={!hydrated}
             id="mp-period"
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
@@ -147,6 +155,7 @@ export function MediaProposalForm() {
         <div className="sm:col-span-2">
           <Label htmlFor="mp-contact">Seu contato (nome e WhatsApp)</Label>
           <Input
+            disabled={!hydrated}
             id="mp-contact"
             value={contact}
             onChange={(e) => setContact(e.target.value)}
@@ -158,6 +167,7 @@ export function MediaProposalForm() {
         <div className="sm:col-span-2">
           <Label htmlFor="mp-notes">Observações (opcional)</Label>
           <Textarea
+            disabled={!hydrated}
             id="mp-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}

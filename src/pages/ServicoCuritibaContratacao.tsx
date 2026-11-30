@@ -157,7 +157,6 @@ export default function ServicoCuritibaContratacao() {
           areaServed: "Curitiba, PR",
         }}
         structuredData={[localBusinessSchema, serviceSchema]}
-        faq={local.faqs}
       />
 
       {/* Hero — contratação local */}

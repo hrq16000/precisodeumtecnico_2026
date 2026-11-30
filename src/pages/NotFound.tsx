@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Home, MessageCircle, Search } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-const NotFound = () => {
+const NotFoundPage = ({ nativeHead = false }: { nativeHead?: boolean }) => {
   const location = useLocation();
 
   // Rodada 25.2.1 — emissão de `virtual_page_view` é responsabilidade única
@@ -17,12 +17,12 @@ const NotFound = () => {
 
   return (
     <Layout>
-      <SEOHead
+      {!nativeHead && <SEOHead
         title="Página Não Encontrada | Preciso de Um Técnico"
         description="A página que você está procurando não foi encontrada. Volte para a página inicial ou entre em contato conosco."
         canonical={`https://precisodeumtecnico.com${location.pathname}`}
         noindex
-      />
+      />}
       
       <section
         data-testid="not-found"
@@ -91,4 +91,6 @@ const NotFound = () => {
   );
 };
 
+export const NativeNotFound = () => <NotFoundPage nativeHead />;
+const NotFound = () => <NotFoundPage />;
 export default NotFound;

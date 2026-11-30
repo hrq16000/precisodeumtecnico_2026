@@ -1,5 +1,4 @@
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
 import { Button } from "@/components/ui/button";
 import { CTASection } from "@/components/home/CTASection";
 import { CommercialTermsBlock } from "@/components/marketing/CommercialTermsBlock";
@@ -53,16 +52,6 @@ const whatsappLink = buildWhatsAppUrl({ service: "assistência técnica", source
 const Sobre = () => {
   return (
     <Layout>
-      <SEOHead
-        title="Sobre Nós | Preciso de Um Técnico"
-        description="Conheça a maior rede de técnicos especializados de Curitiba e Região Metropolitana. Nossa história, missão, valores e compromisso com a qualidade."
-        canonical="https://precisodeumtecnico.com/sobre"
-        breadcrumbs={[
-          { name: "Início", url: "https://precisodeumtecnico.com/" },
-          { name: "Sobre", url: "https://precisodeumtecnico.com/sobre" },
-        ]}
-      />
-
       {/* Hero */}
       <section className="relative py-16 md:py-24 hero-gradient overflow-hidden">
         <div className="absolute inset-0 hero-overlay" />

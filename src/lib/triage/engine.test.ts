@@ -194,6 +194,42 @@ describe("triage engine — mensagem WhatsApp humana", () => {
   });
 });
 
+describe("triage engine — contrato de handoff", () => {
+  it("preserva source/service/utm e somente o pathname de origem", () => {
+    const msg = buildWhatsAppTriageMessage(makeInitialStateV2(), "/triagem-preview?token=fixture#privado");
+    expect(msg).toContain("Origem: source=triage");
+    expect(msg).toContain("service=assistencia-tecnica");
+    expect(msg).toContain("utm_source=whatsapp_cta");
+    expect(msg).toContain("page=/triagem-preview");
+    expect(msg).not.toContain("token=");
+    expect(msg).not.toContain("privado");
+  });
+
+  it("prioriza cidade e bairro revisados sobre a rota de abertura", () => {
+    let s = makeInitialStateV2();
+    s = reducerV2(s, { type: "SET_EQUIPMENT", value: "videogame" });
+    s = reducerV2(s, { type: "SET_CONTACT", field: "city", value: "São José dos Pinhais" });
+    s = reducerV2(s, { type: "SET_CONTACT", field: "neighborhood", value: "Afonso Pena" });
+    const msg = buildWhatsAppTriageMessage(s, "/atendimento-nacional/curitiba/batel");
+    expect(msg).toContain("Cidade: São José dos Pinhais");
+    expect(msg).toContain("Bairro: Afonso Pena");
+    expect(msg).toContain("cidade=sao-jose-dos-pinhais");
+    expect(msg).toContain("bairro=afonso-pena");
+    expect(msg).not.toContain("cidade=curitiba");
+    expect(msg).not.toContain("bairro=batel");
+  });
+
+  it("não inventa localização nem exporta uma origem externa", () => {
+    const msg = buildWhatsAppTriageMessage(makeInitialStateV2(), "https://example.com/private?token=fixture");
+    expect(msg).not.toContain("Cidade:");
+    expect(msg).not.toContain("cidade=");
+    expect(msg).not.toContain("Bairro:");
+    expect(msg).not.toContain("bairro=");
+    expect(msg).not.toContain("page=");
+    expect(msg).not.toContain("example.com");
+  });
+});
+
 describe("triage engine — summary TV", () => {
   it("gera route Coleta e entrega + valor mínimo formatado", () => {
     let s = makeInitialStateV2();

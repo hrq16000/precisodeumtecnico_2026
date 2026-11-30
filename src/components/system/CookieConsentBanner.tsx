@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
-import { Cookie, SlidersHorizontal } from "lucide-react";
+import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -72,7 +72,7 @@ export function CookieConsentBanner() {
       aria-label="Consentimento de cookies"
       data-cookie-consent
 
-      className="fixed bottom-0 left-0 right-0 z-[60] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:right-auto sm:max-w-sm"
+      className="pointer-events-auto w-full max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl md:max-w-sm"
     >
       <div className="rounded-xl border border-border bg-card card-shadow p-3">
         <p className="flex items-start gap-2 text-xs leading-snug text-card-foreground">
@@ -118,11 +118,11 @@ export function CookieConsentBanner() {
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className={`mt-3 grid gap-2 ${showPrefs ? "grid-cols-2" : "grid-cols-3"}`}>
           <Button
             variant="outline"
             size="sm"
-            className="min-h-11 flex-1"
+            className="min-h-11 min-w-0 h-auto px-1 py-2 text-xs whitespace-normal sm:text-sm"
             onClick={() => decide({ analytics: false, ads: false })}
           >
             Recusar
@@ -130,7 +130,7 @@ export function CookieConsentBanner() {
           {showPrefs ? (
             <Button
               size="sm"
-              className="min-h-11 flex-1"
+              className="min-h-11 min-w-0 h-auto px-1 py-2 text-xs whitespace-normal sm:text-sm"
               onClick={() => decide({ analytics, ads })}
             >
               Salvar preferências
@@ -140,15 +140,14 @@ export function CookieConsentBanner() {
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-11 flex-1"
+                className="min-h-11 min-w-0 h-auto px-1 py-2 text-xs whitespace-normal sm:text-sm"
                 onClick={() => setShowPrefs(true)}
               >
-                <SlidersHorizontal className="mr-1 h-4 w-4" aria-hidden="true" />
                 Preferências
               </Button>
               <Button
                 size="sm"
-                className="min-h-11 flex-1"
+                className="min-h-11 min-w-0 h-auto px-1 py-2 text-xs whitespace-normal sm:text-sm"
                 onClick={() => decide({ analytics: true, ads: true })}
               >
                 Aceitar

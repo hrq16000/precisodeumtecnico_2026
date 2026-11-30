@@ -1,6 +1,8 @@
 import { Link } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import logoImg from "@/assets/logo.webp";
+import logoSmall from "@/assets/logo-160.webp";
+import logoMedium from "@/assets/logo-240.webp";
 import logoFallback from "@/assets/logo.png";
 
 interface LogoProps {
@@ -59,7 +61,7 @@ export function Logo({
       aria-label="Preciso de um Técnico - Início"
     >
       <picture>
-        <source srcSet={logoImg} type="image/webp" />
+        <source srcSet={`${logoSmall} 160w, ${logoMedium} 240w, ${logoImg} 450w`} sizes="(max-width: 640px) 110px, 142px" type="image/webp" />
         <img
           src={logoFallback}
           alt="Preciso de um Técnico"

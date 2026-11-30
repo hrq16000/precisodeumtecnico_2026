@@ -122,7 +122,6 @@ const RegiaoDetalhe = () => {
           priceMinBRL: 99.99,
           areaServed: neighborhood ? `${neighborhoodName}, ${cityName}` : cityName,
         }}
-        faq={cityFaqs.length > 0 ? cityFaqs : undefined}
         structuredData={[localSchema, offerSchema, reviewsSchema].filter(Boolean) as object[]}
 
       />
