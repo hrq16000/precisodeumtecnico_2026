@@ -615,8 +615,8 @@ html { scroll-behavior: smooth; }
       box-shadow var(--motion-duration-interaction) var(--motion-ease-out),
       border-color var(--motion-duration-interaction) var(--motion-ease-out);
   }
-  .stat-card:hover,
-  .trust-badge:hover {
+  .stat-card:hover:not(:focus-within),
+  .trust-badge:hover:not(:focus-within) {
     transform: translateY(-3px);
     box-shadow: var(--card-shadow-hover);
   }
@@ -640,7 +640,7 @@ html { scroll-behavior: smooth; }
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .motion-card:hover {
+    .motion-card:hover:not(:focus-within) {
       transform: translateY(-6px);
       border-color: hsl(var(--primary) / 0.28);
       box-shadow: var(--card-shadow-hover);

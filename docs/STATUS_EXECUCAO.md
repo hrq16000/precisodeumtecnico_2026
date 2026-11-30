@@ -402,3 +402,15 @@ Antes de cada intervenção, ler AGENTS.md, roadmap e este checkpoint mais recen
 - **Conflito visual evitado:** `09c7d231` reintroduziu um wrapper com `motion-safe:group-hover:scale-105` em `ServicesSection`, ao mesmo tempo em que o CSS já integrado aplicava `transform: scale(1.05)` diretamente à imagem sob `prefers-reduced-motion: no-preference`. A sobreposição poderia produzir zoom duplo. Removido apenas o wrapper redundante; preservado o zoom CSS validável e acessível, além do lift existente.
 - **Lovable:** os commits `09c7d231` e `e6dad976` demonstram atividade recente do bot Lovable no GitHub, mas o conector Lovable continuou retornando erro interno em `get_project`, `list_edits` e `send_message`. Não há confirmação de publicação de produção.
 - **Estado Git:** a micro-rodada segue integrada à `main`; esta correção de conciliação remove somente o efeito de zoom duplicado.
+
+
+## Correção de precedência de foco nos cards interativos — 30/11/2026
+
+- **Origem:** main `44cf3b21565748ab8220f48dc9bbc37cec8e7179`, após merge da micro-rodada Home #21.
+- **Achado comprovado:** a suíte `e2e/cinematic-motion.spec.ts` já exige que o card de serviço volte a `transform: none` quando recebe foco. O CSS global `.motion-card:hover` mantinha `translateY(-6px)` mesmo com foco de teclado, contrariando o contrato de acessibilidade e falhando nesse cenário.
+- **Implementado nesta micro-rodada:** os efeitos de hover de `.motion-card`, `.stat-card` e `.trust-badge` agora usam `:hover:not(:focus-within)`. O lift continua para ponteiro; o foco do teclado prevalece. Animações, sombras, foco visível e a regra de `prefers-reduced-motion` permanecem.
+- **Arquivos alterados:** `src/styles.css` e este checkpoint. Reutilizada a asserção E2E existente; nenhum teste redundante adicionado.
+- **Preservado:** conteúdo, rotas, CTA/atributos, tracking, preços, SEO, dados, integrações, animação de zoom, estrutura e dependências.
+- **Validação pendente:** CI da PR desta correção no SHA final. A execução da main consultada ([46472749313](https://github.com/hrq16000/precisodeumtecnico_2026/actions/runs/46472749313)) ainda apresenta gate de `og:image` ausente em `/status-os` e falhas E2E em áreas alheias a esta alteração; não declarar a suíte global aprovada.
+- **Publicação:** não publicada nesta etapa. Vercel continua proibida; sincronização/publicação Lovable exige confirmação do SHA no projeto existente e liberação dos gates aplicáveis.
+- **Rollback:** reverter somente o commit desta correção caso a CI focal demonstre regressão.
