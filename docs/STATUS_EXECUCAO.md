@@ -841,3 +841,28 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 1. Abrir PR da branch e acompanhar o CI.
 2. Se o CI passar, integrar a micro-rodada e confirmar a recepção do SHA no Lovable.
 3. Obter o log do build Lovable pelo botão **Detalhes**, corrigir apenas a causa comprovada e só então atualizar preview/publicar.
+
+
+### Atualização — CI #262 e correção de hidratação de rota — 30/11/2026
+
+- PR #24 foi encerrada sem merge; a branch corretiva foi preservada e recebeu commit adicional para manter o evento público `triage:open` depois da abertura direta. Não houve alteração na `main`.
+- HEAD da branch antes desta atualização: `0dc9515a233ec1b578e2fcfb3ec4b8ddb9e4ae82`.
+- CI #262 / run `46499321021` nesse HEAD:
+  - Verify: SUCCESS.
+  - E2E shards 1, 2 e 3: SUCCESS.
+  - E2E shard 4: FAILURE; 174 passed, 1 failed, 1 flaky, 1 skipped.
+  - As 16 falhas de category/preclassificação da execução anterior desapareceram; os 12 cenários de pré-classificação e os 4 cenários de contexto regional passaram.
+  - Falha determinística remanescente: `triage-portal-button.spec.ts`, caso “VOLTAR não faz o wizard avançar sozinho”; a abertura do diálogo não foi observada em 2 tentativas.
+  - `triage-events-lifecycle` registrou 1 falha inicial recuperada no retry (flaky).
+  - Security: SUCCESS; performance localidades: SUCCESS.
+  - Lighthouse: FAILURE apenas no gate mobile da Home por `total-blocking-time = 4038.86ms`. A execução correspondente da main (run `46491613162`, SHA `d4d4b281`) aprovou Lighthouse; manter o gate e reavaliar no próximo HEAD, sem relaxar limites.
+- Diagnóstico provável a validar: o efeito que fecha o modal por mudança de `location.pathname` pode reagir a uma atualização tardia do router durante hidratação inicial. Não foi declarado como causa confirmada.
+- Correção adicionada na branch: commit `80a75773f6b593bcde79e2c593e9c34a6f73de1c`. O launcher agora fecha apenas quando `window.location.pathname` realmente muda, evitando tratar a sincronização inicial do router como navegação. Aguardar CI específico antes de considerar resolvido.
+- PR substituta #25 será aberta para executar os gates no HEAD atualizado. Nenhum merge, deploy ou publicação realizado.
+- PR #23 (micro-rodada 2 da Home) segue aberta em branch independente e recebeu commits paralelos; não foi incorporada nem sobrescrita nesta correção.
+
+### Próximos gates
+1. CI integral no HEAD `80a75773`: triagem, E2E, Lighthouse, segurança e performance.
+2. Se todos os gates aprovarem, integrar seletivamente a correção e conciliar com PR #23 sem sobrescrever seus commits.
+3. Depois da integração, sincronizar Lovable e diagnosticar o build malsucedido a partir dos detalhes reais.
+4. Publicar somente após confirmar build/preview e integridade de produção.
