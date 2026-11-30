@@ -110,10 +110,11 @@ test("redução de movimento deixa todo o conteúdo visível sem animação", as
       .filter((record) => record.from === "0" && record.to === "1").length, 0),
   );
   expect(historicReveals).toBe(0);
-  const animatedElements = await page.locator("main, main section, footer").evaluateAll((elements) =>
+  // Transições CSS de 0,01ms podem ser observadas durante um frame; aguarde
+  // o estado final exato sem tolerar animação persistente ou reveals WAAPI.
+  await expect.poll(() => page.locator("main, main section, footer").evaluateAll((elements) =>
     elements.filter((element) => element.getAnimations().length > 0).length,
-  );
-  expect(animatedElements).toBe(0);
+  )).toBe(0);
 
   for (const element of await main.locator("section").all()) {
     await expect(element).toHaveCSS("opacity", "1");

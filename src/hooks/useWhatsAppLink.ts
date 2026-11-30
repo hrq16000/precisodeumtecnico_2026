@@ -1,31 +1,38 @@
-import { useEffect, useMemo, useState } from "react";
+import { useSyncExternalStore } from "react";
 import {
   buildWhatsAppUrl,
   currentSourcePage,
   readStoredLocation,
   type WhatsAppContext,
 } from "@/lib/whatsapp";
+import { LOCATION_UPDATED_EVENT } from "@/hooks/useUserRegion";
+import { useHydrated } from "@/hooks/useHydrated";
 
-/**
- * URL de WhatsApp segura para SSR/hidratação.
- *
- * O primeiro render (servidor e hidratação) usa apenas o contexto
- * determinístico recebido por props; localStorage e window.location só
- * entram após a hidratação — evitando mismatch de atributos no href.
- */
+function subscribe(onChange: () => void) {
+  window.addEventListener(LOCATION_UPDATED_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(LOCATION_UPDATED_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+// A string is a stable snapshot even though the storage reader creates objects.
+const serverLocationSnapshot = () => "{}";
+const clientLocationSnapshot = () => JSON.stringify(readStoredLocation());
+
+export function useWhatsAppLocation(): ReturnType<typeof readStoredLocation> {
+  return JSON.parse(useSyncExternalStore(subscribe, clientLocationSnapshot, serverLocationSnapshot));
+}
+
+/** SSR-safe URL; location is refreshed at hydration and on confirmed updates. */
 export function useWhatsAppLink(ctx: WhatsAppContext = {}): string {
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
-
-  const ctxKey = JSON.stringify(ctx);
-  return useMemo(() => {
-    const base = JSON.parse(ctxKey) as WhatsAppContext;
-    if (!hydrated) return buildWhatsAppUrl(base);
-    const stored = readStoredLocation();
-    return buildWhatsAppUrl({
-      ...stored,
-      ...base,
-      sourcePage: base.sourcePage ?? currentSourcePage(),
-    });
-  }, [hydrated, ctxKey]);
+  const hydrated = useHydrated();
+  const stored = useWhatsAppLocation();
+  if (!hydrated) return buildWhatsAppUrl(ctx);
+  return buildWhatsAppUrl({
+    ...stored,
+    ...ctx,
+    sourcePage: ctx.sourcePage ?? currentSourcePage(),
+  });
 }

@@ -1,20 +1,14 @@
-import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { isTriageEnabled, openTriage } from "@/lib/triageFlag";
-import { useWhatsAppLink } from "@/hooks/useWhatsAppLink";
+import { useWhatsAppLink, useWhatsAppLocation } from "@/hooks/useWhatsAppLink";
 import { useHydrated } from "@/hooks/useHydrated";
-import { readStoredLocation } from "@/lib/whatsapp";
 
 export function WhatsAppFloat() {
   const hydrated = useHydrated();
   const triageOn = isTriageEnabled(hydrated);
   const whatsappLink = useWhatsAppLink();
 
-  // SSR-safe: localStorage só após a hidratação (evita mismatch de atributos).
-  const [loc, setLoc] = useState<{ city?: string; neighborhood?: string }>({});
-  useEffect(() => {
-    setLoc(readStoredLocation());
-  }, []);
+  const loc = useWhatsAppLocation();
 
   if (triageOn) {
     return (
