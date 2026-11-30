@@ -134,5 +134,5 @@ Obter o erro completo em **Detalhes** do último build malsucedido no editor Lov
 - CI #262 no SHA `0dc9515a`: Verify PASS; shards E2E 1/2/3 PASS; shard 4 com 174 aprovados, 1 falha e 1 flaky. As 16 falhas de pré-classificação/contexto foram eliminadas. Security PASS e performance-localidades PASS.
 - Lighthouse mobile reprovou apenas o TBT da Home (4038.86 ms); main `d4d4b281` aprovou Lighthouse na execução comparável. Não alterar thresholds; reavaliar no próximo SHA.
 - Falha remanescente de abertura do diálogo no teste do botão Voltar levou a uma correção específica de sincronização inicial do pathname: commit `80a75773f6b593bcde79e2c593e9c34a6f73de1c`. Ainda sem CI/PR aprovados.
-- PR #25 será aberta sobre a mesma branch atualizada. Sem merge/deploy.
+- PR #26 aberta sobre a mesma branch atualizada. Sem merge/deploy.
 - Lovable continua sem build/prévia comprovadamente atualizados; não publicar e não alterar fila pausada de 37 mensagens.
