@@ -50,6 +50,8 @@ export const SLA = {
   /** Prazo mínimo em horas úteis para conclusão do atendimento */
   minBusinessHours: 72,
   minLabel: "3 dias úteis ou 72 horas úteis",
+  /** Rótulo curto para espaços reduzidos, como o hero. */
+  shortLabel: "a partir de 3 dias úteis",
   /** Prazo mínimo quando há necessidade de encomenda de peças */
   minWithPartsLabel: "15 dias úteis",
   /** Prazo máximo estimado (faixa) */
