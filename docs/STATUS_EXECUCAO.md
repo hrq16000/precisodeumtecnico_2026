@@ -586,3 +586,16 @@ FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 - **Publicação:** nenhuma nova publicação iniciada. Os gates de CI não são substituídos por aprovação manual; não relaxar budgets.
 - **Infra:** não usar Vercel; não criar Supabase/Neon; manter Lovable Cloud e o projeto Lovable existente.
 - **Próximo checkpoint:** integrar os três ativos WebP, validar a seleção por `srcSet`, remover o artifact temporário e executar a CI final. Só depois promover a PR #9 e confirmar sincronização/publicação Lovable.
+
+
+## Checkpoint PDT-R1 — CI #65 e redução do bloqueio Lighthouse | 30/11/2026 07:32 UTC
+
+- **Reconciliação:** PR #9 agora aponta para a base `be25728c990d94241c73c0892849730727c94a35`, HEAD `d691ee9838140af3c16858b32c97e3dddd40b0ed`, `mergeable=true`. A comparação branch→main está `ahead`, 89 commits exclusivos, 0 atrás. A main contém a evolução visual da Home; a candidata inclui as contribuições R1 conciliadas. Não houve merge nem deploy.
+- **CI observada:** run `46373663441`. Verify PASS; E2E 4/4 shards PASS; security PASS; performance-localidades PASS. Lighthouse FAIL. Jobs de pós-deploy e envio de sitemap skipped. Status Vercel indica somente build-rate-limit externo, não usar Vercel como mecanismo de publicação.
+- **Causa Lighthouse atual:** artefato `lighthouse-reports` do run `46373663441` foi inspecionado. As duas imagens da galeria Smart TV já usam variantes `480w` e deixaram de aparecer como desperdício no relatório. O único item restante é a logo `logo-160-Baq8csck.webp`, 160 px servidos para renderização aproximada de 144×44, 5.580 bytes, economia estimada 4.273 bytes. Aparece em seis das sete rotas auditadas; uma rota não apresenta o item. Não alterar budgets ou trocar minScore por tolerância.
+- **Estado de código:** `src/components/Logo.tsx` já usa `logo-160.webp` + `logo.webp` em srcset e sizes. `src/pages/ReparoSmartTVCuritiba.tsx` já usa os arquivos `smart-tv-apps-480.webp` e `smart-tv-bench-480.webp`. Portanto não repetir essas alterações. Falta uma variante realmente dimensionada/comprimida para o tamanho CSS observado, mantendo nitidez e logo original; validar o relatório depois.
+- **Lovable:** chamada atual a `get_project` falhou internamente. Estado de sincronização, preview e publicação continuam não confirmados. Nenhum consumo de créditos ou ação no Lovable.
+- **Feito nesta retomada:** main/PR conciliadas; falso positivo do guard eliminado; imagens Smart TV otimizadas; CI de Verify/E2E/segurança/performance passou; relatório Lighthouse analisado.
+- **Pendente:** gerar/usar variante da logo que elimine os ~4,3 KB de desperdício sem relaxar critérios; executar CI integral no SHA final; verificar Lovable e somente então publicar e fazer smoke. R1 ainda não homologada.
+- **Próximo passo:** micro-rodada de otimização do ativo da logo (sem dependência nova), seguida de CI integral. Depois confirmar sincronização Lovable e publicação. Estimativa restante: 2 micro-rodadas, sujeita à CI e ao acesso Lovable.
+- **Rollback:** não reverter as variantes Smart TV nem as alterações de segurança; qualquer ajuste da logo deve ser isolado e reversível.
