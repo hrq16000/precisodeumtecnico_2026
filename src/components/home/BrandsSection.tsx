@@ -22,14 +22,14 @@ export function BrandsSection() {
         </div>
 
         {/* Brands Grid — text-based for speed & reliability (no external fetch) */}
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 md:gap-4">
+        <div data-cinema-brand-grid className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 md:gap-4">
           {brands.map((brand) => (
             <div
               key={brand}
-              className="flex items-center justify-center h-16 md:h-20 px-3 bg-card border border-border rounded-xl hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300"
+              className="flex items-center justify-center h-16 md:h-20 px-3 bg-card border border-border rounded-xl"
               aria-label={`Atendemos ${brand}`}
             >
-              <span className="font-display font-bold text-base md:text-lg text-foreground/70 hover:text-primary transition-colors tracking-tight">
+              <span className="font-display font-bold text-base md:text-lg text-foreground/70 tracking-tight">
                 {brand}
               </span>
             </div>

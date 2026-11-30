@@ -396,3 +396,65 @@
     }
   }
 }
+
+
+/* R7.2e — Complete the discovery polish without duplicating R7.2d.
+ * The unlayered card shadow would override Tailwind's focus ring; retain
+ * that shadow, but guarantee an actual focus outline independently.
+ */
+[data-cinema-symptom-card]:focus-visible,
+[data-cinema-faq] [data-faq-question]:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+
+[data-cinema-symptom-card]:active {
+  border-color: hsl(var(--primary) / .65);
+  background-color: hsl(var(--primary) / .045);
+}
+
+[data-cinema-brand-grid] {
+  position: relative;
+}
+
+[data-cinema-brand-grid]::before {
+  content: "";
+  position: absolute;
+  inset: -.65rem 12% auto;
+  block-size: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / .55), hsl(var(--accent) / .65), transparent);
+  transform-origin: center;
+}
+
+[data-cinema-faq] [data-faq-item][data-state="open"] {
+  border-color: hsl(var(--primary) / .45);
+}
+
+[data-cinema-faq] [data-faq-question][data-state="open"] {
+  color: hsl(var(--primary));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cinema-faq] [data-faq-item] {
+    transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-cinema-brand-grid] {
+      view-timeline-name: --cinema-brand-grid;
+    }
+
+    [data-cinema-brand-grid]::before {
+      animation: cinema-brand-line 1ms linear both;
+      animation-timeline: --cinema-brand-grid;
+      animation-range: entry 0% entry 100%;
+    }
+
+    @keyframes cinema-brand-line {
+      from { transform: scaleX(.05); }
+      to { transform: scaleX(1); }
+    }
+  }
+}

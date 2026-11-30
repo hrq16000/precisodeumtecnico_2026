@@ -154,3 +154,10 @@ Preservar rotas, SEO, dados, privacidade, consentimento, preços, triagem, formu
 - Direção visual: painel com hierarquia, ícone, gradiente e linha luminosa estáticos; chips de contexto reagindo às escolhas, CTA estável e quebra de títulos longos; campos e sugestões adequados ao touch. Lista abre em movimento curto de 3 px/140 ms sem ocultar opções. Feedback de cor/borda 160 ms; ícone/seta dos sintomas 200 ms apenas em ponteiro preciso, sem mover o alvo. Foco e reduced-motion completos.
 - Autocomplete: setas navegam, Enter confirma opção real destacada, Escape fecha, aria-activedescendant mantém foco no campo, scroll local preserva destaque, vazio/loading reais. Não selecionar automaticamente; não alterar matching, dados ou handoff ao wizard. Manter IDs e data-testid existentes.
 - Aderência: R7.2c e R1 preservadas, #11 (handoff) continua separada; mudança focal, CSS nativo, sem dependências ou scripts externos. Não confundir código implementado com homologação. CI automática existente, sem rerun manual redundante.
+
+
+### 9.6 R7.2e — acabamento de marcas, FAQ e foco dos sintomas
+
+- Preservar o motor de busca/sintomas da R7.2d; garantir foco dos cards por outline independente da shadow decorativa, e feedback de press por cor/borda sem deslocar hit area.
+- Marcas atendidas: informação, não controle; manter os 18 nomes estáveis, retirar affordance falsa de clique e usar linha decorativa única scaleX .05→1 em CSS View Timeline (entry), sem captura de ponteiro ou animação dos rótulos. Fallback estático e sem JS.
+- FAQ: feedback funcional sincronizado com o estado Radix, foco explícito e borda/sombra de 160ms; nenhum novo estado, altura animada adicional, conteúdo/schema ou regra. Reduced-motion conserva destaque e interação. CI existente e QA real condicionam a homologação.

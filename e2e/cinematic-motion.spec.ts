@@ -208,3 +208,46 @@ test("home premium: toque mobile sem deslocar o CTA ou criar overflow", async ({
     await context.close();
   }
 });
+
+
+test("home: descoberta e FAQ respondem sem deslocar o alvo; marcas legíveis", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => sessionStorage.setItem("user_location_prompted_v2", "1"));
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
+
+  const symptoms = page.locator("[data-cinema-symptom-card]");
+  await expect(symptoms).toHaveCount(6);
+  const first = symptoms.first();
+  await expect(first).toHaveAttribute("href", "/upgrade-ssd-curitiba");
+  await first.scrollIntoViewIfNeeded();
+  await first.hover();
+  await expect(first).toHaveCSS("transform", "none");
+  const arrow = first.locator("[data-cinema-symptom-arrow]");
+  await expect.poll(() => arrow.evaluate(e => getComputedStyle(e).transform)).not.toBe("none");
+  await first.focus();
+  await page.keyboard.press("Tab");
+  await expect(symptoms.nth(1)).toBeFocused();
+  await expect(symptoms.nth(1)).toHaveCSS("outline-style", "solid");
+
+  const brands = page.locator("[data-cinema-brand-grid]");
+  await expect(brands.locator(":scope > div")).toHaveCount(18);
+  await expect(brands.getByText("Dell", { exact: true })).toBeVisible();
+  if (await page.evaluate(() => CSS.supports("animation-timeline", "view()"))) {
+    expect(await brands.evaluate(e => getComputedStyle(e, "::before").animationName)).toBe("cinema-brand-line");
+  }
+
+  const faq = page.locator("[data-cinema-faq]");
+  const question = faq.locator("[data-faq-question]").first();
+  await question.focus();
+  await page.keyboard.press("Enter");
+  await expect(question).toHaveAttribute("aria-expanded", "true");
+  await expect(faq.locator("[data-faq-item][data-state=open] [data-faq-answer]")).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(arrow).toHaveCSS("transform", "none");
+  expect(await brands.evaluate(e => getComputedStyle(e, "::before").animationName)).toBe("none");
+  await expect(question).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Space");
+  await expect(question).toHaveAttribute("aria-expanded", "false");
+});
