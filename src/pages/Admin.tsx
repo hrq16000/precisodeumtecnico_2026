@@ -472,7 +472,7 @@ export default function Admin() {
                 <section className="grid grid-cols-2 gap-3 text-sm">
                   <div><div className="text-muted-foreground text-xs">E-mail</div><div>{selected.email}</div></div>
                   <div><div className="text-muted-foreground text-xs">WhatsApp</div><div>{selected.phone}</div>
-                    <a className="mt-1 inline-flex min-h-9 items-center rounded-md bg-success px-3 text-xs font-semibold text-success-foreground"
+                    <a data-wa-source="admin-lead" data-service={selected.category || selected.symptom || "atendimento técnico"} aria-label={`Enviar mensagem no WhatsApp para ${selected.name}`} className="mt-1 inline-flex min-h-9 items-center rounded-md bg-success px-3 text-xs font-semibold text-success-foreground"
                       href={`https://wa.me/${(() => { const d = selected.phone.replace(/\D/g, ""); return d.startsWith("55") && d.length >= 12 ? d : `55${d}`; })()}?text=${encodeURIComponent(`Olá ${selected.name.split(" ")[0]}, aqui é da equipe Preciso de Um Técnico. Recebemos seu pedido e vamos continuar o atendimento por aqui.`)}`}
                       target="_blank" rel="noopener noreferrer">Enviar mensagem no WhatsApp</a></div>
                   <div><div className="text-muted-foreground text-xs">Cidade</div><div>{selected.city || "-"}</div></div>
