@@ -12,11 +12,10 @@ import {
   Star,
   Share2,
   RefreshCw,
-  Smartphone,
-  Hash,
 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
+import { STATUS_OS_SEO } from "@/lib/seo/routeSeo";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { QrCode } from "@/components/QrCode";
@@ -28,19 +27,17 @@ import {
   OS_STAGES,
   stageIndex,
   normalizeProtocol,
-  normalizePhone,
-  isValidPhone,
   formatEta,
   progressPercent,
   slaState,
   SLA_LABEL,
   registerLookupAttempt,
-  formatPhoneBR,
   OS_CONSENT_KEY,
   type ServiceOrderStatus,
 } from "@/lib/serviceOrder";
 import { SITE_ORIGIN, buildReviewLink } from "@/lib/reviews";
 import { findOsRecord } from "@/lib/serviceOrderRecords";
+import { createServiceOrderLookupGuard } from "@/lib/serviceOrderLookupGuard";
 
 const faq = [
   {
@@ -81,21 +78,15 @@ const faq = [
 ];
 
 const PROTOCOL_HINT = "Use o formato OS-ANO-NÚMERO (ex.: OS-2026-0001).";
-const PHONE_HINT = "Informe o celular com DDD (ex.: 41 99999-0000).";
 const POLL_MS = 45_000;
 const SLOW_MS = 7_000;
 
-type Mode = "protocol" | "phone";
-
 export default function StatusOrdemServico() {
   const [params, setParams] = useSearchParams();
-  const [mode, setMode] = useState<Mode>("protocol");
   const [protocol, setProtocol] = useState(params.get("os") ?? "");
-  const [phone, setPhone] = useState(formatPhoneBR(params.get("tel") ?? ""));
   const [loading, setLoading] = useState(false);
   const [slow, setSlow] = useState(false);
   const [order, setOrder] = useState<ServiceOrderStatus | null>(null);
-  const [list, setList] = useState<ServiceOrderStatus[] | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [localProtocol, setLocalProtocol] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -106,19 +97,53 @@ export default function StatusOrdemServico() {
   const [consent, setConsentState] = useState(false);
   const [consentMissing, setConsentMissing] = useState(false);
   const slowTimer = useRef<number | null>(null);
+  // Revogar/descartar invalida consultas em voo e polling anterior.
+  const lookupGuard = useRef(createServiceOrderLookupGuard()).current;
+
+  // Links legados por telefone não são uma entrada de consulta. Remova apenas
+  // o parâmetro desativado do histórico, preservando protocolo e atribuição.
+  useEffect(() => {
+    if (!params.has("tel")) return;
+    setParams((current) => {
+      current.delete("tel");
+      return current;
+    }, { replace: true });
+  }, [params, setParams]);
+
+  function invalidateLookup() {
+    lookupGuard.invalidate();
+    setOrder(null);
+    resetFeedback();
+    setLoading(false);
+    setSlow(false);
+    setLastSync(null);
+    if (slowTimer.current !== null) {
+      window.clearTimeout(slowTimer.current);
+      slowTimer.current = null;
+    }
+  }
+
+  useEffect(() => () => {
+    lookupGuard.setConsent(false);
+    if (slowTimer.current !== null) window.clearTimeout(slowTimer.current);
+  }, [lookupGuard]);
 
   // Consentimento LGPD da consulta pública — restaurado entre visitas.
   useEffect(() => {
     try {
-      setConsentState(window.localStorage?.getItem(OS_CONSENT_KEY) === "granted");
+      const granted = window.localStorage?.getItem(OS_CONSENT_KEY) === "granted";
+      lookupGuard.setConsent(granted);
+      setConsentState(granted);
     } catch {
       /* storage indisponível — decisão vale só nesta sessão */
     }
-  }, []);
+  }, [lookupGuard]);
 
   function setConsent(next: boolean) {
+    lookupGuard.setConsent(next);
     setConsentState(next);
     if (next) setConsentMissing(false);
+    else invalidateLookup();
     try {
       window.localStorage?.setItem(OS_CONSENT_KEY, next ? "granted" : "denied");
     } catch {
@@ -129,10 +154,9 @@ export default function StatusOrdemServico() {
 
   /** Remove o resultado em tela e apaga os rastros locais da consulta. */
   function discardLookupData() {
-    setOrder(null);
-    setList(null);
-    resetFeedback();
-    setPhone("");
+    lookupGuard.setConsent(false);
+    invalidateLookup();
+    setConsentMissing(false);
     setProtocol("");
     setParams({}, { replace: true });
     try {
@@ -202,22 +226,12 @@ export default function StatusOrdemServico() {
     return (Array.isArray(data) ? (data as ServiceOrderStatus[]) : []) ?? [];
   }, []);
 
-  const fetchByPhone = useCallback(async (digits: string) => {
-    const { data, error } = await supabase.rpc("get_service_orders_by_phone", {
-      _phone: digits,
-    });
-    if (error) throw error;
-    return (Array.isArray(data) ? (data as ServiceOrderStatus[]) : []) ?? [];
-  }, []);
-
-  async function runLookup(kind: Mode, value: string, silent = false) {
-    const normalized = kind === "protocol" ? normalizeProtocol(value) : normalizePhone(value);
-    const valid = kind === "protocol" ? normalized.length >= 4 : isValidPhone(normalized);
-    if (!valid) {
-      resetFeedback();
+  async function runLookup(value: string, silent = false) {
+    if (!lookupGuard.canBegin(silent)) return;
+    const normalized = normalizeProtocol(value);
+    if (normalized.length < 4) {
+      invalidateLookup();
       setInvalid(true);
-      setOrder(null);
-      setList(null);
       return;
     }
     if (!silent) {
@@ -225,64 +239,59 @@ export default function StatusOrdemServico() {
       if (!rate.allowed) {
         resetFeedback();
         setBlocked(rate.retryInSeconds);
-        trackEvent("os_status_rate_limited", { mode: kind });
+        trackEvent("os_status_rate_limited", { mode: "protocol" });
         return;
       }
       resetFeedback();
       setLoading(true);
       setOrder(null);
-      setList(null);
       setSlow(false);
+      if (slowTimer.current !== null) window.clearTimeout(slowTimer.current);
       slowTimer.current = window.setTimeout(() => setSlow(true), SLOW_MS);
-      trackEvent("os_status_lookup", { mode: kind, value_length: normalized.length });
+      trackEvent("os_status_lookup", { mode: "protocol", value_length: normalized.length });
     }
+    const ticket = lookupGuard.begin(silent);
+    if (ticket === null) return;
+    const isCurrent = () => lookupGuard.isCurrent(ticket);
     try {
-      const rows = kind === "protocol" ? await fetchByProtocol(normalized) : await fetchByPhone(normalized);
+      const rows = await fetchByProtocol(normalized);
+      if (!isCurrent()) return;
       setLastSync(new Date());
       if (!rows.length) {
         if (!silent) {
-          const local = kind === "protocol" ? findOsRecord(normalized) : null;
+          const local = findOsRecord(normalized);
           if (local) setLocalProtocol(local.protocol);
           else setNotFound(true);
         }
         return;
       }
-      if (kind === "phone" && rows.length > 1) {
-        setList(rows);
-        setOrder(rows[0]);
-      } else {
-        setList(null);
-        setOrder(rows[0]);
-      }
+      setOrder(rows[0]);
     } catch {
-      if (!silent) {
+      if (isCurrent() && !silent) {
         setUnavailable(true);
-        if (kind === "protocol") setLocalProtocol(findOsRecord(normalized)?.protocol ?? null);
+        setLocalProtocol(findOsRecord(normalized)?.protocol ?? null);
       }
     } finally {
-      if (!silent) {
+      if (!silent && lookupGuard.finish(ticket)) {
         setLoading(false);
         setSlow(false);
-        if (slowTimer.current) window.clearTimeout(slowTimer.current);
+        if (slowTimer.current !== null) {
+          window.clearTimeout(slowTimer.current);
+          slowTimer.current = null;
+        }
       }
     }
   }
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!consent) {
+    if (!lookupGuard.canBegin(false)) {
       setConsentMissing(true);
       return;
     }
-    if (mode === "protocol") {
-      const normalized = normalizeProtocol(protocol);
-      setParams(normalized ? { os: normalized } : {}, { replace: true });
-      void runLookup("protocol", normalized);
-    } else {
-      const digits = normalizePhone(phone);
-      setParams(digits ? { tel: digits } : {}, { replace: true });
-      void runLookup("phone", digits);
-    }
+    const normalized = normalizeProtocol(protocol);
+    setParams(normalized ? { os: normalized } : {}, { replace: true });
+    void runLookup(normalized);
   }
 
   // Atualização automática (polling leve) enquanto a aba estiver visível.
@@ -290,7 +299,7 @@ export default function StatusOrdemServico() {
     if (!order) return;
     const id = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
-      void runLookup("protocol", order.protocol, true);
+      void runLookup(order.protocol, true);
     }, POLL_MS);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -357,9 +366,8 @@ export default function StatusOrdemServico() {
   return (
     <Layout>
       <SEOHead
-        title="Status da Ordem de Serviço | Consulta pelo número da OS"
-        description="Consulte o andamento do seu atendimento técnico pelo número da Ordem de Serviço: etapa atual, barra de progresso, prazo estimado e observações. Sem cadastro."
-        canonical={`${SITE_ORIGIN}/status-os`}
+        {...STATUS_OS_SEO}
+        metadataFromRoute
         breadcrumbs={[
           { name: "Início", url: `${SITE_ORIGIN}/` },
           { name: "Status da OS", url: `${SITE_ORIGIN}/status-os` },
@@ -384,19 +392,15 @@ export default function StatusOrdemServico() {
           <form onSubmit={onSubmit} className="mb-10">
             <div className="flex flex-col sm:flex-row gap-3">
               <label htmlFor="os-input" className="sr-only">
-                {mode === "protocol" ? "Número da Ordem de Serviço" : "Celular cadastrado"}
+                Número da Ordem de Serviço
               </label>
               <Input
                 id="os-input"
-                value={mode === "protocol" ? protocol : phone}
-                onChange={(e) =>
-                  mode === "protocol"
-                    ? setProtocol(e.target.value)
-                    : setPhone(formatPhoneBR(e.target.value))
-                }
-                inputMode={mode === "phone" ? "tel" : "text"}
-                maxLength={mode === "phone" ? 16 : 24}
-                placeholder={mode === "protocol" ? "Ex.: OS-2026-0001" : "Ex.: (41) 99999-0000"}
+                value={protocol}
+                onChange={(e) => setProtocol(e.target.value)}
+                inputMode="text"
+                maxLength={24}
+                placeholder="Ex.: OS-2026-0001"
                 autoComplete="off"
                 className="h-12 text-base"
               />
@@ -495,10 +499,10 @@ export default function StatusOrdemServico() {
               <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
               <div className="text-sm">
                 <p className="font-semibold text-foreground mb-1">
-                  {mode === "protocol" ? "Número de OS inválido." : "Celular inválido."}
+                  Número de OS inválido.
                 </p>
                 <p className="text-muted-foreground">
-                  {mode === "protocol" ? PROTOCOL_HINT : PHONE_HINT}
+                  {PROTOCOL_HINT}
                 </p>
               </div>
             </div>
@@ -554,12 +558,10 @@ export default function StatusOrdemServico() {
                 <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
                 <div className="text-sm">
                   <p className="font-semibold text-foreground mb-1">
-                    {mode === "protocol"
-                      ? "Não encontramos nenhuma OS com esse número."
-                      : "Não encontramos Ordens de Serviço para esse celular."}
+                    Não encontramos nenhuma OS com esse número.
                   </p>
                   <p className="text-muted-foreground">
-                    {mode === "protocol" ? PROTOCOL_HINT : PHONE_HINT} Se o atendimento foi
+                    {PROTOCOL_HINT} Se o atendimento foi
                     solicitado há poucos minutos, o registro pode ainda não estar publicado.
                   </p>
                 </div>
@@ -568,28 +570,8 @@ export default function StatusOrdemServico() {
             </div>
           )}
 
-          {list && list.length > 1 && (
-            <div className="rounded-xl border border-border bg-card p-4 mb-6">
-              <p className="text-sm font-semibold text-foreground mb-3">
-                {list.length} Ordens de Serviço vinculadas a este celular
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {list.map((o) => (
-                  <button
-                    key={o.protocol}
-                    type="button"
-                    onClick={() => setOrder(o)}
-                    className={`rounded-lg border px-3 py-2 text-sm ${o.protocol === order?.protocol ? "border-primary text-primary" : "border-border text-muted-foreground"}`}
-                  >
-                    {o.protocol} · {OS_STAGES[stageIndex(o.status)].label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {order && (
-            <div className="rounded-xl border border-border bg-card p-6 mb-10">
+            <div data-os-result className="rounded-xl border border-border bg-card p-6 mb-10">
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
                 <h2 className="font-display text-xl font-bold text-foreground">
                   OS {order.protocol}

@@ -75,10 +75,10 @@ export function GlobalReveal() {
 
       const animation = element.animate(
         [
-          { opacity: initiallyVisible ? 1 : .86, transform },
+          { opacity: 0, transform },
           { opacity: 1, transform: "none" },
         ],
-        { duration: initiallyVisible ? 420 : 650, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" },
+        { duration: 680, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" },
       );
       animations.set(element, animation);
       const forget = () => {

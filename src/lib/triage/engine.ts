@@ -355,7 +355,10 @@ export function buildTriageSummary(state: TriageStateV2): TriageSummary {
 // ---------------------------------------------------------------------------
 // Mensagem WhatsApp humana
 // ---------------------------------------------------------------------------
-export function buildWhatsAppTriageMessage(state: TriageStateV2): string {
+export function buildWhatsAppTriageMessage(
+  state: TriageStateV2,
+  originPath = typeof window !== "undefined" ? window.location.pathname : "",
+): string {
   const s = buildTriageSummary(state);
   const shortId = state.sessionId.slice(0, 8);
   const now = new Date();
@@ -394,15 +397,18 @@ export function buildWhatsAppTriageMessage(state: TriageStateV2): string {
   if (s.notes) push("Observação adicional", s.notes);
   lines.push(template.closing);
   lines.push("");
-  // Página em que o visitante estava ao concluir a triagem.
-  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
-  if (pageUrl) lines.push(`Página de origem: ${pageUrl}`);
+  // Preserva atribuição do handoff legado, sem levar query/hash ou URL completa.
+  const candidate = originPath.split(/[?#]/, 1)[0];
+  const pagePath = /^\/(?!\/)[^\s?#]*$/.test(candidate) ? candidate : "";
+  if (pagePath) lines.push(`Página de origem: ${pagePath}`);
+  lines.push("Origem: source=triage", "service=assistencia-tecnica", "utm_source=whatsapp_cta");
+  if (pagePath) lines.push(`page=${pagePath}`);
   lines.push(`Triagem #${shortId} · ${dt} · v${TERMS_VERSION}`);
 
   const ctx = buildTriageContextSuffix({
     equipment: state.equipment,
     symptomSlug: state.symptom,
-    pathname: typeof window !== "undefined" ? window.location.pathname : "",
+    // Na revisão valem os campos confirmados/editados, não o slug da rota.
     neighborhoodFallback: state.contact.neighborhood?.trim() || undefined,
     cityFallback: state.contact.city?.trim() || undefined,
     urgency: state.urgency,

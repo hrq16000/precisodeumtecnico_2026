@@ -179,3 +179,45 @@
     display: none !important;
   }
 }
+
+
+/* Licensed public photos: subtle camera movement with a static SSR fallback. */
+[data-cinema-photo] {
+  display: block;
+  overflow: hidden;
+}
+
+[data-cinema-photo-image] {
+  transform-origin: center;
+  transition: transform 560ms var(--motion-ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-cinema-photo-image] {
+      animation: cinema-photo-arrival 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    @keyframes cinema-photo-arrival {
+      from { translate: 0 8px; opacity: .88; }
+      to { translate: 0 0; opacity: 1; }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-cinema-photo]:hover [data-cinema-photo-image] {
+      transform: scale(1.04);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cinema-photo-image] {
+    animation: none !important;
+    transform: none !important;
+    translate: none !important;
+    transition: none !important;
+  }
+}

@@ -1,4 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
+import { mockTriageOpening } from "./utils/triage";
+
+test.beforeEach(async ({ page }) => {
+  await mockTriageOpening(page);
+});
 
 /**
  * Contrato do CTA de triagem em páginas de bairro (Pinhais e demais):
@@ -43,28 +48,28 @@ const BAIRRO_CASES: Array<{
   expectedSymptomSlug: string;
 }> = [
   {
-    path: "/servico-em/pinhais/weissopolis/reparo-smart-tv",
+    path: "/servicos/reparo-smart-tv/pinhais/weissopolis",
     city: "pinhais",
     neighborhood: "weissopolis",
     expectedCategory: "tv",
     expectedSymptomSlug: "tv-smart-travando-apps",
   },
   {
-    path: "/servico-em/pinhais/weissopolis/troca-de-tela-tv",
+    path: "/servicos/troca-de-tela-tv/pinhais/weissopolis",
     city: "pinhais",
     neighborhood: "weissopolis",
     expectedCategory: "tv",
     expectedSymptomSlug: "tv-tela-quebrada",
   },
   {
-    path: "/servico-em/pinhais/weissopolis/configuracao-wifi",
+    path: "/servicos/configuracao-wifi/pinhais/weissopolis",
     city: "pinhais",
     neighborhood: "weissopolis",
     expectedCategory: "pc",
     expectedSymptomSlug: "wifi-lento-instavel",
   },
   {
-    path: "/servico-em/sao-jose-dos-pinhais/centro/reparo-smart-tv",
+    path: "/servicos/reparo-smart-tv/sao-jose-dos-pinhais/centro",
     city: "sao-jose-dos-pinhais",
     neighborhood: "centro",
     expectedCategory: "tv",
@@ -75,15 +80,11 @@ const BAIRRO_CASES: Array<{
 for (const c of BAIRRO_CASES) {
   test(`CTA de bairro propaga category/symptom/city/neighborhood em ${c.path}`, async ({ page }) => {
     const resp = await page.goto(c.path, { waitUntil: "domcontentloaded" });
-    if (!resp || resp.status() >= 400) {
-      test.skip(true, `rota não disponível (${resp?.status()})`);
-      return;
-    }
+    expect(resp?.status()).toBe(200);
+    expect(page.url()).toContain(c.path);
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
     const trigger = page.locator("[data-triage-source]").first();
-    if ((await trigger.count()) === 0) {
-      test.skip(true, "nenhum CTA de triagem renderizado");
-      return;
-    }
+    await expect(trigger).toBeVisible();
 
     // Sanity: data-attrs no DOM refletem a rota.
     await expect(trigger).toHaveAttribute("data-triage-category", c.expectedCategory);
@@ -103,13 +104,11 @@ for (const c of BAIRRO_CASES) {
 test("triage_open na fila local carrega city e neighborhood", async ({ page }) => {
   const target = BAIRRO_CASES[0];
   const resp = await page.goto(target.path, { waitUntil: "domcontentloaded" });
-  test.skip(!resp || resp.status() >= 400, `rota indisponível`);
-
+  expect(resp?.status()).toBe(200);
+  expect(page.url()).toContain(target.path);
+  await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
   const trigger = page.locator("[data-triage-source]").first();
-  if ((await trigger.count()) === 0) {
-    test.skip(true, "sem CTA");
-    return;
-  }
+  await expect(trigger).toBeVisible();
   await trigger.click();
   // aguarda o wizard aparecer para garantir que o launcher processou o evento
   await expect(page.getByRole("dialog")).toBeVisible({ timeout: 3000 });
@@ -121,4 +120,8 @@ test("triage_open na fila local carrega city e neighborhood", async ({ page }) =
   expect(openEv, "triage_open enfileirado").toBeTruthy();
   expect(openEv?.city).toBe(target.city);
   expect(openEv?.neighborhood).toBe(target.neighborhood);
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("pdt_triage_draft_v1") ?? "null")?.state)).toMatchObject({
+    equipment: "tv",
+    contact: { city: "Pinhais", neighborhood: "Weissópolis" },
+  });
 });

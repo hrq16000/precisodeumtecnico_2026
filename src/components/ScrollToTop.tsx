@@ -77,7 +77,10 @@ export function ScrollToTop() {
 
     // 1) Anchor scrolling — try now, then retry as the DOM grows.
     if (location.hash) {
-      const id = decodeURIComponent(location.hash.slice(1));
+      // TanStack pode fornecer hash sem o #; links nativos também precisam funcionar.
+      const fragment = location.hash.replace(/^#/, "");
+      let id = fragment;
+      try { id = decodeURIComponent(fragment); } catch { /* fragmento literal inválido */ }
       let resolved = false;
 
       const attempt = () => {

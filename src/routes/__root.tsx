@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, useEffect } from "react";
+import { lazy, StrictMode, Suspense, useEffect } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -7,6 +7,7 @@ import {
   Outlet,
   Scripts,
   useRouter,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { HelmetProvider } from "@/lib/helmet-compat";
@@ -16,7 +17,6 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/hooks/useAuth";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { GlobalReveal } from "@/components/GlobalReveal";
 import { RouteMotion } from "@/components/RouteMotion";
@@ -32,9 +32,11 @@ import NotFound from "@/pages/NotFound";
 // listeners, WhatsApp CTA click delegation). Guarded so SSR never executes it.
 import { initWebVitals } from "@/lib/webVitals";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import { primeWaAttribution } from "@/lib/waAttribution";
 import { initSentry, captureHandledError } from "@/lib/sentry";
 
 if (typeof window !== "undefined") {
+  primeWaAttribution();
   initSentry();
 
   window.addEventListener("error", (event) => {
@@ -75,7 +77,7 @@ if (typeof window !== "undefined") {
           ...(service !== undefined && { service }),
           ...(city !== undefined && { city }),
           ...(neighborhood !== undefined && { bairro: neighborhood }),
-          source_component: el.tagName.toLowerCase(),
+          source_component: el.dataset.waComponent || el.tagName.toLowerCase(),
           cta_id,
           ...(surface !== undefined && { surface }),
           ...(isWhatsAnchor && { destination: "whatsapp" }),
@@ -214,6 +216,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
+        rel: "preload",
+        as: "font",
+        href: "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        href: "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yygg_vb.woff2",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap",
       },
@@ -263,6 +279,27 @@ function RoutePageviewTracker() {
   return null;
 }
 
+function RouteScopedAuthProvider({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const requiresAuth =
+    pathname === "/auth" ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/");
+
+  if (!requiresAuth) return <>{children}</>;
+
+  return (
+    <Suspense fallback={null}>
+      <LazyAuthProvider>{children}</LazyAuthProvider>
+    </Suspense>
+  );
+}
+
+const LazyAuthProvider = lazy(() =>
+  import("@/hooks/useAuth").then((module) => ({ default: module.AuthProvider })),
+);
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
@@ -270,7 +307,7 @@ function RootComponent() {
       <GlobalErrorBoundary>
         <HelmetProvider>
           <QueryClientProvider client={queryClient}>
-          <AuthProvider>
+          <RouteScopedAuthProvider>
             <TooltipProvider>
               <Toaster />
               <Sonner />
@@ -285,7 +322,7 @@ function RootComponent() {
                 <Outlet />
               </Suspense>
             </TooltipProvider>
-          </AuthProvider>
+          </RouteScopedAuthProvider>
           </QueryClientProvider>
         </HelmetProvider>
       </GlobalErrorBoundary>

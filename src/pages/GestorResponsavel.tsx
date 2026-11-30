@@ -1,52 +1,15 @@
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Award, MapPin, Wrench } from "lucide-react";
 import { COMPANY } from "@/data/companyInfo";
-import { MANAGER, MANAGER_URL } from "@/data/manager";
-import { buildPersonSchema, buildOrganizationSchema } from "@/lib/schema/organization";
-import { buildLocalBusinessSchema } from "@/lib/schema/localBusiness";
+import { MANAGER } from "@/data/manager";
+import { managerFaq } from "@/lib/seo/managerHead";
 
-const faq = [
-  {
-    question: `Quem é o responsável técnico do ${COMPANY.brand}?`,
-    answer: `${MANAGER.shortBio} Ele define o protocolo de triagem, os critérios de diagnóstico e as condições comerciais aplicadas a todos os atendimentos.`,
-  },
-  {
-    question: "Desde quando a operação existe?",
-    answer: `A atuação técnica começou em ${COMPANY.foundingYear}. São ${COMPANY.experiencePhrase.toLowerCase()} em manutenção eletrônica, informática e infraestrutura.`,
-  },
-  {
-    question: "Qual é a área de atuação direta do gestor técnico?",
-    answer: `${MANAGER.areaOfService.join(", ")}. ${MANAGER.nationalNote}`,
-  },
-  {
-    question: "Como o orçamento é definido?",
-    answer:
-      "Sempre após a triagem técnica: o funil do site identifica equipamento, sintoma e modalidade (bancada, visita ou coleta) e apresenta o valor mínimo e o prazo antes de qualquer deslocamento.",
-  },
-];
 
 export default function GestorResponsavel() {
   return (
     <Layout>
-      <SEOHead
-        title={`Gestor Técnico Responsável — Desde ${COMPANY.foundingYear}`}
-        description={`Conheça o gestor técnico responsável pelo ${COMPANY.brand}: bio, certificações e área de atuação. Atuação em manutenção eletrônica e informática desde ${COMPANY.foundingYear}.`}
-        canonical={MANAGER_URL}
-        breadcrumbs={[
-          { name: "Início", url: `${COMPANY.website}/` },
-          { name: "Gestor Responsável", url: MANAGER_URL },
-        ]}
-        faq={faq}
-        structuredData={[
-          buildPersonSchema(),
-          buildOrganizationSchema(),
-          buildLocalBusinessSchema({ url: MANAGER_URL }),
-        ]}
-      />
-
       <section className="section-padding">
         <div className="container-custom max-w-4xl">
           <p className="text-sm font-semibold uppercase tracking-wide text-primary mb-2">
@@ -104,7 +67,7 @@ export default function GestorResponsavel() {
           <div className="mt-12">
             <h2 className="text-2xl font-display font-bold mb-4">Perguntas frequentes</h2>
             <div className="space-y-4">
-              {faq.map((f) => (
+              {managerFaq.map((f) => (
                 <details key={f.question} className="rounded-lg border border-border p-4">
                   <summary className="cursor-pointer font-semibold">{f.question}</summary>
                   <p className="mt-2 text-sm text-muted-foreground">{f.answer}</p>

@@ -21,6 +21,14 @@ export function HeroSection() {
         </div>
       </div>
 
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-30">
+        <div className="absolute inset-0" style={{
+        backgroundImage: `radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.1) 0%, transparent 40%)`
+      }} />
+      </div>
+
       <div className="container-custom relative z-10 py-4 md:py-16">
         <div className="max-w-3xl mx-auto text-center">
           {/* Badge — prova de autoridade factual acima da dobra */}
@@ -49,12 +57,7 @@ export function HeroSection() {
             Atendimento 24h via WhatsApp. O técnico vai até você!
           </p>
 
-          {/* Oferta âncora — preço (1) + Termos (2) com hierarquia forte */}
-          <div className="mb-4 max-w-xl mx-auto">
-            <OfferHighlight region="Curitiba e Brasil" />
-          </div>
-
-          {/* CTA principal — mantido acima da dobra no mobile (360/390/430px) */}
+          {/* CTA principal — antes da oferta para permanecer tocável com consentimento aberto */}
           <div className="flex flex-col gap-3 px-4 mb-4">
             <Button size="lg" className="w-full bg-[#15803D] hover:bg-[#116932] text-white font-bold text-lg py-5 rounded-xl shadow-lg shadow-green-500/30 transition-all hover:scale-[1.02]" asChild>
               <a href={whatsappLink} target="_blank" rel="noopener noreferrer" data-wa-source="hero" data-service="assistência técnica" data-cta-label="hero_whatsapp" aria-label="Solicitar atendimento pelo WhatsApp (hero)">
@@ -62,6 +65,11 @@ export function HeroSection() {
                 Solicitar Atendimento
               </a>
             </Button>
+          </div>
+
+          {/* Oferta âncora — preço (1) + Termos (2) com hierarquia forte */}
+          <div className="mb-4 max-w-xl mx-auto">
+            <OfferHighlight region="Curitiba e Brasil" />
           </div>
 
           {/* Sinais de confiança comprovados (abaixo do CTA) */}

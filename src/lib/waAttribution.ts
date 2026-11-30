@@ -58,20 +58,32 @@ export function computeAttribution(search: string, referrer: string, ownHost: st
     utm_medium,
     utm_campaign,
     referrer_host,
-    channel: classifyChannel(utm_medium, utm_source, referrer_host, own),
+    channel: p.get("gclid") ? "pago" : classifyChannel(utm_medium, utm_source, referrer_host, own),
   };
+}
+
+// Captura volátil no bootstrap cliente, antes de uma troca de rota SPA.
+// A persistência continua ocorrendo apenas no primeiro registro de auditoria.
+let initialAttribution: WaAttribution | null = null;
+export function primeWaAttribution(): void {
+  if (typeof window === "undefined" || initialAttribution) return;
+  initialAttribution = computeAttribution(window.location.search, document.referrer, window.location.hostname);
 }
 
 /** Primeira origem da sessão; reaproveitada em todos os cliques seguintes. */
 export function getSessionAttribution(): WaAttribution | null {
   if (typeof window === "undefined") return null;
+  primeWaAttribution();
   try {
     const saved = sessionStorage.getItem(KEY);
     if (saved) return JSON.parse(saved) as WaAttribution;
-    const a = computeAttribution(window.location.search, document.referrer, window.location.hostname);
-    sessionStorage.setItem(KEY, JSON.stringify(a));
-    return a;
+    sessionStorage.setItem(KEY, JSON.stringify(initialAttribution));
   } catch {
-    return null;
+    // Storage indisponível não deve apagar a atribuição em memória.
   }
+  return initialAttribution;
+}
+
+export function __resetWaAttributionForTests(): void {
+  initialAttribution = null;
 }

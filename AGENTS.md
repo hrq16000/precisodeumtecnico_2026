@@ -1,5 +1,15 @@
 # AGENTS.md — precisodeumtecnico_2026
 
+## Identidade e sincronização obrigatórias — Preciso de um Técnico (29/11/2026)
+
+- Este é o projeto pioneiro **Preciso de um Técnico**, distinto de **Encontre um Técnico**. Nunca misturar repositórios, branches, dados, integrações ou instruções dos dois produtos.
+- Repositório canônico: `hrq16000/precisodeumtecnico_2026`. Projeto Lovable existente: `2b500118-071b-4717-8af5-0a679643d5ee`. A branch acompanhada pelo Lovable é `main`.
+- O README documenta a sincronização bidirecional: alterações no Lovable são commitadas neste repositório; alterações integradas à `main` retornam ao projeto Lovable. Branches de trabalho e PRs abertas não aparecem no projeto conectado até serem integradas à `main`.
+- **Não usar Vercel** para desenvolvimento, preview, build, deploy, DNS, configuração ou validação deste projeto. Qualquer referência histórica a Vercel não constitui autorização nem requisito de gate.
+- Não fazer force-push, reset destrutivo ou sobrescrita de alterações do Lovable. Antes de integrar PR, reconciliar com o HEAD atual da `main`, verificar sobreposições e exigir CI integral aprovado.
+- A `main` está sem proteção de branch no checkpoint atual. Não ativar proteção que possa bloquear os commits diretos do Lovable sem antes validar um modelo compatível com a integração.
+- Não declarar sincronização apenas porque uma PR foi criada ou um commit foi feito: confirmar no Lovable o mesmo SHA da `main` e o estado “In sync with GitHub”. Sincronização não equivale a publicação.
+
 Instruções incrementais para referências visuais. Consultar antes o README e os contratos locais.
 
 ## Adoção controlada de referências visuais (17/11/2026)
@@ -40,6 +50,21 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Scheduled edge functions (triage-media-cleanup/alerts) require the x-internal-cron-token header verified via verify_internal_cron_token(); why: they run with service-role and must not be publicly callable.
 - Symptom assistant (`src/lib/symptomAssistant*.ts`) uses AI Gateway SDK with strict JSON schema; prices are derived in code from the route, never from the model; why: commercial claims are fail-closed.
 - Production smoke (`scripts/smoke-production.ts`, hourly workflow) is fetch-only; why: Lovable publishes do not trigger GitHub events, so hourly polling bounds detection to 1h.
+
+## Evolução 360° — ciclo local de 8 macro-rodadas (29/11/2026)
+
+- Fonte operacional: [docs/EVOLUCAO_360.md](docs/EVOLUCAO_360.md), complementa (não substitui) contratos atuais e `roadmap.md`. Executar somente a micro-rodada pendente após reconciliar main/PRs/Lovable. Manter documentação reutilizável por outros projetos sem alterar outros repositórios.
+- R1: estabilização; R2: triagem e assistente; R3: atribuição/consentimento; R4: migração segura do blog; R5: conteúdo local; R6: gestão de OS; R7: UX/performance; R8: SEO/indexação e homologação. Não rodar Max/fila Lovable. Não publicar alteração sem gate; registrar separadamente baseline, implementação, validação, merge, deploy e publicação real.
+- Rotas estáticas migradas para `head()` nativo devem ter uma única fonte de metadados, utilizando o resolver OG existente e mantendo os schemas necessários. Não estender a migração de SSR em massa sem validar contratos por rota.
+
+
+## Fonte única GitHub/Lovable — Preciso de um Técnico (29/11/2026)
+
+- Repositório canônico e único: `hrq16000/precisodeumtecnico_2026`; o projeto Lovable existente está confirmado em Settings → Git, conectado a este repositório e à branch `main`, com status “In sync with GitHub”. Não recriar ou trocar o vínculo.
+- Todas as mudanças, documentação, branches e PRs permanecem neste repositório. O Lovable acompanha `main`; commits em branches/PRs não aparecem no projeto sincronizado até serem integrados à `main`. Sincronização não equivale a publicação.
+- `hrq16000-a11y/precisodeumtecnico_old`/ `precisodeum_old` é somente histórico; não enviar novas alterações nem criar linha paralela.
+- Seguir [docs/INTEGRACAO_GITHUB_LOVABLE.md](docs/INTEGRACAO_GITHUB_LOVABLE.md) para merge, sincronização, preview e publicação. Não fazer merge com CI vermelho; não relaxar gates; não editar simultaneamente no Lovable e no GitHub sem reconciliação. Não rodar fila/Max nem gastar créditos do Lovable sem autorização explícita.
+
 - MCP uses the TanStack plugin at `/mcp` with verified OAuth tokens and the OAuth client claim required; why: public publication must not permit anonymous tool calls or copied app sessions.
 - Login and registration preserve canonical same-origin consent return paths; why: authorization IDs must survive authentication without open redirects.
 
@@ -51,7 +76,7 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Não repetir auditorias/implementações homologadas, não interromper trabalho alheio nem sobrescrever arquivos de outra frente; reconciliar diffs e contratos antes de merge. Micro-rodadas e QA proporcional; publication gate vigente e host autorizado de cada projeto. Documentação não equivale a release; sem credenciais/PII e sem fila/Max Mode Lovable ou gasto adicional presumido.
 - Decisão local obrigatória: Preciso de um Técnico é o projeto pioneiro, independente de Encontre um Técnico. Usar exclusivamente GitHub `hrq16000/precisodeumtecnico_2026:main` e Lovable existente; Vercel proibido em qualquer etapa. Preservar Lovable Cloud sem Supabase dedicado e sem migração de banco. Não integrar PRs #12/#14 como solução de Vercel. Ler [STATUS_EXECUCAO.md](docs/STATUS_EXECUCAO.md) e roadmap.md; não confundir PR aberta com atualização no Lovable. O SHA publicado precisa de confirmação no próprio Lovable.
 
-## Skill universal — Cinematic Motion & Scroll Experience (29/11/2026)
+## Skill universal — Cinematic Motion & Scroll Experience (30/11/2026)
 
 - Contrato permanente: [docs/SKILL_CINEMATIC_MOTION_ENGINE.md](docs/SKILL_CINEMATIC_MOTION_ENGINE.md). Consultar antes de criar ou ampliar animações.
 - Aplicar por contexto os cinco grupos (scroll, 3D, tipografia cinética, microinterações e scroll avançado) e os quatro níveis de adoção. Não copiar identidade ou conteúdo de referências e não atribuir tecnologias sem evidência.

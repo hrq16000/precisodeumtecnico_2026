@@ -75,6 +75,16 @@ test("scroll nas páginas de serviço e preço usa o mesmo layout; preferência 
 
 test.describe("SSR sem JavaScript", () => {
   test.use({ javaScriptEnabled: false });
+
+  test("página de serviço mantém galeria legível sem JavaScript", async ({ page }) => {
+    await page.goto("/assistencia-tecnica");
+    const band = page.getByTestId("public-photo-band");
+    await expect(band).toBeVisible();
+    const picture = band.locator("picture[data-cinema-photo]").first();
+    await picture.scrollIntoViewIfNeeded();
+    await expect(picture.locator("img[data-cinema-photo-image]")).toBeVisible();
+  });
+
   test("home preserva conteúdo e links antes da hidratação", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-cinema-hero] h1")).toBeVisible();
@@ -92,4 +102,23 @@ test.describe("SSR sem JavaScript", () => {
       return true;
     })).toBe(true);
   });
+});
+
+
+test("galeria de referências usa movimento de câmera sem ocultar imagens", async ({ page }) => {
+  await page.goto("/assistencia-tecnica");
+  const band = page.getByTestId("public-photo-band");
+  await expect(band).toBeVisible();
+  const picture = band.locator("picture[data-cinema-photo]").first();
+  await picture.scrollIntoViewIfNeeded();
+  const image = picture.locator("img[data-cinema-photo-image]");
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute("alt", /.+/);
+
+  const supportsViewTimeline = await page.evaluate(() => CSS.supports("animation-timeline", "view()"));
+  if (supportsViewTimeline) await expect(image).toHaveCSS("animation-name", "cinema-photo-arrival");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(image).toHaveCSS("animation-name", "none");
+  await expect(image).toBeVisible();
 });

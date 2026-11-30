@@ -3,14 +3,12 @@
  * Renderiza qualquer guia definido em src/data/enterpriseGuides.ts.
  */
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
 import { EnterpriseLinkCluster } from "@/components/seo/EnterpriseLinkCluster";
 import { ENTERPRISE_GUIDES, type EnterpriseGuide } from "@/data/enterpriseGuides";
 import { ENTERPRISE_LANDINGS } from "@/data/enterpriseLandings";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { trackWhatsAppClick } from "@/lib/analytics";
 import { AlertTriangle, BookOpen, CheckCircle2, MessageCircle } from "lucide-react";
 import { TrustStrip } from "@/components/marketing/TrustStrip";
 import { InlineTriageCTA } from "@/components/marketing/InlineTriageCTA";
@@ -39,8 +37,6 @@ import {
 
 
 
-const BASE = "https://precisodeumtecnico.com";
-
 interface Props {
   slug: string;
 }
@@ -51,7 +47,6 @@ export default function GuiaEmpresarial({ slug }: Props) {
   );
   if (!guide) return null;
 
-  const canonical = `${BASE}${guide.path}`;
   const waUrl = buildWhatsAppUrl({
     service: guide.whatsappService,
     sourcePage: guide.path,
@@ -119,62 +114,8 @@ export default function GuiaEmpresarial({ slug }: Props) {
     ? []
     : guide.sections.slice(0, 4).map((s) => s.title.replace(/^\d+\.\s*/, ""));
 
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: guide.title,
-    description: guide.metaDescription,
-    mainEntityOfPage: canonical,
-    inLanguage: "pt-BR",
-    author: { "@type": "Organization", name: "Preciso de um Técnico" },
-    publisher: { "@type": "Organization", name: "Preciso de um Técnico" },
-    articleSection: "Guias empresariais",
-  };
-
-  /** WebPage canônica das landings B2B (evita Article fora de contexto). */
-  const webPageSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${canonical}#webpage`,
-    name: guide.title,
-    description: guide.metaDescription,
-    url: canonical,
-    inLanguage: "pt-BR",
-    isPartOf: { "@type": "WebSite", name: "Preciso de um Técnico", url: `${BASE}/` },
-  };
-
-  /** Breadcrumb padronizado: Início › Empresas › página. */
-  const breadcrumbs = isB2BLanding
-    ? [
-        { name: "Início", url: `${BASE}/` },
-        { name: "Empresas", url: `${BASE}/servicos/suporte-tecnico-empresarial` },
-        { name: guide.title, url: canonical },
-      ]
-    : [
-        { name: "Início", url: `${BASE}/` },
-        { name: guide.title, url: canonical },
-      ];
-
   return (
     <Layout>
-      <SEOHead
-        title={guide.metaTitle}
-        description={guide.metaDescription}
-        canonical={canonical}
-        type={isInstitutional ? "website" : guide.serviceSchema ? "service" : "article"}
-        breadcrumbs={breadcrumbs}
-        faq={guide.faq}
-        service={isInstitutional ? undefined : guide.serviceSchema}
-        structuredData={
-          isInstitutional
-            ? [webPageSchema]
-            : isB2BLanding
-              ? [webPageSchema]
-              : guide.serviceSchema
-                ? []
-                : [articleSchema]
-        }
-      />
 
 
       <article>
@@ -264,7 +205,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
 
             {/* Rodada 3S — hub abre por pilares operacionais (amplitude). */}
             {isHubPilot && (
-              <section id="pilares" className="mb-10 scroll-mt-24">
+              <section id="pilares" data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                   Pilares operacionais
                 </h2>
@@ -274,7 +215,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
 
             {/* Rodada 3T — redes: público misto declarado antes do conteúdo. */}
             {isRedes && (
-              <section id="contextos-rede" className="mb-10 scroll-mt-24">
+              <section id="contextos-rede" data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                   Casa, home office e escritório
                 </h2>
@@ -306,7 +247,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
             )}
 
             {guide.sections.map((s) => (
-              <section key={s.id} id={s.id} className="mb-10 scroll-mt-24">
+              <section key={s.id} id={s.id} data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                   {s.title}
                 </h2>
@@ -359,7 +300,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
 
             {/* Rodada 3S — hub: mapa de serviços; serviço: fluxo e impacto. */}
             {isHubPilot && (
-              <section id="mapa-servicos" className="mb-10 scroll-mt-24">
+              <section id="mapa-servicos" data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                   Mapa de serviços empresariais
                 </h2>
@@ -369,7 +310,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
 
             {/* Rodada 3T — bloco de diferenciação por página. */}
             {isPreventiva && (
-              <section id="prioridades" className="mb-10 scroll-mt-24">
+              <section id="prioridades" data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                   Riscos e prioridades no registro
                 </h2>
@@ -378,7 +319,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
             )}
 
             {isBackup && (
-              <section id="conceitos-backup" className="mb-10 scroll-mt-24">
+              <section id="conceitos-backup" data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                   Sincronização, backup e recuperação
                 </h2>
@@ -387,7 +328,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
             )}
 
             {isRedes && (
-              <section id="limites-externos" className="mb-10 scroll-mt-24">
+              <section id="limites-externos" data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                   Cobertura, operadora e impressoras
                 </h2>
@@ -396,7 +337,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
             )}
 
             {isServicePilot && (
-              <section id="fluxo" className="mb-10 scroll-mt-24">
+              <section id="fluxo" data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                   Fluxo de atendimento e impacto operacional
                 </h2>
@@ -420,7 +361,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
 
 
 
-            <section id="checklist" className="mb-10 scroll-mt-24">
+            <section id="checklist" data-toc-anchor tabIndex={-1} className="mb-10 scroll-mt-24">
               <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                 Checklist de requisitos
               </h2>
@@ -434,7 +375,7 @@ export default function GuiaEmpresarial({ slug }: Props) {
               </div>
             </section>
 
-            <section id="limites" className="mb-12 scroll-mt-24">
+            <section id="limites" data-toc-anchor tabIndex={-1} className="mb-12 scroll-mt-24">
               <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                 Limites operacionais
               </h2>
@@ -460,15 +401,15 @@ export default function GuiaEmpresarial({ slug }: Props) {
 
 
 
-            <section id="faq" className="mb-12 scroll-mt-24">
+            <section id="faq" data-toc-anchor tabIndex={-1} className="mb-12 scroll-mt-24">
               <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                 Perguntas frequentes
               </h2>
               <div className="space-y-4">
                 {guide.faq.map((f) => (
-                  <div key={f.question} className="rounded-xl border border-border/50 bg-card p-4">
-                    <h3 className="font-semibold text-card-foreground mb-1">{f.question}</h3>
-                    <p className="text-sm text-muted-foreground">{f.answer}</p>
+                  <div key={f.question} data-faq-item className="rounded-xl border border-border/50 bg-card p-4">
+                    <h3 data-faq-question className="font-semibold text-card-foreground mb-1">{f.question}</h3>
+                    <p data-faq-answer className="text-sm text-muted-foreground">{f.answer}</p>
                   </div>
                 ))}
               </div>
@@ -493,15 +434,8 @@ export default function GuiaEmpresarial({ slug }: Props) {
                   data-wa-source={`guia-${guide.slug}-final`}
                   data-service={guide.whatsappService}
                   data-wa-tracked="b2b_final"
-                  onClick={() =>
-                    trackWhatsAppClick({
-                      source: `guia-${guide.slug}-final`,
-                      service: guide.whatsappService,
-                      city: guide.triage?.city,
-                      source_component: "b2b_cta_final",
-                      cta_label: "Falar sobre o meu cenário",
-                    })
-                  }
+                  data-wa-component="b2b_cta_final"
+                  data-city={guide.triage?.city}
                   className="inline-flex items-center gap-2 min-h-[48px] bg-[#25D366] hover:bg-[#20BD5A] text-white font-semibold px-6 py-3 rounded-xl transition-colors"
                 >
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />

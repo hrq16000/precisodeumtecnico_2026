@@ -9,7 +9,6 @@
  * aumentar relevância local sem duplicar conteúdo entre 100+ páginas
  * (usamos apenas 3 sintomas por página, escolhidos deterministicamente).
  */
-import { Helmet } from "@/lib/helmet-compat";
 import { SYMPTOMS, type Symptom } from "@/data/symptoms";
 import { buildSymptomFAQ } from "@/components/seo/SymptomFAQ";
 
@@ -144,9 +143,12 @@ export function RegionalSymptomFAQ({
         </div>
       </div>
       {jsonLd && (
-        <Helmet>
-          <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-        </Helmet>
+        // FAQPage no próprio bloco: SSR e SPA usam os mesmos dados da interface.
+        // Escapar "<" evita encerrar o script com texto do catálogo.
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
       )}
     </section>
   );

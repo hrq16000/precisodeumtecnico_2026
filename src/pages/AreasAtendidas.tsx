@@ -170,7 +170,7 @@ const AreasAtendidas = () => {
               ))}
             </div>
 
-            <h2 id="cobertura-curitiba-rmc" className="text-2xl md:text-3xl font-bold mb-6 scroll-mt-24">
+            <h2 id="cobertura-curitiba-rmc" data-toc-anchor tabIndex={-1} className="text-2xl md:text-3xl font-bold mb-6 scroll-mt-24">
               Curitiba e Região Metropolitana
             </h2>
             <div className="space-y-8">
@@ -235,7 +235,7 @@ const AreasAtendidas = () => {
               ))}
             </div>
 
-            <h2 id="cobertura-prova-social" className="text-2xl md:text-3xl font-bold mt-14 mb-6 scroll-mt-24">
+            <h2 id="cobertura-prova-social" data-toc-anchor tabIndex={-1} className="text-2xl md:text-3xl font-bold mt-14 mb-6 scroll-mt-24">
               Quem já foi atendido na região
             </h2>
             <div className="grid gap-4 md:grid-cols-3">
@@ -255,7 +255,7 @@ const AreasAtendidas = () => {
 
             {nationalCities.length > 0 && (
               <>
-                <h2 id="cobertura-nacional" className="text-2xl md:text-3xl font-bold mt-14 mb-4 scroll-mt-24">
+                <h2 id="cobertura-nacional" data-toc-anchor tabIndex={-1} className="text-2xl md:text-3xl font-bold mt-14 mb-4 scroll-mt-24">
                   Atendimento nacional
                 </h2>
                 <p className="text-muted-foreground mb-6 max-w-3xl">
@@ -285,7 +285,7 @@ const AreasAtendidas = () => {
               </>
             )}
 
-            <h2 id="cobertura-faq" className="text-2xl md:text-3xl font-bold mt-14 mb-6 scroll-mt-24">
+            <h2 id="cobertura-faq" data-toc-anchor tabIndex={-1} className="text-2xl md:text-3xl font-bold mt-14 mb-6 scroll-mt-24">
               Perguntas sobre cobertura
             </h2>
             <div className="space-y-4 max-w-3xl">

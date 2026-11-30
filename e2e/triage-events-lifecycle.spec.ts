@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { suppressLocationPrompt } from "./utils/triage";
+import { mockTriageOpening } from "./utils/triage";
 
 /**
  * Contratos de telemetria da triagem:
@@ -18,25 +18,23 @@ async function readQueue(page: Page): Promise<Evt[]> {
 }
 
 async function stubGeoIP(page: Page) {
-  await page.route("https://ipwho.is/**", (r) => r.fulfill({ status: 503, body: "{}" }));
-  await page.route("https://ipapi.co/json/**", (r) => r.fulfill({ status: 503, body: "{}" }));
-  await suppressLocationPrompt(page);
+  await mockTriageOpening(page);
 }
 
 test.describe("Triage lifecycle events", () => {
   test("avanço manual emite triage_step_next exatamente uma vez com step_id/step_index", async ({ page }) => {
     await stubGeoIP(page);
     await page.goto("/servicos/troca-de-tela-tv-curitiba", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
 
     await page.locator('button[data-triage-source="servicos_troca_tela_tv_curitiba"]').first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    // Navega até a etapa `serviceRoute` (a única que exige clique manual,
-    // sem auto-advance), passando por TV → LED → screen_broken → hoje.
-    await dialog.getByRole("button", { name: /^TV$/i }).first().click();
+    // TV e tela quebrada já vêm do CTA. Confirma o tipo e a urgência,
+    // sem repetir as escolhas que a rota forneceu.
+    await expect(dialog.getByRole("heading", { name: /Identificação — TV/i })).toBeVisible();
     await dialog.getByRole("radio", { name: /^LED$/i }).first().click();
-    await dialog.getByRole("radio", { name: /Tela quebrada/i }).first().click();
     await dialog.getByRole("radio", { name: /^Hoje$/i }).first().click();
     await dialog.getByRole("radio", { name: /72 horas/i }).first().click();
 
@@ -68,14 +66,13 @@ test.describe("Triage lifecycle events", () => {
   test("fechar wizard antes de concluir emite triage_abandoned com step atual", async ({ page }) => {
     await stubGeoIP(page);
     await page.goto("/servicos/troca-de-tela-tv-curitiba", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
 
     await page.locator('button[data-triage-source="servicos_troca_tela_tv_curitiba"]').first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    // Avança para etapa 2 (symptom via auto-advance) e depois clica em um sintoma
-    // para chegar em contextualAnswers (index 3).
-    await dialog.getByRole("button", { name: /^TV$/i }).first().click();
+    // Abandona na identificação, após pré-seleção da categoria da rota.
     await expect(dialog.getByRole("heading", { name: /Identificação/i })).toBeVisible();
 
     // Limpa fila para isolar o abandono.

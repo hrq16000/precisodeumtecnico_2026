@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TermsDialog } from "@/components/TermsDialog";
 import { TERMS_SOURCE } from "@/lib/termsSource";
 import { useForm } from "react-hook-form";
@@ -74,7 +74,12 @@ const cities = [
 export function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [acceptedTerms, setAcceptedTerms] = useState(() => getStoredTermsAcceptance());
+  // Keep the server and the first hydrated render identical. Restore an
+  // existing session acceptance only after hydration.
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  useEffect(() => {
+    setAcceptedTerms(getStoredTermsAcceptance());
+  }, []);
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
@@ -369,15 +374,15 @@ export function ContactForm() {
               aria-labelledby="terms-contact-label"
             />
             <span id="terms-contact-label" className="sr-only">Aceito os Termos de Orçamento Pré-Aprovado</span>
-            <label htmlFor="terms-contact" className="text-sm text-muted-foreground leading-tight cursor-pointer">
-              Li e concordo com os{" "}
+            <div className="text-sm text-muted-foreground leading-tight">
+              <label htmlFor="terms-contact" className="cursor-pointer">Li e concordo com os</label>{" "}
               <TermsDialog
                 source={TERMS_SOURCE.contactForm}
                 onAccept={() => setAcceptedTerms(true)}
                 triggerLabel="Termos de Orçamento Pré-Aprovado"
                 triggerClassName="text-primary font-semibold hover:underline cursor-pointer"
               />
-            </label>
+            </div>
           </div>
 
           <div className="flex flex-col gap-4 pt-2">

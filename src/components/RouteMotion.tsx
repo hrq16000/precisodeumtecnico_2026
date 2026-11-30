@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "@/lib/router-compat";
 
-/** Gentle navigation entrance, keeping the content readable above the fold. */
+/** Entrada por navegação com fallback SSR e cancelamento por foco/reduced-motion. */
 export function RouteMotion() {
   const location = useLocation();
 
@@ -12,10 +12,14 @@ export function RouteMotion() {
 
     const animation = main.animate(
       [
-        { opacity: 1, transform: "translate3d(0, 5px, 0)" },
-        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "translate3d(0, 12px, 0)" },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" },
       ],
-      { duration: 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "none" },
+      {
+        duration: 460,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+        fill: "backwards",
+      },
     );
     const onPreferenceChange = () => {
       if (reduced.matches) animation.cancel();
