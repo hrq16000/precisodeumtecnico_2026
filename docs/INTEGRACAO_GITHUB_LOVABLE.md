@@ -136,3 +136,17 @@ Obter o erro completo em **Detalhes** do último build malsucedido no editor Lov
 - Falha remanescente de abertura do diálogo no teste do botão Voltar levou a uma correção específica de sincronização inicial do pathname: commit `80a75773f6b593bcde79e2c593e9c34a6f73de1c`. Ainda sem CI/PR aprovados.
 - PR #26 aberta sobre a mesma branch atualizada. Sem merge/deploy.
 - Lovable continua sem build/prévia comprovadamente atualizados; não publicar e não alterar fila pausada de 37 mensagens.
+
+
+## Checkpoint de sincronização — pós-PR #26 — 30/11/2026
+
+- Main atual: `c5d2b35bd8c886403580fd1912bc4d22bf3037b8`; PR #26 integrada. CI #278 da PR passou Verify, E2E 4/4, Lighthouse, Security e Performance localidades.
+- CI #284 foi disparada para o push de `c5d2b35` e estava em andamento. A CI #259 da main anterior `d4d4b281` concluiu 11/11 jobs, inclusive smoke pós-publicação, mas não comprova que `c5d2b35` esteja publicado.
+- O projeto Lovable original continua sendo `2b500118-071b-4717-8af5-0a679643d5ee`. Nesta rodada, `get_project`, `list_messages`, `list_edits`, `read_file` e `get_project_knowledge` retornaram erro interno; Browser não conseguiu recuperar o contexto da aba. Sem leitura nova do SHA/preview e sem acesso ao conteúdo de **Detalhes**.
+- Última observação de editor disponível: pushes GitHub recebidos, porém com **Build malsucedido** e **A prévia está desatualizada**; 37 mensagens na fila pausada. Não retomar, limpar, reordenar ou enviar mensagem à fila.
+- PR #25 foi encerrada sem merge devido ao conflito documental introduzido por PRs paralelas. Seu delta funcional foi reaplicado seletivamente na PR #27, baseada na main atual; CI #285 pendente.
+- PR #23 continua em execução na branch anterior à PR #26; CI #283 pendente. Depois da CI, reaplicar seletivamente seu runtime/testes sobre a main atual, reconciliando docs.
+- Nenhuma publicação foi iniciada. Não usar Vercel/Neon e não publicar com preview desatualizado.
+
+### Próximo gate
+Recuperar leitura do projeto original e abrir **Detalhes** do último build malsucedido. Corrigir pelo Git somente a causa comprovada; aguardar preview com SHA igual à main; publicar pelo Lovable original; verificar domínio e executar smoke pós-publicação.
