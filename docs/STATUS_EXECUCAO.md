@@ -744,3 +744,24 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 4. Retomar a micro-rodada completa da Home em branch pequena após conciliar #13; não reaplicar a alteração de SLA sem verificar o estado atual da main.
 
 **Estado executivo:** R1 integrada e CI GitHub homologado; publicação Lovable ainda pendente. PR #10 integrada. R7 permanece divergida. PR #13 incompleta e reprovada. Estimativa: 1 micro-rodada para recuperar build/preview/publicação R1, 1–2 para conciliar e homologar R7, e 1 para concluir a Home; estimativa condicionada à disponibilidade do editor e dos gates.
+
+
+## Delta de continuidade — R1/PR10/R7 e bloqueio Lovable | 30/11/2026
+
+**Referência:** `PDT-R1-POSTMERGE-PR10-R7-LOVABLE-20261130`
+
+- Main antes deste registro: `020a2fe31b667de4c5e70b7210b8faee2d6c015a`.
+- PR #9: integrada; merge de código `a416b59f3ed06deacf9b642a80b1c47664b72f0d`. CI #241 passou 11/11 jobs após reexecução isolada do Lighthouse.
+- PR #10: integrada no commit `fd6401dd24963ef5f567da9b697e4c0912e9d75d`; CI #246 passou Verify, E2E 4/4, Lighthouse, Security e Performance localidades. Apenas +27 linhas de teste SSR/social em `e2e/route-seo-ssr.spec.ts`; sem runtime.
+- R7 seletiva: `AGENTS.md` agora referencia o contrato `SKILL_CINEMATIC_MOTION_ENGINE.md` e Emil/Reanimate; `e2e/global-motion.spec.ts` verifica navegação SPA, duração de 460 ms e retorno seguro à Home. Commits `84e9568084a69f6d2e5fc0a8d8310862051f4e07` e `37d9063b17352c8c7850d65e8c0f5e95f47f2f75`. CI #249/#250 ainda sem resultado final no checkpoint.
+- PR #19: permanece aberta e preservada, base `main`, HEAD `fb47d55d929fb6b5e6bc09370698f57b7ad29738`. Comparação atual: 17 commits à frente, 61 atrás, 23 caminhos; mergeable=false. A inspeção mostrou que a branch tem versões antigas de Hero/SLA/CTA, Services, GlobalReveal, RouteMotion, Layout, SmartSearch, CSS e testes; mesclá-la integralmente regrediria melhorias da main. A skill e o motor visual já estão presentes em versões mais atuais na main. Não fazer merge bruto nem force-push. Manter PR/branch como histórico enquanto CI da main valida a cobertura seletiva.
+- PR #22: fechada como supersedida; commit/branch preservados. Precedência de foco e teste já estão na main.
+- PR #10/PR #19 receberam comentários de conciliação para os demais agentes. PR #13 permanece fora deste escopo, conforme checkpoint anterior.
+
+### Lovable — impedimento ainda não resolvido
+- A aba do projeto original mostra os pushes recebidos até `020a2fe`, porém todos os itens observados continuam como **Build malsucedido** e **A prévia está desatualizada**.
+- Fila Lovable: 37 mensagens, pausada. UI ainda mostra `Reverting to earlier version…` e `Lovable is working…`. Não retomar, executar, limpar ou reordenar a fila; não enviar outra mensagem enquanto a operação estiver ativa.
+- Conector Lovable (`get_project`, `list_messages`, `list_edits`, `get_me`, `list_files`) falha internamente nesta sessão; aba de navegador é somente leitura. Não foi possível abrir **Detalhes** do build e obter o erro completo.
+- Nenhum deploy/publicação foi executado. Não usar Vercel/Neon. A publicação só pode avançar após o erro do build ser conhecido, preview atualizado e SHA confirmado no projeto original.
+
+**Estado:** R1 homologada e integrada em Git/CI; publicação Lovable pendente. PR #10 integrada. R7 runtime não será mesclada em versão antiga; PR #19 permanece preservada até confirmação final da conciliação. R1 é 1/8 com gates Git/CI completos; 0/8 ciclos totalmente encerrados com publicação confirmada.

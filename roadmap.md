@@ -138,3 +138,17 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - [ ] Conciliar seletivamente R7/#19, corrigir lint e executar CI própria.
 
 **Estado da rodada:** R1 = 1/8 com gates Git/CI concluídos; ciclo de publicação ainda aberto. Nenhuma macro-rodada posterior foi declarada homologada.
+
+
+## Delta de continuidade — 30/11/2026
+
+- [x] R1 PR #9 integrada; CI #241 pós-merge 11/11 PASS após retry isolado do Lighthouse.
+- [x] PR #10 integrada em `fd6401dd24963ef5f567da9b697e4c0912e9d75d`; CI #246 Verify/E2E 4/4/Lighthouse/Security/Performance PASS.
+- [x] Contrato de motion Emil/Reanimate incorporado ao AGENTS e teste de retorno SPA/Home adicionado à main (`84e9568`, `37d9063`); CI main #249/#250 ainda pendente.
+- [x] PR #22 fechada como supersedida, mantendo branch/commit.
+- [ ] PR #19 preservada e retargetada para main; 17 commits à frente/61 atrás/23 caminhos. Não mesclar a branch antiga: seus componentes de Home/SEO/motion estão defasados em relação à main. Aguardar CI da main e fechar como supersedida somente após validação da cobertura seletiva.
+- [ ] Lovable: obter erro em **Detalhes** do build; pushes recebidos até `020a2fe`, mas build falha e preview está desatualizado. Fila 37 permanece pausada.
+- [ ] Após corrigir o build, confirmar SHA e preview no Lovable original, publicar e executar smoke no domínio.
+- [ ] Depois do fechamento da R1 em produção, retomar R2–R8 sem reconstruir as entregas existentes.
+
+**Contagem:** R1 = 1/8 com gates Git/CI homologados; 0/8 ciclos completos com publicação Lovable confirmada.
