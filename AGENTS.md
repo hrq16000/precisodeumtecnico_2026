@@ -85,3 +85,18 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - `/mcp` requires verified OAuth with client claim; why: no anonymous tools.
 - Auth keeps validated same-origin return paths; why: no open redirects.
 - Catalog writes and admin sign-in gate on `has_role` admin; public catalog via signed URLs; why: private bucket.
+
+
+## Skill universal — Cinematic Motion & Scroll Experience (30/11/2026)
+
+- Contrato permanente: [docs/SKILL_CINEMATIC_MOTION_ENGINE.md](docs/SKILL_CINEMATIC_MOTION_ENGINE.md). Consultar antes de criar ou ampliar animações.
+- Aplicar por contexto os cinco grupos (scroll, 3D, tipografia cinética, microinterações e scroll avançado) e os quatro níveis de adoção. Não copiar identidade/conteúdo de referências nem atribuir tecnologias sem evidência.
+- Reutilizar CSS 3D, WAAPI, Intersection Observer e componentes existentes antes de avaliar bibliotecas. Não instalar Motion/GSAP/Three.js/Lenis automaticamente. Preservar SSR visível, reduced-motion, teclado, touch, SEO, formulários, triagem e budgets.
+- Em atendimento, autenticação e admin, priorizar clareza e velocidade; não impor efeitos pesados. Validar 390/768/1440, JavaScript desabilitado, foco, movimento reduzido, navegação e Web Vitals.
+- Esta skill não autoriza Vercel, mudança de banco, nova infraestrutura, fila/Max Mode ou gasto de créditos Lovable. Regras específicas deste projeto prevalecem.
+
+## Diretriz de motion autoral — Emil + Reanimate
+
+- O portal deve ser vivo, dinâmico e interativo nas superfícies aplicáveis, com estados úteis e movimento proporcional ao contexto, sem loops gratuitos nem atraso na tarefa.
+- Consultar [docs/skills/EMIL_DESIGN_ENGINEERING.md](docs/skills/EMIL_DESIGN_ENGINEERING.md) antes de refinar interações. Reanimate complementa timing/easing/stagger; não instalar CLI/binários nem copiar UI, ativos ou código de terceiros.
+- Reutilizar componentes canônicos e conciliar a main atual antes de qualquer expansão. Preservar reduced-motion, acessibilidade, performance, contratos comerciais e gates vigentes.

@@ -59,14 +59,20 @@ test("revela seções e cartões ao entrar na viewport", async ({ page }) => {
   await expectReveal(laterSection, 680);
 });
 
-test("mantém a entrada de movimento na navegação SPA", async ({ page }) => {
+test("mantém a entrada de movimento na navegação SPA e o retorno seguro à Home", async ({ page }) => {
   await page.addInitScript(() => {
-    const motionWindow = window as typeof window & { __routeAnimations?: number };
+    const motionWindow = window as typeof window & {
+      __routeAnimations?: number;
+      __routeAnimationDurations?: number[];
+    };
     const originalAnimate = Element.prototype.animate;
     motionWindow.__routeAnimations = 0;
+    motionWindow.__routeAnimationDurations = [];
     Element.prototype.animate = function (keyframes, options) {
       if (this.tagName === "MAIN") {
         motionWindow.__routeAnimations = (motionWindow.__routeAnimations ?? 0) + 1;
+        const duration = typeof options === "number" ? options : options?.duration;
+        if (typeof duration === "number") motionWindow.__routeAnimationDurations?.push(duration);
       }
       return originalAnimate.call(this, keyframes, options);
     };
@@ -77,11 +83,22 @@ test("mantém a entrada de movimento na navegação SPA", async ({ page }) => {
   expect(await page.evaluate(() => (window as typeof window & { __routeAnimations?: number }).__routeAnimations ?? 0)).toBe(0);
   await page.getByRole("link", { name: "Preços", exact: true }).first().click();
 
-  await expect(page).toHaveURL(/\/precos$/);
-  await expect
-    .poll(() => page.evaluate(() => (window as typeof window & { __routeAnimations?: number }).__routeAnimations ?? 0))
-    .toBeGreaterThanOrEqual(1);
+  await expect(page).toHaveURL(/\\/precos$/);
+  await expect.poll(() => page.evaluate(() =>
+    (window as typeof window & { __routeAnimations?: number }).__routeAnimations ?? 0,
+  )).toBe(1);
   await expect(page.locator("main section").first()).toHaveCSS("opacity", "1");
+  expect(await page.evaluate(() =>
+    (window as typeof window & { __routeAnimationDurations?: number[] }).__routeAnimationDurations,
+  )).toEqual([460]);
+
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("[data-cinema-hero] h1")).toBeVisible();
+  await expect(page.locator("main")).toHaveCSS("opacity", "1");
+  expect(await page.evaluate(() =>
+    (window as typeof window & { __routeAnimations?: number }).__routeAnimations,
+  )).toBe(1);
 });
 
 test("observa seções adicionadas depois da hidratação", async ({ page }) => {
