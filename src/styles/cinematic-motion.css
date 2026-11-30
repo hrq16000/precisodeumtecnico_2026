@@ -303,7 +303,7 @@
     }
 
     [data-cinema-benefit]:hover:not(:focus-within) [data-cinema-icon] { transform: scale(1.06) rotate(-3deg); }
-    [data-cinema-service]:hover:not(:focus-within) [data-cinema-service-image] { transform: scale(1.045); }
+    [data-cinema-service]:hover:not(:focus-within) [data-cinema-service-image] { transform: scale(1.05); }
     [data-cinema-service]:hover:not(:focus-within) [data-cinema-arrow] { transform: translateX(3px); }
   }
 }

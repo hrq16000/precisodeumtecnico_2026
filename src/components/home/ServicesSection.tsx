@@ -1,20 +1,15 @@
 import { Reveal } from "@/components/Reveal";
 import { Link } from "@/lib/router-compat";
-import { 
-  Monitor, 
-  Laptop, 
-  Camera, 
-  Zap, 
-  Wifi, 
-  Wind, 
-  Wrench, 
-  Tv,
-  Server,
+import {
+  Monitor,
+  Laptop,
+  Camera,
+  Zap,
+  Wifi,
+  Wind,
   Smartphone,
-  Printer,
-  Building,
   ArrowRight,
-  Gamepad2
+  Gamepad2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackCtaClick } from "@/lib/analytics";
@@ -35,7 +30,7 @@ const services = [
     alt: "Manutenção de informática e computadores",
     description: "Manutenção, formatação, limpeza e upgrade de computadores desktop.",
     href: "/servicos/informatica",
-    color: "bg-blue-500/10 text-blue-600",
+    color: "text-blue-600",
     image: serviceComputer,
     price: "A partir de R$ 99,99",
   },
@@ -45,7 +40,7 @@ const services = [
     alt: "Conserto e manutenção de notebooks",
     description: "Conserto de tela, teclado, bateria, limpeza interna e upgrade.",
     href: "/servicos/notebooks",
-    color: "bg-indigo-500/10 text-indigo-600",
+    color: "text-indigo-600",
     image: serviceNotebook,
     price: "A partir de R$ 149,99",
   },
@@ -55,7 +50,7 @@ const services = [
     alt: "Instalação de câmeras CFTV de segurança",
     description: "Instalação e manutenção de sistemas de câmeras de segurança.",
     href: "/servicos/cftv",
-    color: "bg-purple-500/10 text-purple-600",
+    color: "text-purple-600",
     image: serviceCftv,
     price: "A partir de R$ 199,99",
   },
@@ -65,7 +60,7 @@ const services = [
     alt: "Serviços de elétrica residencial e comercial",
     description: "Instalações elétricas residenciais e comerciais conforme normas.",
     href: "/servicos/eletrica",
-    color: "bg-yellow-500/10 text-yellow-600",
+    color: "text-yellow-600",
     image: serviceEletrica,
     price: "A partir de R$ 99,99",
   },
@@ -75,7 +70,7 @@ const services = [
     alt: "Configuração de redes Wi-Fi e roteadores",
     description: "Configuração de redes, roteadores e sistemas mesh.",
     href: "/servicos/redes",
-    color: "bg-cyan-500/10 text-cyan-600",
+    color: "text-cyan-600",
     image: serviceRedes,
     price: "A partir de R$ 99,99",
   },
@@ -85,7 +80,7 @@ const services = [
     alt: "Instalação e manutenção de ar-condicionado",
     description: "Instalação, limpeza e manutenção de aparelhos de ar.",
     href: "/servicos/ar-condicionado",
-    color: "bg-teal-500/10 text-teal-600",
+    color: "text-teal-600",
     image: serviceAr,
     price: "A partir de R$ 149,99",
   },
@@ -95,7 +90,7 @@ const services = [
     alt: "Reparo de celulares e tablets",
     description: "Reparo de telas, baterias e componentes de dispositivos móveis.",
     href: "/servicos/celulares",
-    color: "bg-emerald-500/10 text-emerald-600",
+    color: "text-emerald-600",
     image: serviceCelular,
     price: "A partir de R$ 99,99",
   },
@@ -105,7 +100,7 @@ const services = [
     alt: "Conserto de games e consoles PlayStation Xbox",
     description: "Conserto de PlayStation, Xbox, Nintendo e controles.",
     href: "/servicos/games",
-    color: "bg-rose-500/10 text-rose-600",
+    color: "text-rose-600",
     image: serviceGames,
     price: "A partir de R$ 99,99",
   },
@@ -114,7 +109,7 @@ const services = [
 export function ServicesSection() {
   return (
     <section className="py-16 md:py-24 bg-background" id="servicos">
-      <div className="container mx-auto px-4">
+      <div className="container-custom">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <span className="inline-block px-4 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">
@@ -124,19 +119,33 @@ export function ServicesSection() {
             Soluções Completas em Assistência Técnica
           </h2>
           <p className="text-muted-foreground text-lg">
-            Oferecemos uma ampla gama de serviços técnicos para residências e empresas. 
-            Técnicos especializados e garantia em todos os serviços.
+            Oferecemos uma ampla gama de serviços técnicos para residências e
+            empresas. Técnicos especializados e garantia em todos os serviços.
           </p>
         </div>
 
         {/* Services Grid with Images */}
-        <Reveal stagger={45} variant="scale" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Reveal
+          stagger={45}
+          variant="scale"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
           {services.map((service) => (
             <Link
               key={service.title}
               to={service.href}
-              onClick={() => trackCtaClick({ surface: "services_section", cta_id: "service_card", label: service.title, destination: service.href, service: service.title })}
-              data-cinema-card data-cinema-service className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-colors duration-300"
+              onClick={() =>
+                trackCtaClick({
+                  surface: "services_section",
+                  cta_id: "service_card",
+                  label: service.title,
+                  destination: service.href,
+                  service: service.title,
+                })
+              }
+              data-cinema-card
+              data-cinema-service
+              className="group motion-card bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {/* Image */}
               <div className="relative h-40 overflow-hidden bg-secondary">
@@ -147,13 +156,16 @@ export function ServicesSection() {
                   height={160}
                   loading="lazy"
                   decoding="async"
-                  data-cinema-service-image className="w-full h-full object-cover"
+                  data-cinema-service-image
+                  className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).style.display = "none";
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className={`absolute top-3 left-3 w-10 h-10 rounded-lg ${service.color} flex items-center justify-center backdrop-blur-xs`}>
+                <div
+                  className={`absolute top-3 left-3 w-10 h-10 rounded-lg bg-background/90 ${service.color} flex items-center justify-center`}
+                >
                   <service.icon className="w-5 h-5" />
                 </div>
                 <div className="absolute bottom-3 left-3 right-3">
@@ -182,7 +194,17 @@ export function ServicesSection() {
         {/* CTA */}
         <div className="text-center mt-12">
           <Button size="lg" asChild>
-            <Link to="/servicos" onClick={() => trackCtaClick({ surface: "services_section", cta_id: "view_all_services", label: "Ver todos os serviços", destination: "/servicos" })}>
+            <Link
+              to="/servicos"
+              onClick={() =>
+                trackCtaClick({
+                  surface: "services_section",
+                  cta_id: "view_all_services",
+                  label: "Ver todos os serviços",
+                  destination: "/servicos",
+                })
+              }
+            >
               Ver todos os serviços
               <ArrowRight className="w-4 h-4 ml-2" />
             </Link>

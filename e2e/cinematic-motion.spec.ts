@@ -43,6 +43,11 @@ test("home: cena 3D, motion scroll e profundidade dos cards no desktop", async (
   // Let the existing one-shot reveal finish before testing the hover transform.
   await expect.poll(() => card.evaluate(e => e.getAnimations().filter(a => a instanceof Animation && !(a instanceof CSSAnimation)).length)).toBe(0);
   await card.hover();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const imageMotion = card.locator("[data-cinema-service-image]");
+  await expect
+    .poll(() => imageMotion.evaluate((e) => getComputedStyle(e).transform))
+    .not.toBe("none");
   await expect.poll(() => card.evaluate(e => getComputedStyle(e).transform)).toContain("matrix3d");
   await expect.poll(() => card.evaluate(e => getComputedStyle(e, "::after").animationName)).toBe("cinema-card-light");
   await card.focus();
@@ -73,6 +78,10 @@ for (const width of [390, 768]) {
       const card = page.locator("#servicos [data-cinema-card]").first();
       await card.scrollIntoViewIfNeeded();
       await expect(card).toHaveCSS("transform", "none");
+      await expect(card.locator("[data-cinema-service-image]")).toHaveCSS(
+        "transform",
+        "none",
+      );
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     } finally {
       await context.close();
@@ -91,6 +100,48 @@ test("scroll nas páginas de serviço e preço usa o mesmo layout; preferência 
     await page.emulateMedia({ reducedMotion: "no-preference" });
   }
 });
+
+
+for (const [width, padding, iconWidth, fontSize] of [
+  [390, "12px", "28px", "20px"],
+  [768, "20px", "40px", "24px"],
+  [1440, "20px", "40px", "24px"],
+] as const) {
+  test(`home: estatísticas compactas e CTAs preservados em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => sessionStorage.setItem("user_location_prompted_v2", "1"));
+    await page.goto("/");
+
+    const hero = page.locator("[data-cinema-hero]");
+    const firstStatCard = hero.locator("[data-cinema-card]").first();
+    await expect
+      .poll(() => firstStatCard.evaluate((e) => getComputedStyle(e).paddingTop))
+      .toBe(padding);
+    await expect
+      .poll(() => firstStatCard.locator("svg").first().evaluate((e) => getComputedStyle(e).width))
+      .toBe(iconWidth);
+    await expect
+      .poll(() => firstStatCard.locator("[data-cinema-stat]").evaluate((e) => getComputedStyle(e).fontSize))
+      .toBe(fontSize);
+
+    await expect(hero.getByText("Prazo: a partir de 3 dias úteis", { exact: true })).toBeVisible();
+    await expect(hero.getByText("Atendimento presencial: 08h às 22h", { exact: true })).toBeVisible();
+    const heroCta = hero.locator("[data-cinema-cta]");
+    await expect(heroCta).toHaveAttribute("data-wa-source", "hero");
+    await expect(heroCta).toHaveAttribute("data-service", "assistência técnica");
+    await expect(heroCta).toHaveAttribute("data-cta-label", "hero_whatsapp");
+    await expect(heroCta).toHaveAttribute("aria-label", "Solicitar atendimento pelo WhatsApp (hero)");
+
+    await expect(page.locator('[data-social-proof] [data-wa-source="social-proof"]')).toHaveCount(0);
+    await expect(page.locator("#servicos .container-custom")).toHaveCount(1);
+    const service = page.locator("#servicos [data-cinema-service]").first();
+    await expect(service).toHaveClass(/motion-card/);
+    await expect(service.locator("[data-cinema-service-image]")).toHaveCount(1);
+    const iconChip = service.locator(".absolute.top-3.left-3");
+    await expect(iconChip).toHaveClass(/bg-background\/90/);
+    await expect(iconChip).toHaveClass(/text-blue-600/);
+  });
+}
 
 test.describe("SSR sem JavaScript", () => {
   test.use({ javaScriptEnabled: false });
