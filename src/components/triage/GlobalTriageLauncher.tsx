@@ -10,7 +10,7 @@ const TriageWizardV2 = lazy(() =>
   })),
 );
 import { isTriageEnabled } from "@/lib/triageFlag";
-import { logWaEvent } from "@/lib/waAudit";
+import type { WaAuditPayload } from "@/lib/waAudit";
 import { resolveDirectWaAudit, sanitizeWaAuditHref } from "@/lib/waAuditPrivacy";
 import { pushLocalAnalyticsEvent } from "@/lib/localAnalytics";
 import { persistTriageEvent, flushTriageEventBuffer } from "@/lib/triageEventBuffer";
@@ -26,6 +26,14 @@ import {
 } from "@/lib/triage/deepLinkContext";
 
 
+
+function writeWaAudit(payload: WaAuditPayload): void {
+  void import("@/lib/waAudit")
+    .then(({ logWaEvent }) => logWaEvent(payload))
+    .catch(() => {
+      /* auditoria não pode interromper a navegação */
+    });
+}
 
 /**
  * Global TriageWizard launcher.
@@ -63,7 +71,7 @@ export function GlobalTriageLauncher() {
     setDetail(d);
     setOpeningContext(resolveTriageOpeningContext(d));
     setOpenCount((n) => n + 1); // força remount → estado zerado
-    logWaEvent({ source: d?.source, href: href ?? null, kind, category: d?.category ?? null, bypass: false });
+    writeWaAudit({ source: d?.source, href: href ?? null, kind, category: d?.category ?? null, bypass: false });
     pushLocalAnalyticsEvent({
       event: "triage_open",
       source: d?.source,
@@ -101,7 +109,7 @@ export function GlobalTriageLauncher() {
       // Um link direto ou isento deve gerar exatamente um registro de auditoria.
       if (!enabled || anchor?.dataset.waKeep) {
         const direct = resolveDirectWaAudit(anchor, enabled);
-        if (direct) void logWaEvent(direct);
+        if (direct) writeWaAudit(direct);
         return;
       }
       const href = anchor?.getAttribute("href") || "";
