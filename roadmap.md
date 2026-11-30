@@ -1,5 +1,10 @@
 # Roadmap
 
+## Segurança das mídias administrativas — dois achados selecionados
+
+- [x] Substituir links assinados de leads e auditoria por busca autenticada com verificação administrativa no servidor a cada pedido e sem cache.
+- [x] Validar revogação, limpeza das prévias e ambos os caminhos (9 testes + navegador com conta temporária); atualizar somente os dois achados selecionados.
+
 ## Evolução visual solicitada — 30/11/2026
 
 - [x] Ler os anexos e conciliar a solicitação com a estabilização R1 e a frente visual R7/#19 existente.

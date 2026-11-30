@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { usePrivateTriageMedia } from "@/hooks/usePrivateTriageMedia";
 
 interface AuditRow {
   id: string;
@@ -32,7 +33,6 @@ interface AuditRow {
   created_at: string;
 }
 
-const BUCKET = "triage-media";
 type MediaType = "all" | "image" | "video";
 
 function humanSize(b: number | null) {
@@ -62,7 +62,10 @@ export function TriageMediaAuditLog() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [previewUrl, setPreviewUrl] = useState<{ url: string; isVideo: boolean } | null>(null);
+  const [previewPath, setPreviewPath] = useState<string | null>(null);
+  const previewPaths = useMemo(() => previewPath ? [previewPath] : [], [previewPath]);
+  const { media, loading: previewLoading, error: previewError } = usePrivateTriageMedia(previewPaths);
+  const previewUrl = media[0];
   const { toast } = useToast();
 
   // Filters
@@ -111,14 +114,7 @@ export function TriageMediaAuditLog() {
     setTimeout(load, 0);
   };
 
-  const preview = async (path: string) => {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60);
-    if (error || !data?.signedUrl) {
-      toast({ variant: "destructive", title: "Falha ao gerar preview", description: error?.message ?? "" });
-      return;
-    }
-    setPreviewUrl({ url: data.signedUrl, isVideo: /\.(mp4|mov|webm|m4v)$/i.test(path) });
-  };
+  const preview = (path: string) => setPreviewPath(path);
 
   const exportCsv = () => {
     if (rows.length === 0) {
@@ -296,18 +292,22 @@ export function TriageMediaAuditLog() {
           </div>
         </div>
 
-        {previewUrl && (
+        {previewPath && (
           <div
             className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
-            onClick={() => setPreviewUrl(null)}
+            onClick={() => setPreviewPath(null)}
           >
             <div className="max-w-3xl max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
-              {previewUrl.isVideo ? (
+              {previewLoading ? (
+                <Loader2 aria-label="Carregando mídia" className="h-6 w-6 animate-spin text-primary-foreground" />
+              ) : previewError ? (
+                <p role="alert" className="text-destructive">{previewError}</p>
+              ) : previewUrl?.isVideo ? (
                 <video src={previewUrl.url} controls className="max-h-[90vh] rounded-sm" />
-              ) : (
+              ) : previewUrl ? (
                 <img src={previewUrl.url} alt="Mídia de triagem" className="max-h-[90vh] rounded-sm" />
-              )}
-              <Button className="mt-3" variant="secondary" onClick={() => setPreviewUrl(null)}>Fechar</Button>
+              ) : null}
+              <Button className="mt-3" variant="secondary" onClick={() => setPreviewPath(null)}>Fechar</Button>
             </div>
           </div>
         )}
