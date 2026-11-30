@@ -149,7 +149,6 @@ export function ServicesSection() {
             >
               {/* Image */}
               <div className="relative h-40 overflow-hidden bg-secondary">
-                <div className="h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-105">
                 <img
                   src={service.image}
                   alt={service.alt}
@@ -163,7 +162,6 @@ export function ServicesSection() {
                     (e.currentTarget as HTMLImageElement).style.display = "none";
                   }}
                 />
-                </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 <div
                   className={`absolute top-3 left-3 w-10 h-10 rounded-lg bg-background/90 ${service.color} flex items-center justify-center`}

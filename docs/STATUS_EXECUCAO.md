@@ -394,3 +394,11 @@ Antes de cada intervenção, ler AGENTS.md, roadmap e este checkpoint mais recen
 - **Gates locais:** cta-attrs, prices, claims, JSON-LD e build OK; check:layout não executou (Chromium ausente). QA visual 390/768/1440 pendente.
 
 - **Tentativa adicional Lovable (30/11):** `send_message` solicitando apenas refresh da main e rebuild de preview (sem alterações de código, sem dependências e sem Max mode) também retornou erro interno do conector. Nenhuma geração, sync ou publicação Lovable foi confirmada.
+
+
+## Conciliação pós-merge — Home e contribuições Lovable paralelas — 30/11/2026
+
+- **Commits paralelos preservados:** `09c7d231` adicionou avaliações fail-closed em `TestimonialsSection` e removeu schema de avaliações estáticas em `homeHead`; `e6dad976` documentou o complemento. Essas alterações foram mantidas, sem reescrevê-las nesta micro-rodada.
+- **Conflito visual evitado:** `09c7d231` reintroduziu um wrapper com `motion-safe:group-hover:scale-105` em `ServicesSection`, ao mesmo tempo em que o CSS já integrado aplicava `transform: scale(1.05)` diretamente à imagem sob `prefers-reduced-motion: no-preference`. A sobreposição poderia produzir zoom duplo. Removido apenas o wrapper redundante; preservado o zoom CSS validável e acessível, além do lift existente.
+- **Lovable:** os commits `09c7d231` e `e6dad976` demonstram atividade recente do bot Lovable no GitHub, mas o conector Lovable continuou retornando erro interno em `get_project`, `list_edits` e `send_message`. Não há confirmação de publicação de produção.
+- **Estado Git:** a micro-rodada segue integrada à `main`; esta correção de conciliação remove somente o efeito de zoom duplicado.
