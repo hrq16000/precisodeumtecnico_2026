@@ -315,15 +315,16 @@ jobs:
       - name: Build client assets for secret-exposure guard
         run: bun run build
       - name: Guard — service role ausente do cliente
+        # Testes (*.test/spec) não integram o bundle cliente; o scan do bundle emitido continua obrigatório.
         run: |
           set -euo pipefail
-          SOURCE_MATCHES="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' -print0 | xargs -0 grep -nE 'SUPABASE_SERVICE_ROLE_KEY|service_role|serviceRole' || true)"
+          SOURCE_MATCHES="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' ! -name '*.test.ts' ! -name '*.test.tsx' ! -name '*.spec.ts' ! -name '*.spec.tsx' ! -path '*/__tests__/*' -print0 | xargs -0 grep -nE 'SUPABASE_SERVICE_ROLE_KEY|service_role|serviceRole' || true)"
           if [ -n "$SOURCE_MATCHES" ]; then
             echo "::error::Service role reference found in client-capable source:"
             echo "$SOURCE_MATCHES"
             exit 1
           fi
-          STATIC_SERVER_IMPORTS="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' -print0 | xargs -0 grep -nE "from[[:space:]]*['\"][^'\"]*\.server(['\"]|$)" | grep -vE ':[0-9]+:[[:space:]]*import[[:space:]]+type[[:space:]]' || true)"
+          STATIC_SERVER_IMPORTS="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' ! -name '*.test.ts' ! -name '*.test.tsx' ! -name '*.spec.ts' ! -name '*.spec.tsx' ! -path '*/__tests__/*' -print0 | xargs -0 grep -nE "from[[:space:]]*['\"][^'\"]*\.server(['\"]|$)" | grep -vE ':[0-9]+:[[:space:]]*import[[:space:]]+type[[:space:]]' || true)"
           if [ -n "$STATIC_SERVER_IMPORTS" ]; then
             echo "::error::A client-capable module statically imports a server-only module:"
             echo "$STATIC_SERVER_IMPORTS"
