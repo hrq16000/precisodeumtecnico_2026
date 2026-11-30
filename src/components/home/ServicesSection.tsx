@@ -35,7 +35,7 @@ const services = [
     alt: "Manutenção de informática e computadores",
     description: "Manutenção, formatação, limpeza e upgrade de computadores desktop.",
     href: "/servicos/informatica",
-    color: "text-blue-600",
+    color: "bg-blue-500/10 text-blue-600",
     image: serviceComputer,
     price: "A partir de R$ 99,99",
   },
@@ -45,7 +45,7 @@ const services = [
     alt: "Conserto e manutenção de notebooks",
     description: "Conserto de tela, teclado, bateria, limpeza interna e upgrade.",
     href: "/servicos/notebooks",
-    color: "text-indigo-600",
+    color: "bg-indigo-500/10 text-indigo-600",
     image: serviceNotebook,
     price: "A partir de R$ 149,99",
   },
@@ -55,7 +55,7 @@ const services = [
     alt: "Instalação de câmeras CFTV de segurança",
     description: "Instalação e manutenção de sistemas de câmeras de segurança.",
     href: "/servicos/cftv",
-    color: "text-purple-600",
+    color: "bg-purple-500/10 text-purple-600",
     image: serviceCftv,
     price: "A partir de R$ 199,99",
   },
@@ -65,7 +65,7 @@ const services = [
     alt: "Serviços de elétrica residencial e comercial",
     description: "Instalações elétricas residenciais e comerciais conforme normas.",
     href: "/servicos/eletrica",
-    color: "text-yellow-600",
+    color: "bg-yellow-500/10 text-yellow-600",
     image: serviceEletrica,
     price: "A partir de R$ 99,99",
   },
@@ -75,7 +75,7 @@ const services = [
     alt: "Configuração de redes Wi-Fi e roteadores",
     description: "Configuração de redes, roteadores e sistemas mesh.",
     href: "/servicos/redes",
-    color: "text-cyan-600",
+    color: "bg-cyan-500/10 text-cyan-600",
     image: serviceRedes,
     price: "A partir de R$ 99,99",
   },
@@ -85,7 +85,7 @@ const services = [
     alt: "Instalação e manutenção de ar-condicionado",
     description: "Instalação, limpeza e manutenção de aparelhos de ar.",
     href: "/servicos/ar-condicionado",
-    color: "text-teal-600",
+    color: "bg-teal-500/10 text-teal-600",
     image: serviceAr,
     price: "A partir de R$ 149,99",
   },
@@ -95,7 +95,7 @@ const services = [
     alt: "Reparo de celulares e tablets",
     description: "Reparo de telas, baterias e componentes de dispositivos móveis.",
     href: "/servicos/celulares",
-    color: "text-emerald-600",
+    color: "bg-emerald-500/10 text-emerald-600",
     image: serviceCelular,
     price: "A partir de R$ 99,99",
   },
@@ -105,7 +105,7 @@ const services = [
     alt: "Conserto de games e consoles PlayStation Xbox",
     description: "Conserto de PlayStation, Xbox, Nintendo e controles.",
     href: "/servicos/games",
-    color: "text-rose-600",
+    color: "bg-rose-500/10 text-rose-600",
     image: serviceGames,
     price: "A partir de R$ 99,99",
   },
@@ -114,7 +114,7 @@ const services = [
 export function ServicesSection() {
   return (
     <section className="py-16 md:py-24 bg-background" id="servicos">
-      <div className="container-custom">
+      <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <span className="inline-block px-4 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">
@@ -153,7 +153,7 @@ export function ServicesSection() {
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className={`absolute top-3 left-3 w-10 h-10 rounded-lg bg-background/90 ${service.color} flex items-center justify-center`}>
+                <div className={`absolute top-3 left-3 w-10 h-10 rounded-lg ${service.color} flex items-center justify-center backdrop-blur-xs`}>
                   <service.icon className="w-5 h-5" />
                 </div>
                 <div className="absolute bottom-3 left-3 right-3">

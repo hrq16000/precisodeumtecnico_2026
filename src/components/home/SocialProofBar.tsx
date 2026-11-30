@@ -4,9 +4,11 @@
  */
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
-import { Star, ArrowRight } from "lucide-react";
+import { Star, ArrowRight, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { TrustStrip } from "@/components/marketing/TrustStrip";
+import { useWhatsAppLink } from "@/hooks/useWhatsAppLink";
 
 export function SocialProofBar() {
   const [count, setCount] = useState(0);
@@ -30,6 +32,8 @@ export function SocialProofBar() {
       active = false;
     };
   }, []);
+
+  const whatsappLink = useWhatsAppLink({ service: "assistência técnica" });
 
   return (
     <section className="border-b border-border bg-secondary/30 py-6" data-social-proof>
@@ -61,6 +65,22 @@ export function SocialProofBar() {
 
         <TrustStrip />
 
+        <div className="mt-4 flex justify-center">
+          <Button variant="whatsapp" size="lg" asChild>
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-wa-source="social-proof"
+              data-service="assistência técnica"
+              data-cta-label="social_proof_whatsapp"
+              aria-label="Solicitar atendimento pelo WhatsApp (prova social)"
+            >
+              <MessageCircle className="h-5 w-5" />
+              Solicitar Atendimento
+            </a>
+          </Button>
+        </div>
       </div>
     </section>
   );

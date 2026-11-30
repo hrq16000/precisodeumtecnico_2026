@@ -82,7 +82,7 @@ export function HeroSection() {
               <Shield className="w-4 h-4 text-[#22C55E]" /> Garantia conforme o serviço realizado
             </span>
             <span className="inline-flex items-center gap-2 text-sm">
-              <Clock className="w-4 h-4 text-[#F59E0B]" /> Prazo: {SLA.shortLabel}
+              <Clock className="w-4 h-4 text-[#F59E0B]" /> Prazo: {SLA.minLabel} a {SLA.maxLabel}
             </span>
           </div>
 
@@ -90,7 +90,7 @@ export function HeroSection() {
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/70 mb-8">
             <div className="flex items-center gap-1">
               <MapPin className="w-4 h-4 text-red-400" />
-              <span>Atendimento presencial: 08h às 22h</span>
+              <span>Atendimento presencial: 8h às 22h</span>
             </div>
             <span className="hidden sm:inline">|</span>
             <div className="flex items-center gap-1">
@@ -102,24 +102,24 @@ export function HeroSection() {
           {/* Feature Cards */}
           <h2 className="sr-only">Diferenciais do atendimento</h2>
           <Reveal stagger={55} variant="scale" className="grid grid-cols-2 gap-3 sm:gap-4 px-4">
-            <div data-cinema-card className="bg-white/5 rounded-2xl p-3 sm:p-5 border border-white/10">
-              <Clock className="w-7 h-7 sm:w-10 sm:h-10 text-[#3B82F6] mb-3" aria-hidden="true" />
-              <div data-cinema-stat className="font-bold text-white text-xl sm:text-2xl mb-1" aria-label="24 horas">24h</div>
+            <div data-cinema-card className="bg-white/5 rounded-2xl p-4 sm:p-5 border border-white/10">
+              <Clock className="w-10 h-10 text-[#3B82F6] mb-3" aria-hidden="true" />
+              <div data-cinema-stat className="font-bold text-white text-2xl mb-1" aria-label="24 horas">24h</div>
               <p className="text-white/80 text-sm">Agendamento via WhatsApp</p>
             </div>
-            <div data-cinema-card className="bg-white/5 rounded-2xl p-3 sm:p-5 border border-white/10">
-              <CalendarCheck className="w-7 h-7 sm:w-10 sm:h-10 text-[#22C55E] mb-3" aria-hidden="true" />
-              <div data-cinema-stat className="font-bold text-white text-xl sm:text-2xl mb-1">{COMPANY.foundingYear}</div>
+            <div data-cinema-card className="bg-white/5 rounded-2xl p-4 sm:p-5 border border-white/10">
+              <CalendarCheck className="w-10 h-10 text-[#22C55E] mb-3" aria-hidden="true" />
+              <div data-cinema-stat className="font-bold text-white text-2xl mb-1">{COMPANY.foundingYear}</div>
               <p className="text-white/80 text-sm">Ano de início da atuação</p>
             </div>
-            <div data-cinema-card className="bg-white/5 rounded-2xl p-3 sm:p-5 border border-white/10">
-              <MapPin className="w-7 h-7 sm:w-10 sm:h-10 text-[#F59E0B] mb-3" aria-hidden="true" />
-              <div data-cinema-stat className="font-bold text-white text-xl sm:text-2xl mb-1">Curitiba</div>
+            <div data-cinema-card className="bg-white/5 rounded-2xl p-4 sm:p-5 border border-white/10">
+              <MapPin className="w-10 h-10 text-[#F59E0B] mb-3" aria-hidden="true" />
+              <div data-cinema-stat className="font-bold text-white text-2xl mb-1">Curitiba</div>
               <p className="text-white/80 text-sm">E região metropolitana</p>
             </div>
-            <div data-cinema-card className="bg-white/5 rounded-2xl p-3 sm:p-5 border border-white/10">
-              <Users className="w-7 h-7 sm:w-10 sm:h-10 text-[#22C55E] mb-3" aria-hidden="true" />
-              <div data-cinema-stat className="font-bold text-white text-xl sm:text-2xl mb-1">Brasil</div>
+            <div data-cinema-card className="bg-white/5 rounded-2xl p-4 sm:p-5 border border-white/10">
+              <Users className="w-10 h-10 text-[#22C55E] mb-3" aria-hidden="true" />
+              <div data-cinema-stat className="font-bold text-white text-2xl mb-1">Brasil</div>
               <p className="text-white/80 text-sm">Rede de prestadores parceiros</p>
             </div>
           </Reveal>
