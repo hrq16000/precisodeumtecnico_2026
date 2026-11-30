@@ -135,7 +135,7 @@ export function ServicesSection() {
               key={service.title}
               to={service.href}
               onClick={() => trackCtaClick({ surface: "services_section", cta_id: "service_card", label: service.title, destination: service.href, service: service.title })}
-              className="group bg-card rounded-2xl overflow-hidden border border-border hover:shadow-xl hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
+              data-cinema-card className="group bg-card rounded-2xl overflow-hidden border border-border hover:shadow-xl hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
             >
               {/* Image */}
               <div className="relative h-40 overflow-hidden bg-secondary">

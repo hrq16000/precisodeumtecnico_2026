@@ -1,8 +1,20 @@
 import { expect, test, type Locator } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const counts = new WeakMap<Element, number>();
+    const originalAnimate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      counts.set(this, (counts.get(this) ?? 0) + 1);
+      return originalAnimate.call(this, keyframes, options);
+    };
+    Object.defineProperty(window, "__motionCount", { value: (element: Element) => counts.get(element) ?? 0 });
+  });
+});
+
 async function expectRunningAnimation(locator: Locator) {
   await expect
-    .poll(() => locator.evaluate((element) => element.getAnimations().length))
+    .poll(() => locator.evaluate((element) => (window as typeof window & { __motionCount: (node: Element) => number }).__motionCount(element)))
     .toBeGreaterThan(0);
 }
 

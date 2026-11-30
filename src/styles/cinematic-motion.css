@@ -1,0 +1,181 @@
+/*
+ * Cinematic motion — public Layout only. Native CSS, no dependency or
+ * scroll listener. Decorative layers never hide text or controls.
+ */
+[data-cinema-progress] {
+  display: none;
+}
+
+[data-cinema-hero] {
+  isolation: isolate;
+}
+
+.cinema-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 85% 20%, hsl(201 96% 65% / .14), transparent 48%),
+    radial-gradient(ellipse at 12% 85%, hsl(142 76% 48% / .09), transparent 44%);
+}
+
+.cinema-stage {
+  position: absolute;
+  inline-size: min(88vw, 46rem);
+  aspect-ratio: 1;
+  inset-inline-end: -18%;
+  inset-block-start: -22%;
+  perspective: 950px;
+  opacity: .6;
+}
+
+.cinema-plane {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(58deg) rotateZ(-26deg);
+  transform-style: preserve-3d;
+}
+
+.cinema-plane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(hsl(201 100% 85% / .11) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(201 100% 85% / .11) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse, black 20%, transparent 72%);
+}
+
+.cinema-ring {
+  position: absolute;
+  border: 1px solid hsl(201 100% 85% / .4);
+  border-radius: 50%;
+  inset: 14%;
+  transform: translateZ(26px);
+  box-shadow: inset 0 0 24px hsl(201 100% 70% / .09);
+}
+
+.cinema-ring:nth-child(2) {
+  inset: 28%;
+  border-color: hsl(142 76% 65% / .5);
+  transform: translateZ(57px);
+}
+
+.cinema-ring:nth-child(3) {
+  inset: 42%;
+  border-color: hsl(201 100% 85% / .5);
+  transform: translateZ(88px);
+}
+
+[data-cinematic-layout] main [data-cinema-card] {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .cinema-stage {
+    opacity: .8;
+    inset-inline-end: -7%;
+    inset-block-start: -26%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-plane {
+    animation: cinema-camera-arrival 1.4s cubic-bezier(.16, 1, .3, 1) both;
+  }
+
+  @keyframes cinema-camera-arrival {
+    from { transform: rotateX(47deg) rotateZ(-17deg) scale(1.12); }
+    to { transform: rotateX(58deg) rotateZ(-26deg) scale(1); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-cinematic-layout] main [data-cinema-card] {
+      transition: transform 320ms var(--motion-ease-out), box-shadow 320ms ease, border-color 220ms ease;
+    }
+    [data-cinematic-layout] main
+      :is(.motion-card, .service-card, .region-card, .stat-card, .trust-badge, [data-cinema-card]):not([data-no-motion], [data-no-motion] *):hover:not(:focus-within) {
+      transform: perspective(1100px) translateY(-4px) rotateX(2deg) rotateY(-2deg);
+      box-shadow: var(--card-shadow-hover);
+      transition: transform 320ms var(--motion-ease-out), box-shadow 320ms ease, border-color 220ms ease;
+    }
+  }
+
+  @supports (animation-timeline: scroll(root block)) {
+    [data-cinema-progress] {
+      display: block;
+      position: fixed;
+      z-index: 60;
+      inset: 0 0 auto;
+      block-size: 3px;
+      pointer-events: none;
+      background: linear-gradient(90deg, hsl(217 91% 55%), hsl(142 76% 45%));
+      transform-origin: left center;
+      animation: cinema-reading-progress 1ms linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes cinema-reading-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    body[data-triage-open="true"] [data-cinema-progress],
+    body:has([role="dialog"][data-state="open"]) [data-cinema-progress] {
+      visibility: hidden;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Only decorative layers move with scroll, never text or CTA. */
+    [data-cinema-hero] {
+      view-timeline-name: --cinema-hero;
+    }
+    .cinema-stage {
+      animation: cinema-scroll-camera 1ms linear both;
+      animation-timeline: --cinema-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes cinema-scroll-camera {
+      from { transform: translateY(0); }
+      to { transform: translateY(60px); }
+    }
+
+    [data-cinematic-layout] main [data-cinema-card] {
+      view-timeline-name: --cinema-card;
+    }
+    [data-cinematic-layout] main [data-cinema-card]:not([data-no-motion], [data-no-motion] *)::after {
+      content: "";
+      position: absolute;
+      inset: 0 12% auto;
+      block-size: 2px;
+      border-radius: 999px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, hsl(201 90% 55% / .75), hsl(142 76% 45% / .7), transparent);
+      transform-origin: left center;
+      animation: cinema-card-light 1ms linear both;
+      animation-timeline: --cinema-card;
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes cinema-card-light {
+      from { transform: scaleX(0); opacity: .15; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cinematic-layout] main
+    :is(.motion-card, .service-card, .region-card, .stat-card, .trust-badge, [data-cinema-card]):hover {
+      transform: none !important;
+      translate: none !important;
+  }
+}
+
+@media print {
+  .cinema-scene,
+  [data-cinema-progress] {
+    display: none !important;
+  }
+}

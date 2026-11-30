@@ -70,7 +70,7 @@ export function RegionsSection() {
 
         {/* Main Cities */}
         <div className="grid md:grid-cols-2 gap-6 mb-12">
-          {mainCities.map(city => <Link key={city.name} to={city.href} onClick={() => trackCtaClick({ surface: "regions_section", cta_id: "main_city_card", label: city.name, destination: city.href, city: city.name })} className="group bg-card rounded-2xl p-8 card-shadow hover:card-shadow-hover transition-all duration-300 border border-border/50 hover:-translate-y-1">
+          {mainCities.map(city => <Link key={city.name} to={city.href} onClick={() => trackCtaClick({ surface: "regions_section", cta_id: "main_city_card", label: city.name, destination: city.href, city: city.name })} data-cinema-card className="group bg-card rounded-2xl p-8 card-shadow hover:card-shadow-hover transition-all duration-300 border border-border/50 hover:-translate-y-1">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">

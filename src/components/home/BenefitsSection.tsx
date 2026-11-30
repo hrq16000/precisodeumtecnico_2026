@@ -43,7 +43,7 @@ export function BenefitsSection() {
 
         {/* Benefits Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {benefits.map((benefit, index) => <div key={benefit.title} className="group text-center p-8 rounded-2xl bg-card border border-border/50 hover:border-primary/30 transition-all duration-300">
+          {benefits.map((benefit, index) => <div key={benefit.title} data-cinema-card className="group text-center p-8 rounded-2xl bg-card border border-border/50 hover:border-primary/30 transition-all duration-300">
               <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
                 <benefit.icon className="w-8 h-8 text-primary" />
               </div>

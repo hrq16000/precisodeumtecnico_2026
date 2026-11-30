@@ -9,13 +9,16 @@ import { useWhatsAppLink } from "@/hooks/useWhatsAppLink";
 
 export function HeroSection() {
   const whatsappLink = useWhatsAppLink({ service: "assistência técnica" });
-  return <section className="relative flex items-center overflow-hidden bg-gradient-to-br from-[#1e3a5f] via-[#2d4a6f] to-[#1a3050]">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-30">
-        <div className="absolute inset-0" style={{
-        backgroundImage: `radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
-                              radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.1) 0%, transparent 40%)`
-      }} />
+  return <section data-cinema-hero className="relative flex items-center overflow-hidden bg-gradient-to-br from-[#1e3a5f] via-[#2d4a6f] to-[#1a3050]">
+      {/* Decorative 3D camera layers; no external asset. */}
+      <div className="cinema-scene" aria-hidden="true">
+        <div className="cinema-stage">
+          <div className="cinema-plane">
+            <span className="cinema-ring" />
+            <span className="cinema-ring" />
+            <span className="cinema-ring" />
+          </div>
+        </div>
       </div>
 
       <div className="container-custom relative z-10 py-4 md:py-16">
@@ -90,22 +93,22 @@ export function HeroSection() {
           {/* Feature Cards */}
           <h2 className="sr-only">Diferenciais do atendimento</h2>
           <div className="grid grid-cols-2 gap-4 px-4">
-            <div className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+            <div data-cinema-card className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
               <Clock className="w-10 h-10 text-[#3B82F6] mb-3" aria-hidden="true" />
               <div className="font-bold text-white text-2xl mb-1" aria-label="24 horas">24h</div>
               <p className="text-white/80 text-sm">Agendamento via WhatsApp</p>
             </div>
-            <div className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+            <div data-cinema-card className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
               <CalendarCheck className="w-10 h-10 text-[#22C55E] mb-3" aria-hidden="true" />
               <div className="font-bold text-white text-2xl mb-1">{COMPANY.foundingYear}</div>
               <p className="text-white/80 text-sm">Ano de início da atuação</p>
             </div>
-            <div className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+            <div data-cinema-card className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
               <MapPin className="w-10 h-10 text-[#F59E0B] mb-3" aria-hidden="true" />
               <div className="font-bold text-white text-2xl mb-1">Curitiba</div>
               <p className="text-white/80 text-sm">E região metropolitana</p>
             </div>
-            <div className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+            <div data-cinema-card className="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10">
               <Users className="w-10 h-10 text-[#22C55E] mb-3" aria-hidden="true" />
               <div className="font-bold text-white text-2xl mb-1">Brasil</div>
               <p className="text-white/80 text-sm">Rede de prestadores parceiros</p>
