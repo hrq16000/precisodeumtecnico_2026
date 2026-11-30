@@ -42,7 +42,7 @@ export function PublicPhotoFigure({ photo, eager = false, sizes, className }: Pr
   }
 
   return (
-    <picture>
+    <picture data-cinema-photo>
       <source type="image/avif" srcSet={srcset(photo, "avif")} sizes={sizes} />
       <source type="image/webp" srcSet={srcset(photo, "webp")} sizes={sizes} />
       <img
@@ -50,6 +50,7 @@ export function PublicPhotoFigure({ photo, eager = false, sizes, className }: Pr
         srcSet={srcset(photo, "jpg")}
         sizes={sizes}
         alt={photo.alt}
+        data-cinema-photo-image
         width={photo.width}
         height={photo.height}
         loading={eager ? "eager" : "lazy"}

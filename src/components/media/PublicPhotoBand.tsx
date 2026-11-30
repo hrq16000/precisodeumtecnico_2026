@@ -69,7 +69,7 @@ export function PublicPhotoBand({ title, intro, photos, eagerFirst = false }: Pr
           style={{ contentVisibility: "auto", containIntrinsicSize: "480px" }}
         >
           {photos.map((photo, i) => (
-            <li key={photo.slug} className="rounded-lg overflow-hidden border border-border bg-card">
+            <li key={photo.slug} data-cinema-card className="rounded-lg overflow-hidden border border-border bg-card">
               <figure>
                 <PublicPhotoFigure
                   photo={photo}

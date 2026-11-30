@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import Index from "@/pages/Index";
-
-import { homeHead } from "@/lib/seo/publicRouteHead";
+import { homeHead } from "@/lib/seo/homeHead";
 
 export const Route = createFileRoute("/")({
   head: () => homeHead(),

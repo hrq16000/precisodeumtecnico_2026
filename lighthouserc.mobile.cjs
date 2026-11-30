@@ -4,6 +4,7 @@ module.exports = {
   ci: {
     collect: {
       url: [
+        "http://localhost:4173/",
         "http://localhost:4173/assistencia-tecnica-curitiba",
         "http://localhost:4173/assistencia-tecnica",
         "http://localhost:4173/servicos/reparo-smart-tv-curitiba",

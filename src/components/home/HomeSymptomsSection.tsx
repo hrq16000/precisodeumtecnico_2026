@@ -62,17 +62,21 @@ export function HomeSymptomsSection() {
             <li key={s.to}>
               <Link
                 to={s.to}
-                className="group flex h-full min-h-11 items-start gap-3 rounded-xl border-l-4 border-l-primary border border-border bg-card p-4 transition-colors hover:bg-secondary/40"
+                data-cinema-symptom-card
+                className="group flex h-full min-h-11 items-start gap-3 rounded-2xl border-l-4 border-l-primary border border-border bg-card p-4 sm:p-5 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <Activity className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>
+                <span data-cinema-symptom-icon className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Activity className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
                   <span className="block font-semibold text-card-foreground group-hover:text-primary">
                     {s.label}
                   </span>
                   <span className="mt-1 block text-sm text-muted-foreground">{s.hint}</span>
                 </span>
                 <ArrowRight
-                  className="ml-auto mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  data-cinema-symptom-arrow
+                  className="ml-auto mt-1 h-4 w-4 shrink-0 text-muted-foreground"
                   aria-hidden="true"
                 />
               </Link>

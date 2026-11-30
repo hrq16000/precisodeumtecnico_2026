@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import cinematicCss from "@/styles/cinematic-motion.css?url";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { WhatsAppFloat } from "./WhatsAppFloat";
@@ -9,6 +10,19 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
+  useEffect(() => {
+    if (document.getElementById("public-cinematic-styles")) return;
+    const frame = window.requestAnimationFrame(() => {
+      const link = document.createElement("link");
+      link.id = "public-cinematic-styles";
+      link.rel = "stylesheet";
+      link.href = cinematicCss;
+      link.onload = () => document.body.setAttribute("data-cinematic-ready", "true");
+      document.head.append(link);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
   const dockRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +45,8 @@ export function Layout({ children }: LayoutProps) {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen" style={{ paddingBottom: "var(--pdt-support-dock-height, 0px)" }}>
+    <div data-cinematic-layout className="flex flex-col min-h-screen" style={{ paddingBottom: "var(--pdt-support-dock-height, 0px)" }}>
+      <div data-cinema-progress aria-hidden="true" />
       <a href="#main-content" className="skip-link">
         Pular para o conteúdo principal
       </a>

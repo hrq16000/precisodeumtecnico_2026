@@ -39,6 +39,7 @@ async function expectReveal(locator: Locator, duration: number) {
 test("revela seções e cartões ao entrar na viewport", async ({ page }) => {
   await observeMotion(page);
   await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-cinematic-ready", "true");
 
   const main = page.locator("main");
   const firstSection = main.locator("section").first();
@@ -71,6 +72,7 @@ test("mantém a entrada de movimento na navegação SPA", async ({ page }) => {
     };
   });
   await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-cinematic-ready", "true");
   await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
   expect(await page.evaluate(() => (window as typeof window & { __routeAnimations?: number }).__routeAnimations ?? 0)).toBe(0);
   await page.getByRole("link", { name: "Preços", exact: true }).first().click();
@@ -85,6 +87,7 @@ test("mantém a entrada de movimento na navegação SPA", async ({ page }) => {
 test("observa seções adicionadas depois da hidratação", async ({ page }) => {
   await observeMotion(page);
   await page.goto("/precos");
+  await expect(page.locator("body")).toHaveAttribute("data-cinematic-ready", "true");
   await expect(page.locator("body")).toHaveAttribute("data-wa-audit-ready", "true");
   await page.evaluate(() => {
     const section = document.createElement("section");
@@ -108,6 +111,7 @@ test("redução de movimento deixa todo o conteúdo visível sem animação", as
   await page.emulateMedia({ reducedMotion: "reduce" });
   await observeMotion(page);
   await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-cinematic-ready", "true");
 
   const main = page.locator("main");
   await expect(main.locator("section").first()).toBeVisible();

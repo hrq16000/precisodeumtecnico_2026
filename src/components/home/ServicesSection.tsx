@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/Reveal";
 import { Link } from "@/lib/router-compat";
 import { 
   Monitor, 
@@ -129,13 +130,13 @@ export function ServicesSection() {
         </div>
 
         {/* Services Grid with Images */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((service, index) => (
+        <Reveal stagger={45} variant="scale" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {services.map((service) => (
             <Link
               key={service.title}
               to={service.href}
               onClick={() => trackCtaClick({ surface: "services_section", cta_id: "service_card", label: service.title, destination: service.href, service: service.title })}
-              className="group bg-card rounded-2xl overflow-hidden border border-border hover:shadow-xl hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
+              data-cinema-card data-cinema-service className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/30 transition-colors duration-300"
             >
               {/* Image */}
               <div className="relative h-40 overflow-hidden bg-secondary">
@@ -146,7 +147,7 @@ export function ServicesSection() {
                   height={160}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  data-cinema-service-image className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).style.display = "none";
                   }}
@@ -170,13 +171,13 @@ export function ServicesSection() {
                 <p className="text-muted-foreground text-sm leading-relaxed mb-3 line-clamp-2">
                   {service.description}
                 </p>
-                <span className="inline-flex items-center gap-1 text-primary text-sm font-semibold group-hover:gap-2 transition-all">
-                  Ver detalhes <ArrowRight className="w-4 h-4" />
+                <span className="inline-flex items-center gap-1 text-primary text-sm font-semibold transition-colors">
+                  Ver detalhes <ArrowRight data-cinema-arrow className="w-4 h-4" />
                 </span>
               </div>
             </Link>
           ))}
-        </div>
+        </Reveal>
 
         {/* CTA */}
         <div className="text-center mt-12">

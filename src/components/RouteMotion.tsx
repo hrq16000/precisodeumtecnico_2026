@@ -12,10 +12,12 @@ export function RouteMotion() {
     if (lastPath.current === location.pathname) return;
     lastPath.current = location.pathname;
     const main = document.querySelector<HTMLElement>("main");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (
       !main ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !("animate" in HTMLElement.prototype)
+      reduced.matches ||
+      !("animate" in HTMLElement.prototype) ||
+      main.querySelector("[data-cinema-hero]")
     ) {
       return;
     }
@@ -32,7 +34,15 @@ export function RouteMotion() {
       },
     );
 
-    return () => animation.cancel();
+    const onPreferenceChange = () => { if (reduced.matches) animation.cancel(); };
+    const onFocus = () => animation.cancel();
+    reduced.addEventListener("change", onPreferenceChange);
+    main.addEventListener("focusin", onFocus);
+    return () => {
+      reduced.removeEventListener("change", onPreferenceChange);
+      main.removeEventListener("focusin", onFocus);
+      animation.cancel();
+    };
   }, [location.pathname]);
 
   return null;

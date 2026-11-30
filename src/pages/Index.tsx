@@ -20,7 +20,6 @@ import { AuthoritySince } from "@/components/marketing/AuthoritySince";
 const Index = () => {
   return (
     <Layout>
-      
       <HeroSection />
       {/* Prova social + confiança logo após o hero, antes dos CTAs secundários. */}
       <SocialProofBar />

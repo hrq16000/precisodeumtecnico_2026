@@ -35,7 +35,7 @@ export function Logo({
   // below the header. Keep the white tile only on dark surfaces (hero/footer).
   const bgClasses =
     variant === "light"
-      ? "bg-white shadow-xl shadow-black/40 ring-1 ring-white/20"
+      ? "bg-card shadow-xl ring-1 ring-border"
       : "bg-transparent";
 
   return (
@@ -63,8 +63,8 @@ export function Logo({
         <img
           src={logoFallback}
           alt="Preciso de um Técnico"
-          width={899}
-          height={278}
+          width={450}
+          height={139}
           className={cn(
             "w-auto object-contain transition-[height] duration-500 ease-out motion-reduce:transition-none",
             "h-[var(--logo-h-base)] sm:h-[var(--logo-h-sm)] md:h-[var(--logo-h-md)] lg:h-[var(--logo-h-lg)]",
