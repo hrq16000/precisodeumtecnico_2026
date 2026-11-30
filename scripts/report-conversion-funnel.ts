@@ -108,7 +108,7 @@ const byCampaign = bucketize(
 );
 const bySource = bucketize(
   events.filter((e) => e.event === "whatsapp_click"),
-  (e) => (e.source ?? e.surface)?.trim().replace(/_/g, "-"),
+  (e) => (e.surface ?? e.source)?.trim().replace(/_/g, "-"),
 );
 const byCity = bucketize(events, (e) => e.city ?? undefined);
 
