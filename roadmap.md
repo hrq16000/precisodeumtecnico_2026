@@ -52,3 +52,11 @@
 - [ ] Medir LCP real móvel após novas visitas
 - [x] Contatos WhatsApp: triagem já grava nome, telefone e mensagem em leads antes de abrir o WhatsApp; cliques anônimos em wa_bypass_events
 - [x] Painel admin do catálogo (fotos, vídeos, categorias) com login Google e e-mail/senha — vitrine pública ainda não lê o catálogo
+
+## Pedido 30/11/2026 17:26 UTC
+- [x] Assistente de sintomas só com login
+- [x] Eventos: clique "Avaliar meu atendimento" e avaliação concluída (sem dados pessoais)
+- [x] Catálogo publicado exibido na Home
+- [x] Painel de contatos: botão WhatsApp direto por contato
+- [x] QA 390/768/1440 e publicação
+- [ ] Medir LCP real da Home (aguarda visitas)

@@ -38,7 +38,7 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 
 - Norma permanente: [docs/CONTRATO_SEO_CONHECIMENTO_IA.md](docs/CONTRATO_SEO_CONHECIMENTO_IA.md). Executar em micro-rodadas, começando por imagens sociais/metadata; depois Schema.org com auditoria, SEO técnico, conhecimento, preços reais, recomendações, simulador, analytics, autoridade temática e consolidação. Respeitar a aderência local, privacidade, dados reais, gates atuais e autorização específica de custos. Documentação não equivale a alteração funcional, merge, deploy, indexação ou recomendação por IA.
 - Cron edge functions verify `x-internal-cron-token`; why: service-role.
-- Symptom assistant: strict JSON via AI Gateway; prices from code; why: fail-closed claims.
+- Symptom assistant: requires sign-in (requireSupabaseAuth), strict JSON, prices from code; why: paid AI, fail-closed claims.
 - `scripts/smoke-production.ts` hourly fetch-only; why: publishes emit no GitHub events.
 - `/mcp` requires verified OAuth with client claim; why: no anonymous tools.
 - Auth keeps validated same-origin return paths; why: no open redirects.

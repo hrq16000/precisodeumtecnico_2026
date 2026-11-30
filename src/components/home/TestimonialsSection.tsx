@@ -143,7 +143,7 @@ export function TestimonialsSection() {
             <ShieldCheck className="mx-auto mb-4 h-10 w-10 text-primary" aria-hidden="true" />
             <h3 className="mb-3 text-xl font-bold text-card-foreground">Prova social auditável, sem depoimentos inventados</h3>
             <Button asChild>
-              <Link to={REVIEW_PATH}>Avaliar meu atendimento</Link>
+              <Link to={REVIEW_PATH} onClick={() => window.__lovableEvents?.track?.("project.review_cta_clicked", { surface: "home_testimonials" })}>Avaliar meu atendimento</Link>
             </Button>
           </div>
         )}

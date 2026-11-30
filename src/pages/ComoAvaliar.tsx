@@ -118,13 +118,14 @@ export default function ComoAvaliar() {
                 to="/avaliar"
                 data-cta="review_page"
                 onClick={() =>
+                  (window.__lovableEvents?.track?.("project.review_cta_clicked", { surface: "como_avaliar" }),
                   trackEvent("review_link_click", {
                     surface: "como_avaliar",
                     cta_id: "review_page",
                     utm_source: "whatsapp",
                     utm_medium: "review_request",
                     utm_campaign: "pagina_como_avaliar",
-                  })
+                  }))
                 }
                 className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-xl bg-primary text-primary-foreground font-semibold"
               >

@@ -4,6 +4,7 @@ import { HomeSymptomsSection } from "@/components/home/HomeSymptomsSection";
 import { SocialProofBar } from "@/components/home/SocialProofBar";
 
 import { ServicesSection } from "@/components/home/ServicesSection";
+import { CatalogShowcase } from "@/components/home/CatalogShowcase";
 import { RegionsSection } from "@/components/home/RegionsSection";
 import { BenefitsSection } from "@/components/home/BenefitsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
@@ -34,6 +35,7 @@ const Index = () => {
       </section>
       <Reveal><HomeSymptomsSection /></Reveal>
       <Reveal><ServicesSection /></Reveal>
+      <CatalogShowcase />
       <AuthoritySince />
       <Reveal><QuickDiagnosisQuiz /></Reveal>
 

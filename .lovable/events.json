@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.review_cta_clicked": {
+      "event_schema_version": 1,
+      "description": "A visitor clicked \"Avaliar meu atendimento\".",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "surface": {
+            "enum": [
+              "home_testimonials",
+              "como_avaliar"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "surface"
+        ],
+        "type": "object"
+      }
+    },
+    "project.review_submitted": {
+      "event_schema_version": 1,
+      "description": "A customer review was saved successfully.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "has_comment": {
+            "type": "boolean"
+          },
+          "publish_consent": {
+            "type": "boolean"
+          },
+          "rating": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rating",
+          "has_comment",
+          "publish_consent"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

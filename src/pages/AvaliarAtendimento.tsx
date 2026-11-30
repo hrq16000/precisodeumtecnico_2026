@@ -108,6 +108,7 @@ export default function AvaliarAtendimento() {
       return;
     }
 
+    window.__lovableEvents?.track?.("project.review_submitted", { rating, has_comment: comment.trim().length > 0, publish_consent: consent });
     trackEvent("review_submitted", {
       page_path: "/avaliar",
       rating,

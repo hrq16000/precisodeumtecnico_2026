@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2, Sparkles, AlertTriangle, CheckCircle2 } from "lucide-react";
@@ -18,6 +19,31 @@ export function SymptomAssistant() {
   const m = useMutation({ mutationFn: (description: string) => analyze({ data: { description } }) });
   const tooShort = text.trim().length < 10;
   const outcome = m.data;
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => { if (active) setSignedIn(!!data.session); });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    return () => { active = false; sub.subscription.unsubscribe(); };
+  }, []);
+
+  if (signedIn === false) {
+    const next = typeof window !== "undefined" ? window.location.pathname : "/";
+    return (
+      <Card className="p-5 md:p-6 text-center" data-testid="symptom-assistant-locked">
+        <Sparkles className="mx-auto mb-3 h-8 w-8 text-primary" aria-hidden="true" />
+        <h3 className="font-bold text-foreground">Entre para usar o assistente de sintomas</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          A análise automática fica disponível para quem entra com Google ou e-mail. Sem entrar, você pode pedir atendimento normalmente.
+        </p>
+        <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+          <Button asChild><a href={`/auth?next=${encodeURIComponent(next)}`}>Entrar ou criar conta</a></Button>
+          <Button variant="outline" type="button" onClick={() => openTriage()}>Pedir atendimento sem entrar</Button>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="p-5 md:p-6" data-testid="symptom-assistant">
