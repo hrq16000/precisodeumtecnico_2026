@@ -617,3 +617,15 @@ FROM alvo LEFT JOIN pg_proc p ON p.oid = alvo.oid;
 - E2E shard 4 PASS. Shards 1–3 falharam em três contratos identificados: (a) hover-lift continuava ativo com foco de teclado; (b) /auth duplicava o meta robots porque Auth.tsx repetia o noindex já emitido pelo head SSR da rota; (c) o modal de localização bloqueava o clique no teste de navegação, que não isolava o sentinel de sessão.
 - Correções aplicadas nesta micro-rodada: hover apenas com :hover:not(:focus-within); removido somente o Helmet redundante de Auth.tsx, mantendo Google OAuth e o noindex SSR em src/routes/auth.tsx; navegação E2E define user_location_prompted_v2 antes do carregamento. Nenhum teste/gate foi enfraquecido.
 - Próximo: CI integral do novo HEAD; confirmar Lighthouse mobile com logo 240w; se todos os gates passarem, integrar PR #9. Lovable segue sem confirmação de sync/publicação devido a erro interno do conector.
+
+
+## Fechamento da homologação R1 — 30/11/2026 18:13 UTC
+
+- **PR #9:** MERGED em `2026-11-30T18:13:16Z`; merge commit `a416b59f3ed06deacf9b642a80b1c47664b72f0d`. Main atual confirmada neste SHA.
+- **Registro de CI no merge:** CI #229 verde segundo mensagem do merge: Verify, E2E 4/4, Security, Performance localidades e Lighthouse desktop/mobile. Budgets de performance e acessibilidade foram mantidos. O último run de PR consultado (#225) era pré-otimização da logo e falhava somente em image-delivery-insight; não confundir com o resultado final #229.
+- **Escopo incorporado:** evolução visual da Home, SSR/metadados, motion, autenticação e segurança, E2E e performance, incluindo correções da logo responsiva e galeria Smart TV. A integração preservou contribuições paralelas da main.
+- **R1:** integração e homologação CI concluídas. Não há necessidade de reabrir a antiga candidata/PR #9.
+- **Publicação e Lovable:** NÃO CONFIRMADAS nesta retomada. O conector Lovable falhou internamente em get_project/list_edits; não há evidência observável de SHA sincronizado, preview ou publicação. Não declarar deploy concluído apenas pelo merge. Projeto Lovable original permanece o único destino autorizado; não usar Vercel, Neon ou outro projeto.
+- **Pendência imediata:** recuperar leitura do projeto Lovable correto; verificar se a main `a416b59f` sincronizou; se ainda não, reconciliar sem duplicar commits; validar preview; publicar via Lovable apenas após confirmação do estado e gate; depois smoke no domínio oficial e atualizar evidências.
+- **Feito nesta retomada:** conferência da PR #9 fechada/merged; conferência do merge SHA e main; atualização do checkpoint compartilhado.
+- **Próximo marco:** sincronização Lovable → preview → publicação → smoke. Estimativa: 1–2 micro-rodadas, condicionada à disponibilidade do conector e ao estado do editor.
