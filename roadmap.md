@@ -46,3 +46,9 @@
 - [x] Verificar recusa anônima em todos os caminhos, consentimento aprovado/negado, falhas recuperáveis e manifesto (16 testes).
 - [x] Publicar e verificar a revisão protegida: sete caminhos recusam acesso anônimo, descoberta funciona e consentimento retorna ao login com autorização preservada.
 - [x] Retirar o endpoint antigo sem proteção e encerrar o alerta: a função legada `mcp` foi excluída do backend e passou a responder 404 (`Requested function was not found`); a fonte dela já não existia no repositório.
+
+## Pedido 30/11/2026 17:11 UTC
+- [x] Publicar Home otimizada (publicação solicitada)
+- [ ] Medir LCP real móvel após novas visitas
+- [x] Contatos WhatsApp: triagem já grava nome, telefone e mensagem em leads antes de abrir o WhatsApp; cliques anônimos em wa_bypass_events
+- [x] Painel admin do catálogo (fotos, vídeos, categorias) com login Google e e-mail/senha — vitrine pública ainda não lê o catálogo

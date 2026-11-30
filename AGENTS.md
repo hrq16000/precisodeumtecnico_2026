@@ -37,11 +37,11 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 ## Contrato de SEO, descoberta por IA e inteligência comercial — Rodadas 21–30 (28/11/2026)
 
 - Norma permanente: [docs/CONTRATO_SEO_CONHECIMENTO_IA.md](docs/CONTRATO_SEO_CONHECIMENTO_IA.md). Executar em micro-rodadas, começando por imagens sociais/metadata; depois Schema.org com auditoria, SEO técnico, conhecimento, preços reais, recomendações, simulador, analytics, autoridade temática e consolidação. Respeitar a aderência local, privacidade, dados reais, gates atuais e autorização específica de custos. Documentação não equivale a alteração funcional, merge, deploy, indexação ou recomendação por IA.
-- Scheduled edge functions (triage-media-cleanup/alerts) require the x-internal-cron-token header verified via verify_internal_cron_token(); why: they run with service-role and must not be publicly callable.
-- Symptom assistant (`src/lib/symptomAssistant*.ts`) uses AI Gateway SDK with strict JSON schema; prices are derived in code from the route, never from the model; why: commercial claims are fail-closed.
-- Production smoke (`scripts/smoke-production.ts`, hourly workflow) is fetch-only; why: Lovable publishes do not trigger GitHub events, so hourly polling bounds detection to 1h.
-- MCP uses the TanStack plugin at `/mcp` with verified OAuth tokens and the OAuth client claim required; why: public publication must not permit anonymous tool calls or copied app sessions.
-- Login and registration preserve canonical same-origin consent return paths; why: authorization IDs must survive authentication without open redirects.
+- Cron edge functions verify `x-internal-cron-token`; why: service-role.
+- Symptom assistant: strict JSON via AI Gateway; prices from code; why: fail-closed claims.
+- `scripts/smoke-production.ts` hourly fetch-only; why: publishes emit no GitHub events.
+- `/mcp` requires verified OAuth with client claim; why: no anonymous tools.
+- Auth keeps validated same-origin return paths; why: no open redirects.
 
 ## Continuidade operacional — feito, em andamento e pendente (29/11/2026)
 
@@ -50,3 +50,4 @@ Instruções incrementais para referências visuais. Consultar antes o README e 
 - Separar planejado, implementado, validado, integrado à branch oficial, sincronizado quando aplicável, publicado e homologado. Registrar SHA/PR, gates e resultados, evidência de produção, rollback seguro, pendências e contagem real de rodadas; não presumir sucesso nem inventar evidência. Ao retomar, usar esse checkpoint e atualizar somente o delta.
 - Não repetir auditorias/implementações homologadas, não interromper trabalho alheio nem sobrescrever arquivos de outra frente; reconciliar diffs e contratos antes de merge. Micro-rodadas e QA proporcional; publication gate vigente e host autorizado de cada projeto. Documentação não equivale a release; sem credenciais/PII e sem fila/Max Mode Lovable ou gasto adicional presumido.
 - Decisão local obrigatória: Preciso de um Técnico é o projeto pioneiro, independente de Encontre um Técnico. Usar exclusivamente GitHub `hrq16000/precisodeumtecnico_2026:main` e Lovable existente; Vercel proibido em qualquer etapa. Preservar Lovable Cloud sem Supabase dedicado e sem migração de banco. Não integrar PRs #12/#14 como solução de Vercel. Ler [STATUS_EXECUCAO.md](docs/STATUS_EXECUCAO.md) e roadmap.md; não confundir PR aberta com atualização no Lovable. O SHA publicado precisa de confirmação no próprio Lovable.
+- Catalog (`catalog_*`, private bucket `catalog-media`) and admin sign-in (email + managed Google) gate on `has_role` admin; why: provider never grants access.

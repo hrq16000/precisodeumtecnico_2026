@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { CatalogManager } from "@/components/admin/CatalogManager";
 import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -307,6 +308,7 @@ export default function Admin() {
         <AdminBypassSummary />
         <WAClicksDashboard />
         <WABypassLog />
+        <CatalogManager />
         <TriageMediaAuditLog />
         <TriageFailuresLog />
 

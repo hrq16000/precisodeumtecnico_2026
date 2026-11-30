@@ -15,6 +15,20 @@
       "when": 1795927736478,
       "tag": "0001_wa_events_attribution",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796058861050,
+      "tag": "0002_create_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796058871505,
+      "tag": "0003_catalog_media_admin_read",
+      "breakpoints": true
     }
   ]
 }
