@@ -116,3 +116,16 @@ test.describe("fallback dos cards de sintomas sem JavaScript", () => {
     await expect(page).toHaveURL(/\/upgrade-ssd-curitiba$/);
   });
 });
+
+test("fallback para a rota canônica quando o listener da triagem ainda não está pronto", async ({ page }) => {
+  await suppressLocationPrompt(page);
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-triage-ready", "true", { timeout: 15_000 });
+  await page.locator("body").evaluate((body) => body.removeAttribute("data-triage-ready"));
+
+  const trigger = page.locator("[data-cinema-symptom-card]").first();
+  await trigger.click();
+
+  await expect(page).toHaveURL(/\/upgrade-ssd-curitiba$/);
+  await expect(page.getByRole("dialog", { name: "Triagem técnica" })).toHaveCount(0);
+});
