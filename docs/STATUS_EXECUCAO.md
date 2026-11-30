@@ -858,7 +858,7 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
   - Lighthouse: FAILURE apenas no gate mobile da Home por `total-blocking-time = 4038.86ms`. A execução correspondente da main (run `46491613162`, SHA `d4d4b281`) aprovou Lighthouse; manter o gate e reavaliar no próximo HEAD, sem relaxar limites.
 - Diagnóstico provável a validar: o efeito que fecha o modal por mudança de `location.pathname` pode reagir a uma atualização tardia do router durante hidratação inicial. Não foi declarado como causa confirmada.
 - Correção adicionada na branch: commit `80a75773f6b593bcde79e2c593e9c34a6f73de1c`. O launcher agora fecha apenas quando `window.location.pathname` realmente muda, evitando tratar a sincronização inicial do router como navegação. Aguardar CI específico antes de considerar resolvido.
-- PR substituta #25 será aberta para executar os gates no HEAD atualizado. Nenhum merge, deploy ou publicação realizado.
+- PR substituta #26 aberta para executar os gates no HEAD atualizado. Nenhum merge, deploy ou publicação realizado.
 - PR #23 (micro-rodada 2 da Home) segue aberta em branch independente e recebeu commits paralelos; não foi incorporada nem sobrescrita nesta correção.
 
 ### Próximos gates
