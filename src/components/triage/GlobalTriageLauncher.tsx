@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { TriageWizardV2 } from "@/components/triage/v2/TriageWizardV2";
 import { TriageErrorBoundary } from "@/components/triage/v2/TriageErrorBoundary";
 import { isTriageEnabled } from "@/lib/triageFlag";
 import type { Category } from "@/components/triage/triageMachine";
-import { logWaEvent } from "@/lib/waAudit";
+import type { logWaEvent as LogWaEvent } from "@/lib/waAudit";
 import { pushLocalAnalyticsEvent } from "@/lib/localAnalytics";
 import { persistTriageEvent, flushTriageEventBuffer } from "@/lib/triageEventBuffer";
 import {
@@ -17,6 +16,12 @@ import {
 } from "@/lib/triage/deepLinkContext";
 
 
+
+const TriageWizardV2 = lazy(() => import("@/components/triage/v2/TriageWizardV2").then((module) => ({ default: module.TriageWizardV2 })));
+
+function logWaEvent(payload: Parameters<typeof LogWaEvent>[0]) {
+  void import("@/lib/waAudit").then((module) => module.logWaEvent(payload)).catch(() => {});
+}
 
 /**
  * Global TriageWizard launcher.
@@ -105,7 +110,8 @@ export function GlobalTriageLauncher() {
       if (!anchor && !triageTrigger) return;
       if (anchor && !isWhats && !isTel && !triageTrigger) return;
 
-      const el = (anchor ?? triageTrigger)!;
+      const el = anchor ?? triageTrigger;
+      if (!el) return;
       const source = el.dataset.waSource || el.dataset.triageSource || "cta-intercept";
       const category = (el.dataset.triageCategory as Category | undefined) ?? undefined;
       const symptomSlug = el.dataset.triageSymptom || undefined;
@@ -257,11 +263,13 @@ export function GlobalTriageLauncher() {
           </DialogDescription>
         </VisuallyHidden>
         <TriageErrorBoundary onReset={() => { setOpen(false); setTimeout(() => setOpenCount((n) => n + 1), 50); setTimeout(() => setOpen(true), 100); }}>
+          <Suspense fallback={<div role="status" className="bg-background text-foreground p-8 text-center">Carregando atendimento…</div>}>
           <TriageWizardV2
             key={openCount}
             source={detail.source || "global-launcher"}
             onClose={() => setOpen(false)}
           />
+          </Suspense>
         </TriageErrorBoundary>
       </DialogContent>
     </Dialog>

@@ -4,6 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Static layout is complete without the deferred decorative stylesheet. */
+.cinema-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+[data-cinema-progress] { display: none; }
+
+/* Same type families and weight ranges, served locally as Latin WOFF2.
+   No third-party font connection on the critical path. Optional avoids late
+   swaps on slow visits; unsupported characters use the existing fallback.
+   Source, versions, and OFL licenses are recorded in docs/STATUS_EXECUCAO.md. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: optional;
+  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+}
+
+
+
+
 /* ============================================================
    Theme — ported from tailwind.config.ts + src/index.css (v3)
    ============================================================ */
@@ -651,6 +677,11 @@ html { scroll-behavior: smooth; }
 body[data-triage-open="true"] {
   overflow: hidden;
 }
+/* Preserve the undecided consent banner behind the modal, then restore it. */
+body[data-triage-open="true"] [data-cookie-banner-root] {
+  visibility: hidden;
+  pointer-events: none;
+}
 body[data-triage-open="true"] [data-whatsapp-float],
 body[data-triage-open="true"] .whatsapp-float,
 body[data-triage-open="true"] a[href*="wa.me"][data-cta-float],
@@ -734,4 +765,29 @@ body[data-triage-open="true"] footer a[href^="tel:"] {
     animation: none;
     box-shadow: 0 0 0 3px hsl(var(--destructive) / 0.35);
   }
+}
+
+:root {
+  --service-hero-surface: linear-gradient(135deg, #1e3a5f, #2d4a6f, #1a3050);
+  --cinema-mask: #000;
+  --cinema-color-1: hsl(201 96% 65% / .14);
+  --cinema-color-2: hsl(142 76% 48% / .09);
+  --cinema-color-3: hsl(201 100% 85% / .11);
+  --cinema-color-4: hsl(201 100% 85% / .4);
+  --cinema-color-5: hsl(201 100% 70% / .09);
+  --cinema-color-6: hsl(142 76% 65% / .5);
+  --cinema-color-7: hsl(201 100% 85% / .5);
+  --cinema-color-8: hsl(217 91% 55%);
+  --cinema-color-9: hsl(142 76% 45%);
+  --cinema-color-10: hsl(201 90% 55% / .75);
+  --cinema-color-11: hsl(142 76% 45% / .7);
+  --cinema-color-12: rgb(255 255 255 / .17);
+  --cinema-color-13: hsl(142 76% 45% / .06);
+  --cinema-color-14: hsl(142 76% 45% / .45);
+}
+.service-hero-surface { background: var(--service-hero-surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .service-card:hover, .region-card:hover, .stat-card:hover, .trust-badge:hover, .motion-card:hover { transform: none !important; }
 }

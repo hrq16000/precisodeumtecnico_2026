@@ -280,12 +280,26 @@ jobs:
         run: bun run e2e:install
       - name: Guard — no service role in frontend
         run: |
-          set -e
-          if grep -rEn "SUPABASE_SERVICE_ROLE_KEY|service_role|serviceRole" src/; then
-            echo "::error::Service role reference found in frontend code — must live only in edge functions."
+          set -euo pipefail
+          # Tests are not application modules; server-only files stay server-only.
+          SOURCE_MATCHES="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' ! -name '*.test.ts' ! -name '*.test.tsx' -print0 | xargs -0 grep -nE 'SUPABASE_SERVICE_ROLE_KEY|service_role|serviceRole' || true)"
+          if [ -n "$SOURCE_MATCHES" ]; then
+            echo "::error::Service role reference found in client-capable source:"
+            echo "$SOURCE_MATCHES"
             exit 1
           fi
-          echo "OK: no service role in src/"
+          STATIC_SERVER_IMPORTS="$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.server.ts' ! -name '*.server.tsx' ! -name '*.test.ts' ! -name '*.test.tsx' -print0 | xargs -0 grep -nE "from[[:space:]]*['\"][^'\"]*\.server(['\"]|$)" | grep -vE ':[0-9]+:[[:space:]]*import[[:space:]]+type[[:space:]]' || true)"
+          if [ -n "$STATIC_SERVER_IMPORTS" ]; then
+            echo "::error::A client-capable module statically imports a server-only module:"
+            echo "$STATIC_SERVER_IMPORTS"
+            exit 1
+          fi
+          CLIENT_OUTPUT="$(bun -e 'import { resolveClientOutputDir } from "./scripts/lib/build-output.ts"; console.log(resolveClientOutputDir())')"
+          if grep -RFn "SUPABASE_SERVICE_ROLE_KEY" "$CLIENT_OUTPUT"; then
+            echo "::error::Service role environment reference found in emitted client assets."
+            exit 1
+          fi
+          echo "OK: server-only modules isolated; client source and emitted assets checked."
       - name: Guard — no raw GPS coords in analytics payloads
         run: |
           set -e

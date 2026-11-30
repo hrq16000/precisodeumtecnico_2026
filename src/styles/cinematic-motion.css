@@ -1,0 +1,464 @@
+/*
+ * Cinematic motion — public Layout only. Native CSS, no dependency or
+ * scroll listener. Decorative layers never hide text or controls.
+ */
+[data-cinema-progress] {
+  display: none;
+}
+
+[data-cinema-hero] {
+  isolation: isolate;
+}
+
+.cinema-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 85% 20%, var(--cinema-color-1), transparent 48%),
+    radial-gradient(ellipse at 12% 85%, var(--cinema-color-2), transparent 44%);
+}
+
+.cinema-stage {
+  position: absolute;
+  inline-size: min(88vw, 46rem);
+  aspect-ratio: 1;
+  inset-inline-end: -18%;
+  inset-block-start: -22%;
+  perspective: 950px;
+  opacity: .6;
+}
+
+.cinema-plane {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(58deg) rotateZ(-26deg);
+  transform-style: preserve-3d;
+}
+
+.cinema-plane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--cinema-color-3) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cinema-color-3) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse, var(--cinema-mask) 20%, transparent 72%);
+}
+
+.cinema-ring {
+  position: absolute;
+  border: 1px solid var(--cinema-color-4);
+  border-radius: 50%;
+  inset: 14%;
+  transform: translateZ(26px);
+  box-shadow: inset 0 0 24px var(--cinema-color-5);
+}
+
+.cinema-ring:nth-child(2) {
+  inset: 28%;
+  border-color: var(--cinema-color-6);
+  transform: translateZ(57px);
+}
+
+.cinema-ring:nth-child(3) {
+  inset: 42%;
+  border-color: var(--cinema-color-7);
+  transform: translateZ(88px);
+}
+
+[data-cinematic-layout] main [data-cinema-card] {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .cinema-stage {
+    opacity: .8;
+    inset-inline-end: -7%;
+    inset-block-start: -26%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-plane {
+    animation: cinema-camera-arrival 1.4s cubic-bezier(.16, 1, .3, 1) both;
+  }
+
+  @keyframes cinema-camera-arrival {
+    from { transform: rotateX(47deg) rotateZ(-17deg) scale(1.12); }
+    to { transform: rotateX(58deg) rotateZ(-26deg) scale(1); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-cinematic-layout] main [data-cinema-card] {
+      transition: transform 320ms var(--motion-ease-out), box-shadow 320ms ease, border-color 220ms ease;
+    }
+    [data-cinematic-layout] main
+      :is(.motion-card, .service-card, .region-card, .stat-card, .trust-badge, [data-cinema-card]):not([data-no-motion], [data-no-motion] *):hover:not(:focus-within) {
+      transform: perspective(1100px) translateY(-4px) rotateX(2deg) rotateY(-2deg);
+      box-shadow: var(--card-shadow-hover);
+      transition: transform 320ms var(--motion-ease-out), box-shadow 320ms ease, border-color 220ms ease;
+    }
+  }
+
+  @supports (animation-timeline: scroll(root block)) {
+    [data-cinema-progress] {
+      display: block;
+      position: fixed;
+      z-index: 60;
+      inset: 0 0 auto;
+      block-size: 3px;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--cinema-color-8), var(--cinema-color-9));
+      transform-origin: left center;
+      animation: cinema-reading-progress 1ms linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes cinema-reading-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    body[data-triage-open="true"] [data-cinema-progress],
+    body:has([role="dialog"][data-state="open"]) [data-cinema-progress] {
+      visibility: hidden;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Only decorative layers move with scroll, never text or CTA. */
+    [data-cinema-hero] {
+      view-timeline-name: --cinema-hero;
+    }
+    .cinema-stage {
+      animation: cinema-scroll-camera 1ms linear both;
+      animation-timeline: --cinema-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes cinema-scroll-camera {
+      from { transform: translateY(0); }
+      to { transform: translateY(60px); }
+    }
+
+    [data-cinematic-layout] main [data-cinema-card] {
+      view-timeline-name: --cinema-card;
+    }
+    [data-cinematic-layout] main [data-cinema-card]:not([data-no-motion], [data-no-motion] *)::after {
+      content: "";
+      position: absolute;
+      inset: 0 12% auto;
+      block-size: 2px;
+      border-radius: 999px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--cinema-color-10), var(--cinema-color-11), transparent);
+      transform-origin: left center;
+      animation: cinema-card-light 1ms linear both;
+      animation-timeline: --cinema-card;
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes cinema-card-light {
+      from { transform: scaleX(0); opacity: .15; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cinematic-layout] main
+    :is(.motion-card, .service-card, .region-card, .stat-card, .trust-badge, [data-cinema-card]):hover {
+      transform: none !important;
+      translate: none !important;
+  }
+}
+
+@media print {
+  .cinema-scene,
+  [data-cinema-progress] {
+    display: none !important;
+  }
+}
+
+
+/* Licensed public photos: subtle camera movement with a static SSR fallback. */
+[data-cinema-photo] {
+  display: block;
+  overflow: hidden;
+}
+
+[data-cinema-photo-image] {
+  transform-origin: center;
+  transition: transform 560ms var(--motion-ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-cinema-photo-image] {
+      animation: cinema-photo-arrival 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    @keyframes cinema-photo-arrival {
+      from { translate: 0 8px; opacity: .88; }
+      to { translate: 0 0; opacity: 1; }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-cinema-photo]:hover [data-cinema-photo-image] {
+      transform: scale(1.04);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cinema-photo-image] {
+    animation: none !important;
+    transform: none !important;
+    translate: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* Home polish — progressive enhancement, never fade the H1 or move the CTA. */
+[data-cinema-cta] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-cinema-stat] {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cinema-entry] {
+    animation: cinema-type-arrival 540ms var(--motion-ease-out) backwards;
+  }
+
+  [data-cinema-entry="headline"] { animation-delay: 65ms; }
+  [data-cinema-entry="copy"] { animation-delay: 130ms; }
+
+  @keyframes cinema-type-arrival {
+    from { translate: 0 7px; }
+    to { translate: 0 0; }
+  }
+
+  [data-cinema-cta]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, var(--cinema-color-12) 50%, transparent 70%);
+    transform: translateX(-105%);
+    animation: cinema-cta-glint 1150ms var(--motion-ease-out) 160ms 1;
+  }
+
+  @keyframes cinema-cta-glint {
+    from { transform: translateX(-105%); }
+    to { transform: translateX(105%); }
+  }
+
+  /* Focus takes precedence over decorative entry and sheen. */
+  [data-cinema-hero]:focus-within [data-cinema-entry],
+  [data-cinema-hero]:focus-within [data-cinema-cta]::before {
+    animation: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-cinema-stat] {
+      animation: cinema-stat-arrival 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+      transform-origin: center;
+    }
+    @keyframes cinema-stat-arrival {
+      from { scale: .96; }
+      to { scale: 1; }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-cinema-benefit]::before,
+    [data-cinema-service]::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(135deg, hsl(var(--primary) / .06), transparent 55%, var(--cinema-color-13));
+      opacity: 0;
+      transition: opacity 360ms var(--motion-ease-out);
+    }
+
+    :is([data-cinema-benefit], [data-cinema-service]):hover:not(:focus-within)::before { opacity: 1; }
+
+    [data-cinema-icon],
+    [data-cinema-service-image],
+    [data-cinema-arrow] {
+      transition: transform 380ms var(--motion-ease-out);
+    }
+
+    [data-cinema-benefit]:hover:not(:focus-within) [data-cinema-icon] { transform: scale(1.06) rotate(-3deg); }
+    [data-cinema-service]:hover:not(:focus-within) [data-cinema-service-image] { transform: scale(1.045); }
+    [data-cinema-service]:hover:not(:focus-within) [data-cinema-arrow] { transform: translateX(3px); }
+  }
+}
+
+/* R7.2c — Navigation is interactive immediately, even without motion.
+ * Menu contents can be portalled by Radix, so opt in on the rows, not on Layout.
+ * Keep high-frequency interaction short; do not hide content during a stagger.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-cinema-nav-row]:not([data-no-motion], [data-no-motion] *) {
+    animation: cinema-nav-arrival 140ms var(--motion-ease-out) backwards;
+  }
+
+  @keyframes cinema-nav-arrival {
+    from { translate: 0 3px; }
+    to { translate: 0 0; }
+  }
+
+  [data-cinema-nav-row]:focus-within {
+    animation: none;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cinema-nav-row] {
+    animation: none !important;
+    translate: none !important;
+  }
+}
+
+/* R7.2d — Discovery console: real selections drive state, never animation. */
+[data-cinema-search-panel] {
+  position: relative;
+  background: linear-gradient(135deg, hsl(var(--primary) / .045), transparent 46%), hsl(var(--card));
+}
+[data-cinema-search-panel]::before {
+  content: "";
+  position: absolute;
+  inset: 0 1.5rem auto;
+  height: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / .65), var(--cinema-color-14), transparent);
+}
+[data-cinema-search-panel]:focus-within {
+  border-color: hsl(var(--primary) / .45);
+}
+[data-cinema-context-chip][data-chosen="true"] {
+  border-color: hsl(var(--primary) / .3);
+  background: hsl(var(--primary) / .08);
+  color: hsl(var(--foreground));
+}
+[data-cinema-context-chip][data-chosen="true"] > svg {
+  color: hsl(var(--primary));
+}
+[data-cinema-search-options] [data-active="true"] {
+  background: hsl(var(--primary) / .12);
+  box-shadow: inset 0 0 0 1px hsl(var(--primary) / .4);
+}
+[data-cinema-symptom-card] { box-shadow: 0 2px 8px hsl(var(--foreground) / .04); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cinema-search-panel],
+  [data-cinema-context-chip] {
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+  }
+  [data-cinema-search-options] {
+    animation: cinema-search-options-in 140ms var(--motion-ease-out) backwards;
+    transform-origin: top center;
+  }
+  @keyframes cinema-search-options-in {
+    from { translate: 0 -3px; }
+    to { translate: 0 0; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-cinema-search-icon],
+    [data-cinema-symptom-icon],
+    [data-cinema-symptom-arrow] {
+      transition: transform 200ms var(--motion-ease-out);
+    }
+    [data-cinema-search-panel]:focus-within [data-cinema-search-icon] {
+      transform: scale(1.04);
+    }
+    [data-cinema-symptom-card]:hover:not(:focus-within) [data-cinema-symptom-icon] {
+      transform: scale(1.06) rotate(-3deg);
+    }
+    [data-cinema-symptom-card]:hover:not(:focus-within) [data-cinema-symptom-arrow] {
+      transform: translateX(3px);
+    }
+  }
+}
+
+
+/* R7.2e — Complete the discovery polish without duplicating R7.2d.
+ * The unlayered card shadow would override Tailwind's focus ring; retain
+ * that shadow, but guarantee an actual focus outline independently.
+ */
+[data-cinema-symptom-card]:focus-visible,
+[data-cinema-faq] [data-faq-question]:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+
+[data-cinema-symptom-card]:active {
+  border-color: hsl(var(--primary) / .65);
+  background-color: hsl(var(--primary) / .045);
+}
+
+[data-cinema-brand-grid] {
+  position: relative;
+}
+
+[data-cinema-brand-grid]::before {
+  content: "";
+  position: absolute;
+  inset: -.65rem 12% auto;
+  block-size: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / .55), hsl(var(--accent) / .65), transparent);
+  transform-origin: center;
+}
+
+[data-cinema-faq] [data-faq-item][data-state="open"] {
+  border-color: hsl(var(--primary) / .45);
+}
+
+[data-cinema-faq] [data-faq-question][data-state="open"] {
+  color: hsl(var(--primary));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cinema-faq] [data-faq-item] {
+    transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-cinema-brand-grid] {
+      view-timeline-name: --cinema-brand-grid;
+    }
+
+    [data-cinema-brand-grid]::before {
+      animation: cinema-brand-line 1ms linear both;
+      animation-timeline: --cinema-brand-grid;
+      animation-range: entry 0% entry 100%;
+    }
+
+    @keyframes cinema-brand-line {
+      from { transform: scaleX(.05); }
+      to { transform: scaleX(1); }
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  [data-cinema-entry="headline"] { animation: none; translate: none; }
+}

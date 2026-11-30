@@ -1,19 +1,17 @@
 import { useEffect } from "react";
 import { useLocation } from "@/lib/router-compat";
 
-/** Entrada por navegação sem modificar o HTML SSR ou envolver o layout. */
+/** Entrada por navegação com fallback SSR e cancelamento por foco/reduced-motion. */
 export function RouteMotion() {
   const location = useLocation();
 
   useEffect(() => {
     const main = document.querySelector<HTMLElement>("main");
-    if (
-      !main ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !("animate" in HTMLElement.prototype)
-    ) {
-      return;
-    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!main || reduced.matches || !("animate" in HTMLElement.prototype)) return;
+    // The home has its own CSS entrance. Avoid hiding its H1 or moving the
+    // primary CTA during hydration, including when navigating back to it.
+    if (main.querySelector("[data-cinema-hero]")) return;
 
     const animation = main.animate(
       [
@@ -26,8 +24,17 @@ export function RouteMotion() {
         fill: "backwards",
       },
     );
-
-    return () => animation.cancel();
+    const onPreferenceChange = () => {
+      if (reduced.matches) animation.cancel();
+    };
+    const onFocus = () => animation.cancel();
+    reduced.addEventListener("change", onPreferenceChange);
+    main.addEventListener("focusin", onFocus);
+    return () => {
+      reduced.removeEventListener("change", onPreferenceChange);
+      main.removeEventListener("focusin", onFocus);
+      animation.cancel();
+    };
   }, [location.pathname]);
 
   return null;

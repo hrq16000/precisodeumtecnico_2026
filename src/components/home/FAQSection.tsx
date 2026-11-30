@@ -11,7 +11,7 @@ import { homeFaqs as faqs } from "@/data/homeFaqs";
 
 export function FAQSection() {
   return (
-    <section className="py-16 md:py-24 bg-muted/30">
+    <section data-cinema-faq className="py-16 md:py-24 bg-muted/30">
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
@@ -34,9 +34,9 @@ export function FAQSection() {
               <AccordionItem data-faq-item
                 key={index}
                 value={`item-${index}`}
-                className="bg-card border border-border rounded-xl px-6 data-[state=open]:shadow-md transition-shadow"
+                className="bg-card border border-border rounded-xl px-6 data-[state=open]:shadow-md"
               >
-                <AccordionTrigger data-faq-question data-testid="faq-question" className="text-left font-semibold text-foreground hover:text-primary hover:no-underline py-5">
+                <AccordionTrigger data-faq-question data-testid="faq-question" className="text-left font-semibold text-foreground hover:text-primary hover:no-underline transition-colors py-5">
                   {faq.question}
                 </AccordionTrigger>
                 <AccordionContent data-faq-answer className="text-muted-foreground pb-5 leading-relaxed">

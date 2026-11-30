@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, useEffect } from "react";
+import { lazy, StrictMode, Suspense, useEffect } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -7,6 +7,7 @@ import {
   Outlet,
   Scripts,
   useRouter,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { HelmetProvider } from "@/lib/helmet-compat";
@@ -16,7 +17,6 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/hooks/useAuth";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { GlobalReveal } from "@/components/GlobalReveal";
 import { RouteMotion } from "@/components/RouteMotion";
@@ -211,12 +211,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap",
-      },
       { rel: "dns-prefetch", href: "https://www.googletagmanager.com" },
       { rel: "dns-prefetch", href: "https://www.google-analytics.com" },
       { rel: "alternate", type: "application/atom+xml", title: "Blog — Preciso de Um Técnico", href: "https://precisodeumtecnico.com/atom.xml" },
@@ -263,6 +257,18 @@ function RoutePageviewTracker() {
   return null;
 }
 
+const LazyAuthProvider = lazy(() =>
+  import("@/hooks/useAuth").then((module) => ({ default: module.AuthProvider })),
+);
+
+function RouteScopedAuthProvider({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const needsSession = pathname === "/auth" || pathname.startsWith("/auth/") ||
+    pathname === "/admin" || pathname.startsWith("/admin/");
+  if (!needsSession) return <>{children}</>;
+  return <Suspense fallback={null}><LazyAuthProvider>{children}</LazyAuthProvider></Suspense>;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
@@ -270,7 +276,7 @@ function RootComponent() {
       <GlobalErrorBoundary>
         <HelmetProvider>
           <QueryClientProvider client={queryClient}>
-          <AuthProvider>
+          <RouteScopedAuthProvider>
             <TooltipProvider>
               <Toaster />
               <Sonner />
@@ -285,7 +291,7 @@ function RootComponent() {
                 <Outlet />
               </Suspense>
             </TooltipProvider>
-          </AuthProvider>
+          </RouteScopedAuthProvider>
           </QueryClientProvider>
         </HelmetProvider>
       </GlobalErrorBoundary>

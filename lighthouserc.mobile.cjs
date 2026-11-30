@@ -4,6 +4,7 @@ module.exports = {
   ci: {
     collect: {
       url: [
+        "http://localhost:4173/",
         "http://localhost:4173/assistencia-tecnica-curitiba",
         "http://localhost:4173/assistencia-tecnica",
         "http://localhost:4173/servicos/reparo-smart-tv-curitiba",
@@ -15,7 +16,7 @@ module.exports = {
       startServerCommand: "bun run preview --port 4173",
       startServerReadyPattern: "Local:",
       numberOfRuns: 1,
-      settings: { preset: "mobile", budgets },
+      settings: { formFactor: "mobile", budgets },
     },
     assert: {
       assertions: {

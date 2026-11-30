@@ -187,13 +187,13 @@ export function Header() {
                                   return (
                                     <li
                                       key={service.name}
-                                      className="opacity-0 animate-fade-in"
-                                      style={{ animationDelay: `${i * 30}ms`, animationFillMode: "forwards" }}
+                                      data-cinema-nav-row
+                                      style={{ animationDelay: `${Math.min(i, 5) * 16}ms` }}
                                     >
                                       <NavigationMenuLink asChild>
                                         <Link
                                           to={service.href}
-                                          className="group/item flex items-start gap-3 select-none rounded-lg p-3 leading-none no-underline outline-hidden border border-transparent transition-all duration-300 hover:bg-gradient-to-br hover:from-primary/5 hover:to-accent/5 hover:border-primary/20 hover:shadow-md hover:-translate-y-0.5 focus:bg-secondary"
+                                          className="group/item flex items-start gap-3 select-none rounded-lg p-3 leading-none no-underline outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border border-transparent transition-all duration-300 hover:bg-gradient-to-br hover:from-primary/5 hover:to-accent/5 hover:border-primary/20 hover:shadow-md hover:-translate-y-0.5 focus:bg-secondary"
                                         >
                                           <div className="shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center transition-all duration-300 group-hover/item:bg-primary group-hover/item:text-primary-foreground group-hover/item:scale-110 group-hover/item:rotate-6">
                                             <SIcon className="w-4.5 h-4.5" />
@@ -240,13 +240,13 @@ export function Header() {
                                   return (
                                     <li
                                       key={region.name}
-                                      className="opacity-0 animate-fade-in"
-                                      style={{ animationDelay: `${i * 40}ms`, animationFillMode: "forwards" }}
+                                      data-cinema-nav-row
+                                      style={{ animationDelay: `${Math.min(i, 5) * 16}ms` }}
                                     >
                                       <NavigationMenuLink asChild>
                                         <Link
                                           to={region.href}
-                                          className="group/r flex items-center gap-3 select-none rounded-lg px-3 py-2.5 leading-none no-underline outline-hidden transition-all duration-300 hover:bg-primary/10 hover:translate-x-1 font-medium text-sm"
+                                          className="group/r flex items-center gap-3 select-none rounded-lg px-3 py-2.5 leading-none no-underline outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-all duration-300 hover:bg-primary/10 hover:translate-x-1 font-medium text-sm"
                                         >
                                           <RIcon className="w-4 h-4 text-primary shrink-0 transition-transform duration-300 group-hover/r:scale-125" />
                                           <span className="flex-1">{region.name}</span>
@@ -265,8 +265,9 @@ export function Header() {
                         <NavigationMenuLink asChild>
                           <Link
                             to={item.to}
+                            aria-current={active ? (location.pathname === item.to ? "page" : "location") : undefined}
                             className={cn(
-                              "group/link relative inline-flex h-10 w-max items-center gap-1.5 rounded-md bg-transparent px-3 py-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5 focus:outline-hidden",
+                              "group/link relative inline-flex h-10 w-max items-center gap-1.5 rounded-md bg-transparent px-3 py-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                               active && "text-primary",
                             )}
                           >
@@ -298,7 +299,7 @@ export function Header() {
           <div className="hidden xl:flex items-center gap-3">
             <Button variant="whatsapp" size="sm" asChild className="relative overflow-hidden group/cta">
               <a href={whatsappLink} target="_blank" rel="noopener noreferrer" data-wa-source="header" data-service="assistência técnica" aria-label="Falar com técnico pelo WhatsApp">
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent group-hover/cta:translate-x-full transition-transform duration-700" />
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-primary-foreground/30 to-transparent group-hover/cta:translate-x-full transition-transform duration-700" />
                 <MessageCircle className="w-4 h-4 transition-transform duration-300 group-hover/cta:rotate-12" />
                 <span className="hidden sm:inline">WhatsApp 24h</span>
               </a>
@@ -309,12 +310,14 @@ export function Header() {
           {/* Mobile menu trigger (Sheet handles outside-click close) */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="xl:hidden relative p-2 rounded-lg hover:bg-secondary transition-all duration-300 active:scale-95"
                 aria-label="Abrir menu"
               >
                 <Menu className="w-6 h-6 transition-transform duration-300" />
-              </button>
+              </Button>
             </SheetTrigger>
             <SheetContent
               side="right"
@@ -347,14 +350,15 @@ export function Header() {
                       return (
                         <li
                           key={item.to}
-                          className="opacity-0 animate-fade-in"
-                          style={{ animationDelay: `${i * 50}ms`, animationFillMode: "forwards" }}
+                          data-cinema-nav-row
+                          style={{ animationDelay: `${Math.min(i, 5) * 16}ms` }}
                         >
                           <Link
                             to={item.to}
+                            aria-current={active ? (location.pathname === item.to ? "page" : "location") : undefined}
                             onClick={() => setMobileMenuOpen(false)}
                             className={cn(
-                              "group flex items-center gap-3 px-4 py-3 rounded-lg font-medium",
+                              "group flex items-center gap-3 px-4 py-3 rounded-lg font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                               "transition-all duration-300",
                               "hover:bg-primary/5 hover:translate-x-1",
                               "border border-transparent",

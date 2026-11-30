@@ -1,5 +1,13 @@
 # Roadmap
 
+## Integração visual e desempenho móvel — 30/11/2026 06:12 UTC
+
+- [x] Conciliar os deltas visuais da R7 e otimizações focais da R1 na versão local, preservando byte a byte a proteção das mídias; não promover a árvore R1 completa ainda reprovada.
+- [x] Medir a Home com dados reais e diagnóstico móvel; otimizar fontes, marca, carregamento de autenticação/triagem e CSS decorativo sem relaxar budgets.
+- [x] Validar triagem, pesquisa, SEO, reduced-motion em 390/768/1440 e os nove testes de mídia; confirmar ACL runtime do RPC legado revogada para visitantes.
+- [ ] Concluir integração completa da R1/#9 e conflitos remotos da #19; bloqueio: CI da candidata ainda reprovada, incluindo entrega de imagens.
+- [ ] Homologar Lighthouse móvel na saída compilada e publicar; bloqueio: medição local 2,668–2,736 s ainda acima de 2,5 s e suite JS Playwright sem binário compatível (fallback Python validado).
+
 ## Segurança das mídias administrativas — dois achados selecionados
 
 - [x] Substituir links assinados de leads e auditoria por busca autenticada com verificação administrativa no servidor a cada pedido e sem cache.
@@ -9,7 +17,7 @@
 
 - [x] Ler os anexos e conciliar a solicitação com a estabilização R1 e a frente visual R7/#19 existente.
 - [x] Reconciliar o novo anexo de 06:09 UTC: main/local `dd0ddd5`, R1 `9942737` com CI enfileirada e R7 com 23 arquivos reservados; registrar a correção de segurança exclusiva da main antes de qualquer integração.
-- [ ] Aprimorar animações da Home sem duplicar a #19; depende da homologação R1 e conciliação da frente visual reservada.
+- [x] Aplicar os deltas de animações da Home já existentes na #19, conciliados localmente sem duplicar o pacote e com QA Python em três tamanhos.
 - [ ] Publicar no Lovable e confirmar produção somente após os gates vigentes e a revisão elegível na main.
 
 - [x] Ampliar o sistema global de animações para todas as rotas, inclusive conteúdo dinâmico.
