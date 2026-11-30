@@ -370,3 +370,6 @@ Antes de cada intervenção, ler AGENTS.md, roadmap e este checkpoint mais recen
 - **Correção de comportamento (30/11):** o primeiro E2E confirmou que a combinação Tailwind `motion-safe:group-hover:scale-105` não estava aplicando zoom no preview. Removido o wrapper sem efeito e centralizado o zoom da imagem no contrato CSS já existente, dentro de `@media (prefers-reduced-motion: no-preference)` e `@media (hover: hover) and (pointer: fine)`. O teste desktop passa a exigir a transformação real; o cenário reduced-motion exige `transform: none`; os contratos responsivos verificam a imagem presente.
 - **CI #46371290110:** build, unitários, gates de preço/claims/CTA/JSON-LD e testes específicos novos da Home em 390/768/1440 passaram. Falhas globais remanescentes: gate de metadados únicos (também falhava na main #46367072645), falha de boot do preview Nitro, além de suites E2E de outras áreas; o teste desktop cinematográfico encontrou o zoom ausente, agora corrigido.
 - **Estado:** correção adicional na mesma PR; executar CI do HEAD atualizado antes de merge. Não marcar falhas preexistentes como aprovadas nem publicar como se todos os gates estivessem verdes.
+
+
+- **Revisão final de formatação:** alinhada a quebra do parágrafo JSX em `ServicesSection` e a asserção Playwright de reduced-motion ao print width padrão do Prettier. Sem mudança funcional.

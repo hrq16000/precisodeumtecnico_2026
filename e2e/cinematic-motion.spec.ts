@@ -78,7 +78,10 @@ for (const width of [390, 768]) {
       const card = page.locator("#servicos [data-cinema-card]").first();
       await card.scrollIntoViewIfNeeded();
       await expect(card).toHaveCSS("transform", "none");
-      await expect(card.locator("[data-cinema-service-image]")).toHaveCSS("transform", "none");
+      await expect(card.locator("[data-cinema-service-image]")).toHaveCSS(
+        "transform",
+        "none",
+      );
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     } finally {
       await context.close();

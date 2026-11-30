@@ -119,8 +119,8 @@ export function ServicesSection() {
             Soluções Completas em Assistência Técnica
           </h2>
           <p className="text-muted-foreground text-lg">
-            Oferecemos uma ampla gama de serviços técnicos para residências e empresas.
-            Técnicos especializados e garantia em todos os serviços.
+            Oferecemos uma ampla gama de serviços técnicos para residências e
+            empresas. Técnicos especializados e garantia em todos os serviços.
           </p>
         </div>
 
