@@ -213,7 +213,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://www.googletagmanager.com" },
       { rel: "dns-prefetch", href: "https://www.google-analytics.com" },
       { rel: "alternate", type: "application/atom+xml", title: "Blog — Preciso de Um Técnico", href: "https://precisodeumtecnico.com/atom.xml" },
