@@ -21,6 +21,7 @@ interface Ev {
   service?: string;
   city?: string;
   source?: string;
+  surface?: string;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
@@ -35,7 +36,7 @@ interface Bucket {
   triage_open: number;
   triage_complete: number;
   contacts: number;
-  conversion_rate: number;
+  conversion_rate: number | null;
 }
 
 async function loadEvents(): Promise<Ev[]> {
@@ -76,7 +77,7 @@ function bucketize(events: Ev[], keyOf: (e: Ev) => string | undefined): Bucket[]
         triage_open: 0,
         triage_complete: 0,
         contacts: 0,
-        conversion_rate: 0,
+        conversion_rate: null,
       } satisfies Bucket);
     if (e.event === "virtual_page_view") b.views++;
     if (e.event === "cta_click") b.cta_clicks++;
@@ -88,10 +89,10 @@ function bucketize(events: Ev[], keyOf: (e: Ev) => string | undefined): Bucket[]
   return [...map.values()]
     .map((b) => {
       b.contacts = b.whatsapp_clicks + b.triage_complete;
-      b.conversion_rate = b.views > 0 ? Number(((b.contacts / b.views) * 100).toFixed(2)) : 0;
+      b.conversion_rate = b.views > 0 ? Number(((b.contacts / b.views) * 100).toFixed(2)) : null;
       return b;
     })
-    .sort((a, b) => b.contacts - a.contacts || b.conversion_rate - a.conversion_rate);
+    .sort((a, b) => b.contacts - a.contacts || (b.conversion_rate ?? -1) - (a.conversion_rate ?? -1));
 }
 
 const events = await loadEvents();
@@ -107,7 +108,7 @@ const byCampaign = bucketize(
 );
 const bySource = bucketize(
   events.filter((e) => e.event === "whatsapp_click"),
-  (e) => e.source?.replace(/_/g, "-"),
+  (e) => (e.source ?? e.surface)?.trim().replace(/_/g, "-"),
 );
 const byCity = bucketize(events, (e) => e.city ?? undefined);
 
@@ -142,7 +143,7 @@ const csv = [
     ...byCity.map((b) => ["cidade", b] as const),
   ].map(
     ([dim, b]) =>
-      `${dim},"${b.key.replace(/"/g, "'")}",${b.views},${b.cta_clicks},${b.whatsapp_clicks},${b.triage_open},${b.triage_complete},${b.contacts},${b.conversion_rate}`,
+      `${dim},"${b.key.replace(/"/g, "'")}",${b.views},${b.cta_clicks},${b.whatsapp_clicks},${b.triage_open},${b.triage_complete},${b.contacts},${b.conversion_rate ?? ""}`,
   ),
 ].join("\n");
 writeFileSync("public/relatorios/funil-conversao.csv", `${csv}\n`);
@@ -158,9 +159,9 @@ const table = (title: string, rows: Bucket[]) =>
           .slice(0, 10)
           .map(
             (b) =>
-              `| ${b.key} | ${b.views} | ${b.whatsapp_clicks} | ${b.triage_complete} | ${b.contacts} | ${b.conversion_rate}% |`,
+              `| ${b.key} | ${b.views} | ${b.whatsapp_clicks} | ${b.triage_complete} | ${b.contacts} | ${b.conversion_rate === null ? "n/d" : `${b.conversion_rate}%`} |`,
           )
-      : ["| _sem dados no período_ | 0 | 0 | 0 | 0 | 0% |"]),
+      : ["| _sem dados no período_ | 0 | 0 | 0 | 0 | n/d |"]),
     "",
   ].join("\n");
 
