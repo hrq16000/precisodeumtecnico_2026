@@ -16,6 +16,18 @@ export default defineConfig({
   },
   vite: {
     plugins: [mcpPlugin(), bundleBreakdown()],
+    // Vite/TanStack generated imports can be missed by the initial scanner.
+    // In CI 51434738308 (shard 2), discovering these after startup forced a
+    // full-page reload while Playwright was waiting for the live audit handler.
+    // Pre-bundle the exact dependencies observed; optimization is dev-only.
+    optimizeDeps: {
+      include: [
+        "@tanstack/router-core",
+        "@tanstack/router-core/isServer",
+        "@tanstack/router-core/ssr/client",
+        "seroval",
+      ],
+    },
     build: {
       chunkSizeWarningLimit: 1200,
       // Sem manualChunks: split manual anterior causava erros de ordem de chunks;
