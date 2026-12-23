@@ -1,6 +1,6 @@
 import { useParams, Link, Navigate } from "@/lib/router-compat";
 import { Layout } from "@/components/layout/Layout";
-import { SEOHead } from "@/components/seo/SEOHead";
+import { buildNativeRouteHead } from "@/lib/seo/nativeRouteHead";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Reveal } from "@/components/Reveal";
@@ -21,26 +21,14 @@ import { LocalityPhotoBand } from "@/components/media/LocalityPhotoBand";
 
 // whatsappLink personalizado por rota dentro do componente
 
-export default function ServicoCidade() {
-  const { city, service } = useParams<{ city: string; service: string }>();
-
-  const cityData = city ? citiesData[city] : undefined;
-  const serviceData = service ? servicesData[service] : undefined;
-
-  if (!cityData || !serviceData) {
-    return <Navigate to="/404" replace />;
-  }
-
+/** Metadata uses the same route catalogue, including the original schema and FAQ payloads. */
+export function cityServiceHead(city: string, service: string) {
+  if (!Object.hasOwn(citiesData, city) || !Object.hasOwn(servicesData, service)) return undefined;
+  const cityData = citiesData[city];
+  const serviceData = servicesData[service];
   const title = `${serviceData.title} em ${cityData.name} | ${cityData.state} - Atendimento 24h`;
   const description = `${serviceData.title} em ${cityData.name}/${cityData.state}. Técnicos certificados, visita a partir de R$ 99,99, garantia, nota fiscal. Atendimento 24h via WhatsApp em todos os bairros de ${cityData.name}.`;
   const url = `https://precisodeumtecnico.com/servico-em/${cityData.slug}/${serviceData.slug}`;
-
-  // Rodada 25.1 — Bloco 0: as 3 perguntas templatizadas por cidade foram
-  // removidas (só trocavam o nome). Mantemos apenas as FAQs curadas do
-  // serviço (fonte: servicesData). A rota emite o FAQPage no head nativo
-  // via cityServiceFaqHead; não duplicar o schema via SEOHead.faq.
-  const serviceFaqs = serviceData.faqs;
-
 
   const localServiceSchema = {
     "@context": "https://schema.org",
@@ -68,6 +56,45 @@ export default function ServicoCidade() {
   });
   const reviewsSchema = buildReviewsSchema();
 
+  return buildNativeRouteHead({
+    title,
+    description,
+    canonical: url,
+    keywords: [
+      ...serviceData.keywords,
+      `${serviceData.title.toLowerCase()} ${cityData.name.toLowerCase()}`,
+      `técnico ${cityData.name.toLowerCase()}`,
+      `assistência técnica ${cityData.name.toLowerCase()}`,
+    ].join(", "),
+    breadcrumbs: [
+      { name: "Início", url: "https://precisodeumtecnico.com/" },
+      { name: "Serviços", url: "https://precisodeumtecnico.com/servicos" },
+      { name: serviceData.title, url: `https://precisodeumtecnico.com/servicos/${serviceData.slug}` },
+      { name: cityData.name, url },
+    ],
+    service: {
+      name: `${serviceData.title} em ${cityData.name}`,
+      description,
+      priceMinBRL: 99.99,
+      areaServed: `${cityData.name}, ${cityData.state}`,
+    },
+    structuredData: [localServiceSchema, offerSchema, reviewsSchema].filter(Boolean) as object[],
+    faq: serviceData.faqs,
+  });
+}
+
+export default function ServicoCidade() {
+  const { city, service } = useParams<{ city: string; service: string }>();
+
+  const cityData = city ? citiesData[city] : undefined;
+  const serviceData = service ? servicesData[service] : undefined;
+
+  if (!cityData || !serviceData) {
+    return <Navigate to="/404" replace />;
+  }
+
+  const serviceFaqs = serviceData.faqs;
+
   // Related cross-links
   const otherServices = Object.values(servicesData)
     .filter((s) => s.slug !== serviceData.slug)
@@ -83,32 +110,6 @@ export default function ServicoCidade() {
 
   return (
     <Layout>
-      <SEOHead
-        title={title}
-        description={description}
-        canonical={url}
-        keywords={[
-          ...serviceData.keywords,
-          `${serviceData.title.toLowerCase()} ${cityData.name.toLowerCase()}`,
-          `técnico ${cityData.name.toLowerCase()}`,
-          `assistência técnica ${cityData.name.toLowerCase()}`,
-        ].join(", ")}
-        breadcrumbs={[
-          { name: "Início", url: "https://precisodeumtecnico.com/" },
-          { name: "Serviços", url: "https://precisodeumtecnico.com/servicos" },
-          { name: serviceData.title, url: `https://precisodeumtecnico.com/servicos/${serviceData.slug}` },
-          { name: cityData.name, url },
-        ]}
-        service={{
-          name: `${serviceData.title} em ${cityData.name}`,
-          description,
-          priceMinBRL: 99.99,
-          areaServed: `${cityData.name}, ${cityData.state}`,
-        }}
-        structuredData={[localServiceSchema, offerSchema, reviewsSchema].filter(Boolean) as object[]}
-      />
-
-
       {/* Hero */}
       <section className="relative bg-gradient-to-br from-foreground via-foreground to-primary/20 text-background py-16 md:py-24">
         <div className="container-custom">
