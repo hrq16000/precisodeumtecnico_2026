@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const cases = [
+  { path: "/assistencia-tecnica-curitiba", canonicalPath: "/assistencia-tecnica-curitiba", title: /Assistência Técnica em Informática em Curitiba/, heading: "Assistência Técnica em Informática em Curitiba" },
   { path: "/status-os", canonicalPath: "/status-os", title: /Status da Ordem de Serviço/, heading: "Status da Ordem de Serviço" },
   { path: "/status-da-ordem-de-servico", canonicalPath: "/status-os", title: /Status da Ordem de Serviço/, heading: "Status da Ordem de Serviço" },
   { path: "/assistente-de-sintomas", canonicalPath: "/assistente-de-sintomas", title: /Assistente de sintomas/, heading: "Assistente de sintomas" },
@@ -26,6 +27,23 @@ for (const { path, canonicalPath, title, heading } of cases) {
     await expect(page.locator('head meta[name="description"]')).toHaveCount(1);
     await expect(page.locator('head meta[property="og:image"]')).toHaveCount(1);
     await expect(page.locator('head meta[name="twitter:image"]')).toHaveCount(1);
+    if (canonicalPath === "/assistencia-tecnica-curitiba") {
+      const schemas = head.match(/<script(?=[^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+      const faq = schemas.filter((tag) => /"@type":"FAQPage"/.test(tag));
+      expect(faq, "SSR FAQPage").toHaveLength(1);
+      expect(faq[0]).toContain("Quanto custa um orçamento de assistência técnica em Curitiba?");
+      // Playwright's text matcher ignores script nodes; inspect their JSON directly.
+      await expect.poll(async () => {
+        const jsonLd = await page.locator('head script[type="application/ld+json"]').allTextContents();
+        return jsonLd.filter((raw) => {
+          try {
+            return JSON.parse(raw)["@type"] === "FAQPage";
+          } catch {
+            return false;
+          }
+        }).length;
+      }).toBe(1);
+    }
     if (canonicalPath === "/status-os") {
       // Preserve the focused #10 contract without a second metadata owner.
       const image = "https://precisodeumtecnico.com/og/default.jpg";

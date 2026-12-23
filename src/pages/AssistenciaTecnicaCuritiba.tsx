@@ -1,7 +1,5 @@
 import { resolveOgImage } from "@/lib/seo/ogImage";
-import { Helmet } from "@/lib/helmet-compat";
 import { buildWebPageSchema } from "@/lib/seo/webPageSchema";
-import { useEffect } from "react";
 import { Link } from "@/lib/router-compat";
 import {
   Gamepad2,
@@ -234,7 +232,8 @@ const relatedServices = [
   { label: "Técnico em Araucária", href: "/regioes/araucaria" },
 ];
 
-export default function AssistenciaTecnicaCuritiba() {
+/** Metadata and JSON-LD from the existing page, available on the initial SSR response. */
+export function assistenciaTecnicaCuritibaHead() {
   const pageUrl = "https://precisodeumtecnico.com/assistencia-tecnica-curitiba";
   const ogImage = "https://precisodeumtecnico.com/og-image.jpg";
   const localBusinessSchema = {
@@ -305,65 +304,53 @@ export default function AssistenciaTecnicaCuritiba() {
     })),
   );
 
-  // Rodada 25.1 — Bloco 0: bloco de instrumentação dev removido
-  // (console.log de FAQPage + watchdog de whatsapp_click). O evento
-  // whatsapp_click é validado por spec e a integridade dos JSON-LD é
-  // coberta por scripts/validate-jsonld.ts.
+  const title = "Assistência Técnica em Informática em Curitiba | Técnico";
+  const description =
+    "Assistência técnica em informática em Curitiba: manutenção de computadores e notebooks, diagnóstico, upgrade, redes e atendimento residencial e empresarial.";
+  const socialTitle = "Assistência Técnica em Informática em Curitiba";
+  const socialImage = resolveOgImage(pageUrl);
+  const reviewsSchema = buildReviewsSchema();
+  const schemas = [
+    buildWebPageSchema({ url: pageUrl, name: title, description }),
+    localBusinessSchema,
+    breadcrumbSchema,
+    faqSchema,
+    buildOfferSchema({ serviceName: "Assistência técnica especializada em Curitiba", areaServed: "Curitiba", url: pageUrl }),
+    ...(reviewsSchema ? [reviewsSchema] : []),
+    ...serviceSchemas,
+  ];
 
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { name: "keywords", content: "assistência técnica informática curitiba, manutenção de computadores curitiba, conserto de notebook curitiba, técnico de informática curitiba, upgrade de computador curitiba" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "geo.region", content: "BR-PR" },
+      { name: "geo.placename", content: "Curitiba" },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Preciso de um Técnico" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:title", content: socialTitle },
+      { property: "og:description", content: "Manutenção de computadores e notebooks, diagnóstico, upgrade e redes em Curitiba. Atendimento via WhatsApp." },
+      { property: "og:url", content: pageUrl },
+      { property: "og:image", content: socialImage },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: socialTitle },
+      { name: "twitter:description", content: "Manutenção de computadores e notebooks, diagnóstico e redes em Curitiba. Atendimento via WhatsApp." },
+      { name: "twitter:image", content: socialImage },
+    ],
+    links: [{ rel: "canonical", href: pageUrl }],
+    scripts: schemas.map((schema) => ({
+      type: "application/ld+json",
+      children: JSON.stringify(schema).replace(/</g, "\\u003c"),
+    })),
+  };
+}
 
-
+export default function AssistenciaTecnicaCuritiba() {
   return (
     <Layout>
-      <meta property="og:image" content={resolveOgImage(pageUrl)} />
-      <meta name="twitter:image" content={resolveOgImage(pageUrl)} />
-      <Helmet>
-        <title>Assistência Técnica em Informática em Curitiba | Técnico</title>
-        <meta
-          name="description"
-          content="Assistência técnica em informática em Curitiba: manutenção de computadores e notebooks, diagnóstico, upgrade, redes e atendimento residencial e empresarial."
-        />
-        <meta
-          name="keywords"
-          content="assistência técnica informática curitiba, manutenção de computadores curitiba, conserto de notebook curitiba, técnico de informática curitiba, upgrade de computador curitiba"
-        />
-        <meta name="robots" content="index, follow, max-image-preview:large" />
-        <meta name="geo.region" content="BR-PR" />
-        <meta name="geo.placename" content="Curitiba" />
-        <link rel="canonical" href={pageUrl} />
-
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Preciso de um Técnico" />
-        <meta property="og:locale" content="pt_BR" />
-        <meta property="og:title" content="Assistência Técnica em Informática em Curitiba" />
-        <meta
-          property="og:description"
-          content="Manutenção de computadores e notebooks, diagnóstico, upgrade e redes em Curitiba. Atendimento via WhatsApp."
-        />
-        <meta property="og:url" content={pageUrl} />
-
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Assistência Técnica em Informática em Curitiba" />
-        <meta
-          name="twitter:description"
-          content="Manutenção de computadores e notebooks, diagnóstico e redes em Curitiba. Atendimento via WhatsApp."
-        />
-
-
-        <script type="application/ld+json">{JSON.stringify(buildWebPageSchema({ url: pageUrl, name: "Assistência Técnica em Informática em Curitiba | Técnico", description: "Assistência técnica em informática em Curitiba: manutenção de computadores e notebooks, diagnóstico, upgrade, redes e atendimento residencial e empresarial." }))}</script>
-        <script type="application/ld+json">{JSON.stringify(localBusinessSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(buildOfferSchema({ serviceName: "Assistência técnica especializada em Curitiba", areaServed: "Curitiba", url: pageUrl }))}</script>
-        {(() => {
-          const r = buildReviewsSchema();
-          return r ? <script type="application/ld+json">{JSON.stringify(r)}</script> : null;
-        })()}
-        {serviceSchemas.map((s, i) => (
-          <script key={`svc-${i}`} type="application/ld+json">{JSON.stringify(s)}</script>
-        ))}
-
-      </Helmet>
-
       {/* HERO */}
       <section className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/10 border-b">
         <div className="absolute inset-0 -z-0 opacity-60 pointer-events-none">
