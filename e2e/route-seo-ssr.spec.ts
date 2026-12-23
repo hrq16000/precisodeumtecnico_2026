@@ -32,8 +32,17 @@ for (const { path, canonicalPath, title, heading } of cases) {
       const faq = schemas.filter((tag) => /"@type":"FAQPage"/.test(tag));
       expect(faq, "SSR FAQPage").toHaveLength(1);
       expect(faq[0]).toContain("Quanto custa um orçamento de assistência técnica em Curitiba?");
-      const hydratedFAQ = page.locator('head script[type="application/ld+json"]').filter({ hasText: /"@type":"FAQPage"/ });
-      await expect(hydratedFAQ).toHaveCount(1);
+      // Playwright's text matcher ignores script nodes; inspect their JSON directly.
+      await expect.poll(async () => {
+        const jsonLd = await page.locator('head script[type="application/ld+json"]').allTextContents();
+        return jsonLd.filter((raw) => {
+          try {
+            return JSON.parse(raw)["@type"] === "FAQPage";
+          } catch {
+            return false;
+          }
+        }).length;
+      }).toBe(1);
     }
     if (canonicalPath === "/status-os") {
       // Preserve the focused #10 contract without a second metadata owner.
