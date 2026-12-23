@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, MapPin, CheckCircle2 } from "lucide-react";
 import { useUserRegion } from "@/hooks/useUserRegion";
 import { trackGeoCityAutofillOnce } from "@/lib/geoAutofill";
@@ -14,8 +14,18 @@ import { cn } from "@/lib/utils";
  */
 export function GeoStatusChip({ className }: { className?: string }) {
   const { region, loading } = useUserRegion();
+  const [locationPromptReady, setLocationPromptReady] = useState(false);
   const confirmed = region.source === "gps" || region.source === "manual";
   const label = [region.city, region.region].filter(Boolean).join(", ");
+
+  useEffect(() => {
+    const syncPromptReadiness = () => {
+      setLocationPromptReady(document.body?.dataset.locationPromptReady === "true");
+    };
+    syncPromptReadiness();
+    window.addEventListener("home-location:ready", syncPromptReadiness);
+    return () => window.removeEventListener("home-location:ready", syncPromptReadiness);
+  }, []);
 
   useEffect(() => {
     if (loading) return;
@@ -28,11 +38,15 @@ export function GeoStatusChip({ className }: { className?: string }) {
   }, [loading, region.city, region.region, region.source]);
 
   return (
-    <div
+    <button
+      type="button"
+      disabled={!locationPromptReady}
+      onClick={() => window.dispatchEvent(new Event("home-location:open"))}
+      aria-label="Alterar localização do atendimento"
       data-testid="geo-status-chip"
       data-geo-status={loading ? "loading" : confirmed ? "confirmed" : "detected"}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90 transition-opacity duration-500",
+        "inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
         loading ? "opacity-70" : "opacity-100",
         className,
       )}
@@ -40,7 +54,7 @@ export function GeoStatusChip({ className }: { className?: string }) {
     >
       {loading ? (
         <>
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />
           <span>Detectando sua cidade...</span>
         </>
       ) : (
@@ -56,6 +70,7 @@ export function GeoStatusChip({ className }: { className?: string }) {
           </span>
         </>
       )}
-    </div>
+      <span className="underline underline-offset-2">Alterar</span>
+    </button>
   );
 }

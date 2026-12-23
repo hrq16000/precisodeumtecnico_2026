@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, MapPin, RotateCcw } from "lucide-react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
@@ -64,9 +64,48 @@ export function SmartLocationPrompt() {
   const [gpsSuccess, setGpsSuccess] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [form, setForm] = useState<StoredLocation>({});
+  const gpsRequestIdRef = useRef(0);
+  const homeOpenerRef = useRef<HTMLElement | null>(null);
+  const locationWasResetRef = useRef(false);
+  const cancelPendingGps = useCallback(() => {
+    gpsRequestIdRef.current += 1;
+    setGpsLoading(false);
+  }, []);
+
+  // Na Home, a localização detalhada é voluntária e aberta pelo chip do Hero.
+  useEffect(() => {
+    const openFromHome = () => {
+      const activeElement = document.activeElement;
+      homeOpenerRef.current = activeElement instanceof HTMLElement ? activeElement : null;
+      cancelPendingGps();
+      setGpsError(null);
+      setGpsWarning(null);
+      setGpsSuccess(false);
+      setConfirmReset(false);
+      const stored = readStored();
+      setForm(stored ?? (locationWasResetRef.current ? { source: "ip" } : { city: region.city, uf: region.region, source: "ip" }));
+      setOpen(true);
+      trackLocationEvent("prompt_shown", { source: region.source });
+      try {
+        sessionStorage.setItem(PROMPTED, "1");
+      } catch {
+        /* noop */
+      }
+    };
+
+    window.addEventListener("home-location:open", openFromHome);
+    document.body.setAttribute("data-location-prompt-ready", "true");
+    window.dispatchEvent(new Event("home-location:ready"));
+    return () => {
+      window.removeEventListener("home-location:open", openFromHome);
+      document.body.removeAttribute("data-location-prompt-ready");
+      window.dispatchEvent(new Event("home-location:ready"));
+    };
+  }, [cancelPendingGps, region.city, region.region, region.source]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (pathname === "/") return;
     if (BLOCKED_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
       setOpen(false);
       return;
@@ -85,6 +124,7 @@ export function SmartLocationPrompt() {
   }, [pathname, region.city, region.region, region.source]);
 
   const persist = (payload: StoredLocation) => {
+    locationWasResetRef.current = false;
     try { localStorage.setItem(KEY, JSON.stringify(payload)); } catch { /* noop */ }
     try { window.dispatchEvent(new Event(LOCATION_UPDATED_EVENT)); } catch { /* noop */ }
     trackLocationEvent("location_persisted", {
@@ -99,6 +139,7 @@ export function SmartLocationPrompt() {
 
   const save = (source: StoredLocation["source"] = "manual") => {
     if (!form.city && source !== "gps") return;
+    cancelPendingGps();
     persist({ ...form, source, savedAt: new Date().toISOString() });
     trackLocationEvent("manual_save", { source, has_city: !!form.city });
     setOpen(false);
@@ -111,10 +152,12 @@ export function SmartLocationPrompt() {
       trackLocationEvent("gps_error", { reason: "unavailable", fallback: "manual" });
       return;
     }
+    const requestId = ++gpsRequestIdRef.current;
     trackLocationEvent("gps_request");
     setGpsLoading(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        if (requestId !== gpsRequestIdRef.current) return;
         const { latitude, longitude, accuracy } = pos.coords;
         const detectedAt = new Date().toISOString();
         trackLocationEvent("gps_success", { accuracy_bucket: accuracyBucket(accuracy) });
@@ -125,6 +168,7 @@ export function SmartLocationPrompt() {
         };
 
         const rg = await reverseGeocode(latitude, longitude);
+        if (requestId !== gpsRequestIdRef.current) return;
         if (rg.ok && rg.data) {
           const a = rg.data;
           const next: StoredLocation = {
@@ -157,6 +201,7 @@ export function SmartLocationPrompt() {
         setGpsLoading(false);
       },
       (err) => {
+        if (requestId !== gpsRequestIdRef.current) return;
         setGpsLoading(false);
         const denied = err.code === err.PERMISSION_DENIED;
         const timeout = err.code === err.TIMEOUT;
@@ -176,6 +221,7 @@ export function SmartLocationPrompt() {
   };
 
   const updateField = (patch: Partial<StoredLocation>) => {
+    if (gpsLoading) cancelPendingGps();
     const next = { ...form, ...patch };
     setForm(next);
     if (gpsSuccess) {
@@ -190,6 +236,8 @@ export function SmartLocationPrompt() {
   };
 
   const resetLocation = () => {
+    locationWasResetRef.current = true;
+    cancelPendingGps();
     try { localStorage.removeItem(KEY); } catch { /* noop */ }
     try { localStorage.removeItem(REGION_KEY); } catch { /* noop */ }
     try { sessionStorage.removeItem(PROMPTED); } catch { /* noop */ }
@@ -201,6 +249,7 @@ export function SmartLocationPrompt() {
   };
 
   const dismiss = () => {
+    cancelPendingGps();
     if (form.city && !gpsSuccess && !readStored()) {
       persist({ city: form.city, uf: form.uf, source: "ip", savedAt: new Date().toISOString() });
       trackLocationEvent("ip_fallback", { has_city: !!form.city });
@@ -212,7 +261,18 @@ export function SmartLocationPrompt() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => (v ? setOpen(v) : dismiss())}>
-      <DialogContent className="sm:max-w-md" data-testid="smart-location-dialog">
+      <DialogContent
+        className="sm:max-w-md"
+        data-testid="smart-location-dialog"
+        onCloseAutoFocus={(event) => {
+          const opener = homeOpenerRef.current;
+          homeOpenerRef.current = null;
+          if (opener?.isConnected) {
+            event.preventDefault();
+            opener.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary" />

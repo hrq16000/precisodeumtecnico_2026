@@ -51,8 +51,19 @@ function readStored(): UserRegion | null {
   return null;
 }
 
+function sameRegion(a: UserRegion | null, b: UserRegion | null): boolean {
+  return !!a && !!b &&
+    a.city === b.city &&
+    a.region === b.region &&
+    a.country === b.country &&
+    a.neighborhood === b.neighborhood &&
+    a.source === b.source;
+}
+
 function writeStored(region: UserRegion) {
   try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw && sameRegion(JSON.parse(raw) as UserRegion, region)) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(region));
     window.dispatchEvent(new Event(LOCATION_UPDATED_EVENT));
   } catch { /* noop */ }
@@ -102,6 +113,30 @@ async function fetchByIp(): Promise<UserRegion | null> {
   return null;
 }
 
+// All consumers (header, Hero and location dialog) share one IP lookup per tab.
+// The promise and result are only populated from client effects, so SSR stays request-safe.
+let ipLookupPromise: Promise<UserRegion | null> | null = null;
+let ipLookupResult: UserRegion | null | undefined;
+
+function fetchByIpOnce(): Promise<UserRegion | null> {
+  if (ipLookupResult !== undefined) return Promise.resolve(ipLookupResult);
+  if (!ipLookupPromise) {
+    ipLookupPromise = fetchByIp()
+      .then((result) => {
+        ipLookupResult = result;
+        return result;
+      })
+      .catch(() => {
+        ipLookupResult = null;
+        return null;
+      })
+      .finally(() => {
+        ipLookupPromise = null;
+      });
+  }
+  return ipLookupPromise;
+}
+
 export function useUserRegion() {
   // SSR-safe: inicializa com o default (igual ao HTML do servidor) e só lê
   // localStorage após a hidratação, evitando mismatch server/client.
@@ -113,7 +148,12 @@ export function useUserRegion() {
   useEffect(() => {
     const refresh = () => {
       const s = readStored();
-      if (s) setRegion(s);
+      if (s) {
+        setRegion((current) => sameRegion(current, s) ? current : s);
+      } else if (!ipLookupPromise) {
+        // A location reset invalidates the cached IP result for the next mount.
+        ipLookupResult = undefined;
+      }
     };
     refresh(); // aplica valor persistido após a hidratação
     window.addEventListener(LOCATION_UPDATED_EVENT, refresh);
@@ -130,13 +170,13 @@ export function useUserRegion() {
     if (stored && (stored.source === "gps" || stored.source === "manual")) return;
     let cancelled = false;
     setLoading(true);
-    fetchByIp()
+    fetchByIpOnce()
       .then((r) => {
         if (cancelled) return;
         const latest = readStored();
         if (r && latest?.source !== "gps" && latest?.source !== "manual") {
           setRegion((cur) =>
-            cur.source === "gps" || cur.source === "manual" ? cur : r,
+            cur.source === "gps" || cur.source === "manual" || sameRegion(cur, r) ? cur : r,
           );
           writeStored(r);
         }

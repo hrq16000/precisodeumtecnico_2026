@@ -5,7 +5,8 @@
  * ("como podemos atender"). Usa exclusivamente rotas já existentes e
  * canônicas — nenhuma URL nova é criada aqui.
  */
-import { Link } from "@/lib/router-compat";
+import { useEffect, useRef } from "react";
+import { Link, useLocation } from "@/lib/router-compat";
 import { ArrowRight, Activity } from "lucide-react";
 import { trackCtaClick } from "@/lib/analytics";
 import { isTriageEnabled, openTriage } from "@/lib/triageFlag";
@@ -62,6 +63,15 @@ export const HOME_SYMPTOMS: SymptomEntry[] = [
 ];
 
 export function HomeSymptomsSection() {
+  const location = useLocation();
+  const pendingContextRequest = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      pendingContextRequest.current += 1;
+    };
+  }, [location.pathname]);
+
   return (
     <section
       className="section-padding"
@@ -111,6 +121,12 @@ export function HomeSymptomsSection() {
 
                   event.preventDefault();
 
+                  const requestId = ++pendingContextRequest.current;
+                  const originPathname = window.location.pathname;
+                  const isCurrentRequest = () =>
+                    pendingContextRequest.current === requestId &&
+                    window.location.pathname === originPathname;
+
                   // Resolve e valida o contexto sem mudar a rota de origem.
                   // UTMs e localidade explícita são preservadas; aliases de
                   // serviço antigos não podem sobrepor a seleção deste card.
@@ -137,12 +153,18 @@ export function HomeSymptomsSection() {
                       resolveDeepLinkContext,
                       saveDeepLinkContext,
                     } = await import("@/lib/triage/deepLinkContext");
+                    if (!isCurrentRequest()) return;
+
                     const context = resolveDeepLinkContext({
                       params,
-                      pathname: window.location.pathname,
+                      pathname: originPathname,
                     });
+                    if (!isCurrentRequest()) return;
+
                     saveDeepLinkContext(context);
                     applyContextToDraft(context);
+                    if (!isCurrentRequest()) return;
+
                     if (document.body?.dataset.triageReady !== "true") {
                       window.location.assign(s.to);
                       return;
@@ -155,8 +177,8 @@ export function HomeSymptomsSection() {
                       neighborhood: context.neighborhood,
                     });
                   } catch {
-                    // Se o módulo de contexto falhar, mantém a rota canônica.
-                    window.location.assign(s.to);
+                    // Se o módulo falhar, só redireciona se o clique ainda for atual.
+                    if (isCurrentRequest()) window.location.assign(s.to);
                   }
                 }}
                 data-cinema-symptom-card

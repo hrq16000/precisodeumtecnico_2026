@@ -233,3 +233,15 @@ O [plano operacional E360](docs/EVOLUCAO_360.md) consolida oito macro-rodadas, s
 - O runtime e os testes da micro-rodada foram preservados; `roadmap.md` foi unido ao checkpoint documental mais recente.
 - CI do HEAD final reconciliado pendente em PR sucessora; a CI #283 valida somente o SHA original da PR #23.
 - Não integrar/publicar até todos os gates do novo SHA estarem verdes e o Lovable confirmar o mesmo SHA com preview atualizado.
+
+
+## Checkpoint R2 — Home, triagem contextual e localização — 30/11/2026
+
+- [x] PR #29 integrada à main em `2afee3d`; CI #293 verde no HEAD `02bf7ba`.
+- [x] PR #27 validada no HEAD anterior `e8fc5c9`: Verify, E2E 4/4, performance, Lighthouse e Security aprovados.
+- [x] PR #27 conciliada com a main `2afee3d`, preservando os ajustes de localização voluntária, invalidação de GPS obsoleto, foco restaurado e testes.
+- [x] Incorporadas à branch da PR #27 as três correções de revisão da Home: primeira dobra medida antes do foco; fallback `surface/source` após trim; invalidação da requisição assíncrona de triagem em navegação/desmontagem.
+- [ ] CI verde do novo HEAD reconciliado da PR #27.
+- [ ] Revisão final e integração em 01/12; manter main e produção sem novas alterações antes da data.
+- [ ] Depois da integração: sincronizar Lovable, confirmar SHA/preview e publicar apenas com homologação confirmada.
+- [ ] Próxima micro-rodada: R2 Navegação, reaproveitando `RouteMotion`, WAAPI, CSS cinematográfico e reduced-motion; sem instalar dependências sem necessidade.

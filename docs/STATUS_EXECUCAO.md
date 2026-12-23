@@ -1028,3 +1028,18 @@ Abrir **Detalhes** no último item “Pushed from GitHub — docs: reconcile R1 
 - Item de avaliação outbound permanece pendente: `buildReviewLink()` gera o link para o cliente, mas não existe sender/handler empresa → cliente ou ponto de conclusão da O.S. neste repositório.
 - Medição pré/pós segue pendente por falta de fonte real de eventos; não usar o relatório histórico zerado como baseline.
 - Lovable permanece sem confirmação de SHA/preview; nenhuma publicação foi iniciada.
+
+
+### Atualização — PR #29 integrada e conciliação da PR #27 — 30/11/2026
+
+- A main recebeu o merge da PR #29 no commit `2afee3d` (merge commit com primeiro pai `a994cd9` e segundo pai `02bf7ba`). Esta integração foi realizada por agente paralelo; esta execução não alterou a main.
+- PR #29: CI #293 verde no HEAD `02bf7ba` — Verify, E2E 4/4, performance, Lighthouse e Security. Os três apontamentos do CodeRabbit foram trazidos para a branch da PR #27 como correções pontuais:
+  1. O teste de primeira dobra mobile agora mede o CTA no topo real da página, antes do foco/scroll, e valida limites superior e inferior do viewport.
+  2. O relatório de conversão usa `surface.trim()` e recorre a `source.trim()` quando `surface` está ausente/vazio; valores não string são ignorados com segurança.
+  3. O clique contextual da Home recebe identificador de requisição invalidado em mudança de rota/desmontagem; gravação do contexto, abertura do modal e fallback de navegação só ocorrem enquanto a requisição ainda pertence à Home atual.
+- PR #27: HEAD anterior `e8fc5c9`; CI #291 verde em Verify, E2E 4/4, performance, Lighthouse e Security. A branch foi conciliada com a main `2afee3d`, preservando os três arquivos de localização e incorporando as correções de revisão acima. A CI do novo HEAD ainda precisa concluir.
+- Matriz Evolução Viva 360°: Emil Kowalski está documentada em `docs/skills/EMIL_DESIGN_ENGINEERING.md`, como guia local, não como skill runtime instalada. Reanimate não está instalado como CLI/dependência; será usado como referência conceitual sem instalar binários. A base de motion disponível é Framer Motion `^12.40.0`, WAAPI em `RouteMotion.tsx` e CSS em `cinematic-motion.css`, com suporte a reduced-motion. React Bits, GSAP e Three.js não estão instalados; não foram adicionadas dependências.
+- Próxima superfície Evolução Viva 360°: R2 Navegação — menus desktop/mobile, estado ativo, teclado/foco, transições de rota e gestos, reaproveitando primitivas existentes.
+- Lovable: a consulta do projeto original falhou internamente; SHA/preview ainda não confirmados. Não houve publicação. Vercel permanece fora do fluxo deste repositório.
+- Codex Review não foi repetido devido ao limite de uso informado; revisão automática e CI foram usadas como evidência disponível.
+- A integração principal fica para 01/12, conforme a janela temporária de coordenação. Não executar novo merge/deploy antes dessa data.
