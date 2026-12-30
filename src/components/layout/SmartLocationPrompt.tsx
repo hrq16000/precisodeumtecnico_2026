@@ -57,6 +57,8 @@ export function SmartLocationPrompt() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [form, setForm] = useState<StoredLocation>({});
 
+  // Unconfirmed corrections stay in component memory only, including after Escape/outside click.
+  const draftDirty = useRef(false);
   const request = useRef(0);
   const controller = useRef<AbortController | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
@@ -83,13 +85,19 @@ export function SmartLocationPrompt() {
         document.activeElement instanceof HTMLElement
           ? document.activeElement
           : null;
-      const stored = readFullLocation() ?? readRegionLocation();
-      setForm(
-        stored ??
-          (region.source === "default"
-            ? {}
-            : { city: region.city, uf: region.region, source: region.source }),
-      );
+      if (!draftDirty.current) {
+        const stored = readFullLocation() ?? readRegionLocation();
+        setForm(
+          stored ??
+            (region.source === "default"
+              ? {}
+              : {
+                  city: region.city,
+                  uf: region.region,
+                  source: region.source,
+                }),
+        );
+      }
       setGpsError(null);
       setGpsWarning(null);
       setGpsSuccess(false);
@@ -135,6 +143,7 @@ export function SmartLocationPrompt() {
     setGpsLoading(false);
     const source = form.source === "gps" ? "gps" : "manual";
     persist({ ...form, uf, source });
+    draftDirty.current = false;
     trackLocationEvent("manual_save", { source, has_city: true });
     setOpen(false);
   };
@@ -209,7 +218,9 @@ export function SmartLocationPrompt() {
             }
           : { city: result.data.city, uf: result.data.uf, source: "gps" };
         setForm(next);
-        persist(next);
+        // A deliberate GPS request may save a municipality, but never confirms
+        // an unsubmitted manual draft (especially an optional street address).
+        if (!draftDirty.current) persist(next);
         setGpsSuccess(true);
         trackLocationEvent("reverse_geocode_ok", {
           from_cache: false,
@@ -245,6 +256,7 @@ export function SmartLocationPrompt() {
   };
 
   const updateField = (patch: Partial<StoredLocation>) => {
+    draftDirty.current = true;
     cancelGps();
     setGpsLoading(false);
     setGpsSuccess(false);
@@ -272,6 +284,7 @@ export function SmartLocationPrompt() {
   };
 
   const resetLocation = () => {
+    draftDirty.current = false;
     cancelGps();
     setGpsLoading(false);
     try {
@@ -350,8 +363,10 @@ export function SmartLocationPrompt() {
               data-testid="smart-location-success"
               role="status"
             >
-              <CheckCircle2 className="w-4 h-4" /> Cidade e UF detectadas e
-              salvas.
+              <CheckCircle2 className="w-4 h-4" />
+              {draftDirty.current
+                ? "Cidade e UF detectadas. Confirme para salvar."
+                : "Cidade e UF detectadas e salvas."}
             </p>
           )}
           {gpsSuccess && (
@@ -466,7 +481,7 @@ export function SmartLocationPrompt() {
             onClick={save}
             disabled={!form.city?.trim() || !normalizeUf(form.uf)}
           >
-            {gpsSuccess ? "Fechar" : "Confirmar"}
+            {gpsSuccess && !draftDirty.current ? "Fechar" : "Confirmar"}
           </Button>
         </DialogFooter>
       </DialogContent>

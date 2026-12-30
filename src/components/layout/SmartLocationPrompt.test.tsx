@@ -173,4 +173,74 @@ describe("SmartLocationPrompt — latência e escolha explícita", () => {
       /latitude|longitude|Inferred address/,
     );
   });
+  it("keeps unconfirmed manual draft in memory across dismissal and reopening", () => {
+    render(<SmartLocationPrompt />);
+    open();
+    fireEvent.change(screen.getByTestId("smart-location-city"), {
+      target: { value: "Pinhais" },
+    });
+    fireEvent.change(screen.getByTestId("smart-location-street"), {
+      target: { value: "Rua em edição" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Agora não" }));
+    expect(readFullLocation()).toMatchObject({ city: "Curitiba" });
+    expect(localStorage.getItem(FULL_LOCATION_KEY)).not.toContain(
+      "Rua em edição",
+    );
+    open();
+    expect(
+      (screen.getByTestId("smart-location-city") as HTMLInputElement).value,
+    ).toBe("Pinhais");
+    expect(
+      (screen.getByTestId("smart-location-street") as HTMLInputElement).value,
+    ).toBe("Rua em edição");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(readFullLocation()).toMatchObject({
+      city: "Pinhais",
+      street: "Rua em edição",
+      source: "manual",
+    });
+  });
+  it("resets the in-memory draft on explicit location reset", () => {
+    render(<SmartLocationPrompt />);
+    open();
+    fireEvent.change(screen.getByTestId("smart-location-city"), {
+      target: { value: "Pinhais" },
+    });
+    fireEvent.change(screen.getByTestId("smart-location-street"), {
+      target: { value: "Rua em edição" },
+    });
+    fireEvent.click(screen.getByTestId("smart-location-reset"));
+    fireEvent.click(screen.getByRole("button", { name: "Sim" }));
+    expect(readFullLocation()).toBeNull();
+    open();
+    expect(
+      (screen.getByTestId("smart-location-street") as HTMLInputElement).value,
+    ).toBe("");
+    expect(
+      (screen.getByTestId("smart-location-city") as HTMLInputElement).value,
+    ).not.toBe("Pinhais");
+  });
+  it("GPS never confirms an unsaved manual address", async () => {
+    render(<SmartLocationPrompt />);
+    open();
+    fireEvent.change(screen.getByTestId("smart-location-street"), {
+      target: { value: "Rua ainda não confirmada" },
+    });
+    await start();
+    await reply();
+    await waitFor(() =>
+      expect(screen.getByTestId("smart-location-success")).toBeTruthy(),
+    );
+    expect(localStorage.getItem(FULL_LOCATION_KEY)).not.toContain(
+      "Rua ainda não confirmada",
+    );
+    expect(
+      (screen.getByTestId("smart-location-street") as HTMLInputElement).value,
+    ).toBe("Rua ainda não confirmada");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(readFullLocation()).toMatchObject({
+      street: "Rua ainda não confirmada",
+    });
+  });
 });

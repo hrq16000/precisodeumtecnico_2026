@@ -138,7 +138,10 @@ test("B: falha GPS mantém sugestão IP, sem falso GPS", async ({
 
   await page.getByTestId("smart-location-city").fill("Curitiba");
   await page.getByPlaceholder("UF").fill("PR");
-  await page.getByRole("button", { name: "Confirmar" }).click();
+  await page
+    .getByTestId("smart-location-dialog")
+    .getByRole("button", { name: "Confirmar", exact: true })
+    .click();
   const after = JSON.parse(
     (await page.evaluate(() => localStorage.getItem("user_location_full_v1")))!,
   );
@@ -242,7 +245,10 @@ test("D: permissão negada mantém manual e não grava GPS falso", async ({
   await page.getByTestId("smart-location-city").fill("São José dos Pinhais");
   await page.getByPlaceholder("UF").fill("PR");
   await page.getByTestId("smart-location-neighborhood").fill("Centro");
-  await page.getByRole("button", { name: /Confirmar|Fechar/ }).click();
+  await page
+    .getByTestId("smart-location-dialog")
+    .getByRole("button", { name: "Confirmar", exact: true })
+    .click();
 
   const parsed = JSON.parse(
     (await page.evaluate(() => localStorage.getItem("user_location_full_v1")))!,
@@ -408,7 +414,10 @@ test("G: resultado GPS atrasado não sobrescreve correção manual", async ({
   await page
     .getByTestId("smart-location-street")
     .fill("Rua informada pelo visitante");
-  await page.getByRole("button", { name: "Confirmar" }).click();
+  await page
+    .getByTestId("smart-location-dialog")
+    .getByRole("button", { name: "Confirmar", exact: true })
+    .click();
   release();
   await expect
     .poll(
@@ -428,4 +437,43 @@ test("G: resultado GPS atrasado não sobrescreve correção manual", async ({
   expect(value.source).toBe("manual");
   expect(value.street).toBe("Rua informada pelo visitante");
   expect(value.latitude).toBeUndefined();
+});
+
+test("H: Escape conserva rascunho em memória até confirmação explícita", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openLocation(page);
+  await page.getByTestId("smart-location-city").fill("Pinhais");
+  await page
+    .getByTestId("smart-location-dialog")
+    .getByPlaceholder("UF")
+    .fill("PR");
+  await page.getByTestId("smart-location-street").fill("Rua em edição");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("smart-location-dialog")).toHaveCount(0);
+  const before = await page.evaluate(() =>
+    localStorage.getItem("user_location_full_v1"),
+  );
+  expect(before).not.toContain("Rua em edição");
+  await openLocation(page);
+  await expect(page.getByTestId("smart-location-city")).toHaveValue("Pinhais");
+  await expect(page.getByTestId("smart-location-street")).toHaveValue(
+    "Rua em edição",
+  );
+  await page
+    .getByTestId("smart-location-dialog")
+    .getByRole("button", { name: "Confirmar", exact: true })
+    .click();
+  const stored = JSON.parse(
+    (await page.evaluate(() =>
+      localStorage.getItem("user_location_full_v1"),
+    )) || "{}",
+  );
+  expect(stored).toMatchObject({
+    city: "Pinhais",
+    uf: "PR",
+    street: "Rua em edição",
+    source: "manual",
+  });
 });
