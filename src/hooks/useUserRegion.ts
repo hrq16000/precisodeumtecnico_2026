@@ -1,4 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
+import {
+  migrateLegacyLocation,
+  normalizeUf,
+  readFullLocation,
+  readRegionLocation,
+  writeFullLocation,
+} from "@/lib/locationStorage";
 
 export type UserRegion = {
   city: string;
@@ -9,53 +16,35 @@ export type UserRegion = {
 };
 
 const STORAGE_KEY = "user_region_v1";
-const FULL_KEY = "user_location_full_v1";
 export const LOCATION_UPDATED_EVENT = "user-location-updated";
 
 const DEFAULT_REGION: UserRegion = {
-  city: "Curitiba",
-  region: "PR",
+  city: "",
+  region: undefined,
   country: "BR",
   source: "default",
 };
 
-// Prioridade: GPS > manual (full) > manual (region) > IP > default.
-// Lê tanto `user_location_full_v1` (SmartLocationPrompt/GPS) quanto
-// `user_region_v1` (fallback legado). O primeiro vence quando presente.
+// Local choice overrides automatic GeoIP; raw GPS is never read here.
 function readStored(): UserRegion | null {
-  try {
-    const raw = localStorage.getItem(FULL_KEY);
-    if (raw) {
-      const p = JSON.parse(raw) as {
-        city?: string; uf?: string; neighborhood?: string; source?: string;
-      };
-      if (p?.city) {
-        return {
-          city: p.city,
-          region: p.uf,
-          neighborhood: p.neighborhood,
-          country: "BR",
-          source: (p.source === "gps" || p.source === "manual" || p.source === "ip")
-            ? p.source
-            : "manual",
-        };
-      }
-    }
-  } catch { /* noop */ }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as UserRegion;
-    if (parsed && typeof parsed.city === "string" && parsed.city.length > 0) return parsed;
-  } catch { /* noop */ }
-  return null;
+  const p = readFullLocation() ?? readRegionLocation();
+  if (!p?.city) return null;
+  return {
+    city: p.city,
+    region: p.uf,
+    neighborhood: p.neighborhood,
+    country: "BR",
+    source: p.source ?? "ip",
+  };
 }
 
 function writeStored(region: UserRegion) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(region));
     window.dispatchEvent(new Event(LOCATION_UPDATED_EVENT));
-  } catch { /* noop */ }
+  } catch {
+    /* noop */
+  }
 }
 
 async function fetchByIp(): Promise<UserRegion | null> {
@@ -67,10 +56,16 @@ async function fetchByIp(): Promise<UserRegion | null> {
     clearTimeout(t);
     if (res.ok) {
       const data = await res.json();
-      if (data && data.success !== false && data.city) {
+      if (
+        data?.success !== false &&
+        typeof data?.city === "string" &&
+        data.city.trim() &&
+        data.country_code === "BR" &&
+        normalizeUf(data.region_code || data.region)
+      ) {
         return {
-          city: data.city as string,
-          region: (data.region_code || data.region) as string | undefined,
+          city: data.city.trim(),
+          region: normalizeUf(data.region_code || data.region),
           country: data.country_code as string | undefined,
           source: "ip",
         };
@@ -87,10 +82,15 @@ async function fetchByIp(): Promise<UserRegion | null> {
     clearTimeout(t);
     if (res.ok) {
       const data = await res.json();
-      if (data && data.city) {
+      if (
+        typeof data?.city === "string" &&
+        data.city.trim() &&
+        data.country_code === "BR" &&
+        normalizeUf(data.region_code || data.region)
+      ) {
         return {
-          city: data.city as string,
-          region: (data.region_code || data.region) as string | undefined,
+          city: data.city.trim(),
+          region: normalizeUf(data.region_code || data.region),
           country: data.country_code as string | undefined,
           source: "ip",
         };
@@ -113,8 +113,9 @@ export function useUserRegion() {
   useEffect(() => {
     const refresh = () => {
       const s = readStored();
-      if (s) setRegion(s);
+      setRegion(s ?? DEFAULT_REGION);
     };
+    migrateLegacyLocation();
     refresh(); // aplica valor persistido após a hidratação
     window.addEventListener(LOCATION_UPDATED_EVENT, refresh);
     window.addEventListener("storage", refresh);
@@ -127,7 +128,8 @@ export function useUserRegion() {
   useEffect(() => {
     const stored = readStored();
     // GPS / manual têm prioridade absoluta sobre IP.
-    if (stored && (stored.source === "gps" || stored.source === "manual")) return;
+    if (stored && (stored.source === "gps" || stored.source === "manual"))
+      return;
     let cancelled = false;
     setLoading(true);
     fetchByIp()
@@ -138,6 +140,12 @@ export function useUserRegion() {
           setRegion((cur) =>
             cur.source === "gps" || cur.source === "manual" ? cur : r,
           );
+          writeFullLocation({
+            city: r.city,
+            uf: r.region,
+            source: "ip",
+            savedAt: new Date().toISOString(),
+          });
           writeStored(r);
         }
         const promptedKey = "user_region_prompted_v1";
@@ -146,19 +154,36 @@ export function useUserRegion() {
             setAskPrompt(true);
             localStorage.setItem(promptedKey, "1");
           }
-        } catch { /* noop */ }
+        } catch {
+          /* noop */
+        }
       })
       .finally(() => !cancelled && setLoading(false));
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const setManualRegion = useCallback((city: string, uf?: string) => {
     const next: UserRegion = {
       city: city.trim(),
-      region: uf?.trim() || undefined,
+      region: normalizeUf(uf),
       country: "BR",
       source: "manual",
     };
+    if (!next.city || !next.region) return;
+    // The explicit choice overrides an earlier full-location GPS record.
+    const prior = readFullLocation();
+    const same =
+      prior?.city?.toLocaleLowerCase("pt-BR") ===
+        next.city.toLocaleLowerCase("pt-BR") && prior?.uf === next.region;
+    writeFullLocation({
+      ...(same && prior?.source === "manual" ? prior : {}),
+      city: next.city,
+      uf: next.region,
+      source: "manual",
+      savedAt: new Date().toISOString(),
+    });
     setRegion(next);
     writeStored(next);
     setAskPrompt(false);

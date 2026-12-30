@@ -3,6 +3,7 @@ import { Loader2, MapPin, CheckCircle2 } from "lucide-react";
 import { useUserRegion } from "@/hooks/useUserRegion";
 import { trackGeoCityAutofillOnce } from "@/lib/geoAutofill";
 import { cn } from "@/lib/utils";
+import { OPEN_SMART_LOCATION_EVENT } from "@/lib/locationStorage";
 
 /**
  * Chip de status da localização exibido no hero.
@@ -14,12 +15,15 @@ import { cn } from "@/lib/utils";
  */
 export function GeoStatusChip({ className }: { className?: string }) {
   const { region, loading } = useUserRegion();
-  const confirmed = region.source === "gps" || region.source === "manual";
+  const complete =
+    !!region.city && !!region.region && region.source !== "default";
+  const confirmed =
+    complete && (region.source === "gps" || region.source === "manual");
   const label = [region.city, region.region].filter(Boolean).join(", ");
 
   useEffect(() => {
     if (loading) return;
-    if (region.source !== "ip") return;
+    if (region.source !== "ip" || !region.city || !region.region) return;
     trackGeoCityAutofillOnce({
       city: region.city,
       uf: region.region,
@@ -28,9 +32,24 @@ export function GeoStatusChip({ className }: { className?: string }) {
   }, [loading, region.city, region.region, region.source]);
 
   return (
-    <div
+    <button
+      type="button"
+      aria-label={
+        loading
+          ? "Detectando sua cidade; confirmar ou corrigir localização"
+          : `Confirmar ou corrigir localização${region.source !== "default" && label ? ": " + label : ""}`
+      }
+      onClick={() => window.dispatchEvent(new Event(OPEN_SMART_LOCATION_EVENT))}
       data-testid="geo-status-chip"
-      data-geo-status={loading ? "loading" : confirmed ? "confirmed" : "detected"}
+      data-geo-status={
+        loading
+          ? "loading"
+          : confirmed
+            ? "confirmed"
+            : !complete
+              ? "unknown"
+              : "detected"
+      }
       className={cn(
         "inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90 transition-opacity duration-500",
         loading ? "opacity-70" : "opacity-100",
@@ -46,16 +65,25 @@ export function GeoStatusChip({ className }: { className?: string }) {
       ) : (
         <>
           {confirmed ? (
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#22C55E]" aria-hidden="true" />
+            <CheckCircle2
+              className="h-3.5 w-3.5 text-[#22C55E]"
+              aria-hidden="true"
+            />
           ) : (
             <MapPin className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
           )}
           <span>
-            <strong className="font-semibold">{confirmed ? "Confirmado" : "Detectado"}:</strong>{" "}
-            {label || "Brasil"}
+            <strong className="font-semibold">
+              {!complete
+                ? "Confirme sua cidade e UF"
+                : confirmed
+                  ? "Confirmado"
+                  : "Detectado"}
+            </strong>{" "}
+            {region.source !== "default" ? label : ""}
           </span>
         </>
       )}
-    </div>
+    </button>
   );
 }

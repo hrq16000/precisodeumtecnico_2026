@@ -10,6 +10,7 @@
  * o que o usuário digitou.
  */
 import { parseCityBairroFromPathname } from "@/lib/triage/engine";
+import { readFullLocation, readRegionLocation } from "@/lib/locationStorage";
 
 export type GeoPrefill = {
   city?: string;
@@ -22,19 +23,28 @@ export type GeoPrefill = {
 export const TRIAGE_GEO_KEY = "pdt_triage_geo_v1";
 
 /** Persiste cidade/bairro informados manualmente no funil (sobrevive a re-render/reabertura). */
-export function persistTriageGeo(value: { city?: string; neighborhood?: string }): void {
+export function persistTriageGeo(value: {
+  city?: string;
+  neighborhood?: string;
+}): void {
   try {
     if (typeof window === "undefined") return;
     const city = value.city?.trim();
     const neighborhood = value.neighborhood?.trim();
     if (!city && !neighborhood) return;
-    window.localStorage.setItem(TRIAGE_GEO_KEY, JSON.stringify({ city, neighborhood }));
+    window.localStorage.setItem(
+      TRIAGE_GEO_KEY,
+      JSON.stringify({ city, neighborhood }),
+    );
   } catch {
     /* noop */
   }
 }
 
-function readPersistedTriageGeo(): { city?: string; neighborhood?: string } | null {
+function readPersistedTriageGeo(): {
+  city?: string;
+  neighborhood?: string;
+} | null {
   try {
     const raw = localStorage.getItem(TRIAGE_GEO_KEY);
     if (!raw) return null;
@@ -70,29 +80,21 @@ export function readGeoPrefill(pathname?: string): GeoPrefill {
 
   const persisted = readPersistedTriageGeo();
   if (persisted) {
-    return { city: persisted.city, neighborhood: persisted.neighborhood, source: "manual" };
+    return {
+      city: persisted.city,
+      neighborhood: persisted.neighborhood,
+      source: "manual",
+    };
   }
 
-  try {
-    const raw = localStorage.getItem("user_location_full_v1");
-    if (raw) {
-      const p = JSON.parse(raw) as {
-        city?: string; uf?: string; neighborhood?: string; source?: string;
-      };
-      if (p?.city || p?.neighborhood) {
-        const src = p.source === "gps" || p.source === "manual" || p.source === "ip" ? p.source : "manual";
-        return { city: p.city, uf: p.uf, neighborhood: p.neighborhood, source: src };
-      }
-    }
-  } catch { /* noop */ }
-
-  try {
-    const raw = localStorage.getItem("user_region_v1");
-    if (raw) {
-      const p = JSON.parse(raw) as { city?: string; region?: string; neighborhood?: string };
-      if (p?.city) return { city: p.city, uf: p.region, neighborhood: p.neighborhood, source: "ip" };
-    }
-  } catch { /* noop */ }
+  const stored = readFullLocation() ?? readRegionLocation();
+  if (stored?.city)
+    return {
+      city: stored.city,
+      uf: stored.uf,
+      neighborhood: stored.neighborhood,
+      source: stored.source ?? "ip",
+    };
 
   return { source: "none" };
 }
@@ -106,7 +108,10 @@ export const GEO_PREFILL_LABEL: Record<GeoPrefill["source"], string> = {
 };
 
 /** Indicador de confiança exibido ao lado dos campos de cidade/bairro. */
-export const GEO_PREFILL_CONFIDENCE: Record<GeoPrefill["source"], "alta" | "media" | "baixa" | "nenhuma"> = {
+export const GEO_PREFILL_CONFIDENCE: Record<
+  GeoPrefill["source"],
+  "alta" | "media" | "baixa" | "nenhuma"
+> = {
   manual: "alta",
   gps: "alta",
   route: "media",
@@ -114,7 +119,10 @@ export const GEO_PREFILL_CONFIDENCE: Record<GeoPrefill["source"], "alta" | "medi
   none: "nenhuma",
 };
 
-export const GEO_CONFIDENCE_LABEL: Record<"alta" | "media" | "baixa" | "nenhuma", string> = {
+export const GEO_CONFIDENCE_LABEL: Record<
+  "alta" | "media" | "baixa" | "nenhuma",
+  string
+> = {
   alta: "Confiança alta",
   media: "Confiança média",
   baixa: "Confiança baixa — confirme por favor",
