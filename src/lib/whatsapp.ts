@@ -4,6 +4,8 @@
  * tracking padronizado e injeção de localização quando disponível.
  * Nunca expor o número em UI — usar sempre `WHATSAPP.ctaLabel`.
  */
+import { readFullLocation, readRegionLocation } from "./locationStorage";
+
 export const WHATSAPP_NUMBER = "5541997452053";
 
 /**
@@ -69,16 +71,22 @@ const SERVICE_MODE_LABELS: Record<string, string> = {
 };
 
 export function slugifyWhatsAppTag(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "assistencia-tecnica";
+  return (
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "assistencia-tecnica"
+  );
 }
 
-export function buildTriageWhatsAppMessage(ctx: TriageWhatsAppContext = {}): string {
-  const categoryLabel = ctx.category ? CATEGORY_LABELS[ctx.category] ?? ctx.category : undefined;
+export function buildTriageWhatsAppMessage(
+  ctx: TriageWhatsAppContext = {},
+): string {
+  const categoryLabel = ctx.category
+    ? (CATEGORY_LABELS[ctx.category] ?? ctx.category)
+    : undefined;
   const modelLine = [ctx.brand, ctx.model].filter(Boolean).join(" ").trim();
   const serviceTag = slugifyWhatsAppTag("assistência técnica");
   const lines = ["Olá, preciso de atendimento técnico.", ""];
@@ -87,16 +95,24 @@ export function buildTriageWhatsAppMessage(ctx: TriageWhatsAppContext = {}): str
   if (categoryLabel) lines.push(`Equipamento/Categoria: ${categoryLabel}`);
   if (modelLine) lines.push(`Marca/Modelo: ${modelLine}`);
   if (ctx.symptom) lines.push(`Problema: ${ctx.symptom}`);
-  if (ctx.serviceMode) lines.push(`Modalidade indicada: ${SERVICE_MODE_LABELS[ctx.serviceMode] ?? ctx.serviceMode}`);
+  if (ctx.serviceMode)
+    lines.push(
+      `Modalidade indicada: ${SERVICE_MODE_LABELS[ctx.serviceMode] ?? ctx.serviceMode}`,
+    );
   if (ctx.city) lines.push(`Cidade: ${ctx.city}`);
   if (ctx.neighborhood) lines.push(`Bairro: ${ctx.neighborhood}`);
-  if (ctx.addressOrReference) lines.push(`Endereço/Referência: ${ctx.addressOrReference}`);
+  if (ctx.addressOrReference)
+    lines.push(`Endereço/Referência: ${ctx.addressOrReference}`);
   if (ctx.slaDaysMin != null || ctx.slaDaysMax != null) {
-    const sla = [ctx.slaDaysMin, ctx.slaDaysMax].filter((v) => v != null).join(" a ");
+    const sla = [ctx.slaDaysMin, ctx.slaDaysMax]
+      .filter((v) => v != null)
+      .join(" a ");
     if (sla) lines.push(`Prazo estimado: ${sla} dias úteis`);
   }
   if ((ctx.mediaCount ?? 0) > 0) {
-    lines.push(`Fotos/vídeos anexados na triagem: ${ctx.mediaCount} arquivo(s)`);
+    lines.push(
+      `Fotos/vídeos anexados na triagem: ${ctx.mediaCount} arquivo(s)`,
+    );
   } else {
     lines.push("Fotos/vídeos: posso enviar pelo WhatsApp, se necessário");
   }
@@ -106,12 +122,15 @@ export function buildTriageWhatsAppMessage(ctx: TriageWhatsAppContext = {}): str
   lines.push(`service=${serviceTag}`);
   lines.push("utm_source=whatsapp_cta");
   if (ctx.pagePath) lines.push(`page=${ctx.pagePath}`);
-  if (ctx.sourceDetail && ctx.sourceDetail !== "triage") lines.push(`cta_source=${ctx.sourceDetail}`);
+  if (ctx.sourceDetail && ctx.sourceDetail !== "triage")
+    lines.push(`cta_source=${ctx.sourceDetail}`);
 
   return lines.join("\n");
 }
 
-export function buildTriageWhatsAppUrl(ctx: TriageWhatsAppContext = {}): TriageWhatsAppResult {
+export function buildTriageWhatsAppUrl(
+  ctx: TriageWhatsAppContext = {},
+): TriageWhatsAppResult {
   const text = buildTriageWhatsAppMessage(ctx);
   return {
     url: buildWhatsAppUrlFromText(text),
@@ -147,7 +166,6 @@ export function buildWhatsAppMessage(ctx: WhatsAppContext = {}): string {
   return parts.join(" ");
 }
 
-
 export function buildWhatsAppUrl(ctx: WhatsAppContext = {}): string {
   const msg = buildWhatsAppMessage(ctx);
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
@@ -160,29 +178,18 @@ export function readStoredLocation(): {
   address?: string;
   source?: "gps" | "manual" | "ip" | "default";
 } {
-  try {
-    const raw = localStorage.getItem("user_location_full_v1");
-    if (raw) {
-      const p = JSON.parse(raw);
-      return {
-        city: p.city,
-        neighborhood: p.neighborhood,
-        address: p.street ? `${p.street}${p.number ? `, ${p.number}` : ""}` : undefined,
-        source: p.source,
-      };
-    }
-  } catch {
-    /* noop */
-  }
-  try {
-    const raw = localStorage.getItem("user_region_v1");
-    if (raw) {
-      const p = JSON.parse(raw);
-      return { city: p.city, neighborhood: p.neighborhood, source: p.source };
-    }
-  } catch {
-    /* noop */
-  }
+  const p = readFullLocation() ?? readRegionLocation();
+  if (p?.city)
+    return {
+      city: p.city,
+      neighborhood: p.neighborhood,
+      source: p.source,
+      // Only a positively identified manual address can enter this context.
+      address:
+        p.source === "manual" && p.street
+          ? `${p.street}${p.number ? ", " + p.number : ""}`
+          : undefined,
+    };
   return {};
 }
 
